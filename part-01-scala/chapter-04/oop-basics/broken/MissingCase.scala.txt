@@ -1,0 +1,9 @@
+// Broken on purpose: a match on a sealed trait that forgets one case.
+object MissingCase {
+  def effect(t: Transaction): BigDecimal = t match {
+    case Deposit(a, _)    => a
+    case Withdrawal(a, _) => -a
+    case Transfer(a, _)   => -a
+  }
+  def main(args: Array[String]): Unit = println(effect(Fee(BigDecimal("15.00"), "overdraft")))
+}

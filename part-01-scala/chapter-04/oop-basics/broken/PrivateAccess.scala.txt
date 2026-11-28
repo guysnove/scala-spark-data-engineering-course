@@ -1,0 +1,7 @@
+// Broken on purpose: encapsulation means outside code cannot touch private fields.
+object PrivateAccess {
+  def main(args: Array[String]): Unit = {
+    val a = new BankAccount("Amara Okafor", "NW-1001", BigDecimal("250.00"))
+    a.balance = BigDecimal("1000000.00")
+  }
+}

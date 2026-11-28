@@ -1,0 +1,161 @@
+===== sbt_PrivateAccess: $ sbt compile
+[error] /home/claude/course3/ws/ch04/oop-basics/src/main/scala/PrivateAccess.scala:5:7: variable balance in class BankAccount cannot be accessed as a member of BankAccount from object PrivateAccess
+[error]     a.balance = BigDecimal("1000000.00")
+[error]       ^
+[error] one error found
+[error] (Compile / compileIncremental) Compilation failed
+
+===== sbt_MissingCase: $ sbt compile
+[warn] /home/claude/course3/ws/ch04/oop-basics/src/main/scala/MissingCase.scala:3:44: match may not be exhaustive.
+[warn] It would fail on the following input: Fee(_, _)
+[warn]   def effect(t: Transaction): BigDecimal = t match {
+[warn]                                            ^
+[warn] one warning found
+
+===== run_MissingCase: $ sbt "runMain MissingCase"
+Exception in thread "main" scala.MatchError: Fee(15.00,overdraft) (of class Fee)
+	at MissingCase$.effect(MissingCase.scala:3)
+	at MissingCase$.main(MissingCase.scala:8)
+	at MissingCase.main(MissingCase.scala)
+[error] nonzero exit code returned from runner: 1
+
+===== run_Classes: $ sbt "runMain Classes"
+NW-1001 (Amara Okafor): £350.00
+NW-1002 (Ben Hughes): £40.00
+Ben withdraws £60: false
+Ben withdraws £25: true
+NW-1002 (Ben Hughes): £15.00
+Amara's owner field: Amara Okafor, balance: 350.00
+Refused: requirement failed: deposit must be positive, got -5
+
+===== run_Inheritance: $ sbt "runMain Inheritance"
+current  NW-2001  £  -150.00   withdraw 250 accepted: true
+savings  NW-2002  £   953.17   withdraw 250 accepted: true
+withdraw 250 from savings with £100: false
+
+===== run_Traits: $ sbt "runMain Traits"
+CARDIFF BAY: List(opened at 09:00, cash delivered)
+FlatFee: fee on £250 = 1.00
+PercentFee: fee on £250 = 2.50
+
+===== run_Companion: $ sbt "runMain Companion"
+coffee £3.40, lunch £8.95, total £12.35
+a week of lunches: £44.75
+a big number: £1,234,567.89
+parse "£12.50": Some(£12.50)
+parse "12.5":   None
+zero: £0.00
+
+===== run_CaseClasses: $ sbt "runMain CaseClasses"
+plain class:  PlainCustomer@1bc6a36e == PlainCustomer@1ff8b8f ? false
+case class:   Customer(C001,Amara Okafor,Cardiff,false)
+c1 == c2 ? true
+copy:         Customer(C001,Amara Okafor,Bristol,false)   (original still Cardiff)
+match:        Amara Okafor is in Bristol
+fields:       List((id,C001), (name,Amara Okafor), (city,Cardiff), (loyal,false))
+
+===== run_Sealed: $ sbt "runMain Sealed"
+deposit of £1850.00 from salary                  balance £ 2100.00
+LARGE cash withdrawal of £400.00 at Cardiff Bay  balance £ 1700.00
+transfer of £500.00 to NW-2002                   balance £ 1200.00
+fee of £15.00 (overdraft)                        balance £ 1185.00
+
+===== run_Composition: $ sbt "runMain Composition"
+Everyday    on £ 1000: interest £  0.00, fee £2.00
+Saver       on £ 1000: interest £  3.33, fee £0.00
+Saver Plus  on £ 1000: interest £  1.67, fee £0.00
+Everyday    on £ 8000: interest £  0.00, fee £2.00
+Saver       on £ 8000: interest £ 26.67, fee £0.00
+Saver Plus  on £ 8000: interest £ 33.33, fee £0.00
+
+===== ext2_warn: $ sbt compile
+[warn] /home/claude/course3/ws/ch04/bank-system/src/main/scala/bank/Ledger.scala:48:11: match may not be exhaustive.
+[warn] It would fail on the following input: StandingOrder(_, _, _, _)
+[warn]           tx match {
+[warn]           ^
+[warn] one warning found
+
+===== ext2_fixed: $ sbt compile
+[success] Total time: 7 s, completed Nov 28, 2026, 5:27:41 AM
+
+===== run_Equality: $ sbt "runMain Equality"
+plain:  p1 == p2 false   p1 == p1 true
+equals: c1 == c2 true   c1 eq c2 false   Set size 1
+case:   k1 == k2 true   k1 eq k2 false   Set size 1
+plain Set size 2   Map lookup Some(Amara)
+
+===== run_Patterns: $ sbt "runMain Patterns"
+TRAVEL        420  Ben Hughes: student purchase over £300
+CASINO         50  card 0003: blocked merchant
+TRAVEL       2400  large purchase at TRAVEL
+GROCERIES      30  ok
+negative Int -5
+Int 42
+String of length 7
+a Person called Chloe Martin
+something else
+NW-1001 belongs to Amara Okafor
+NW-9999: no such account
+4 purchases, total £2900
+
+===== run_Objects: $ sbt "runMain Objects"
+main starts
+  (BankConfig is being created now)
+Northwind Bank (invented)
+NW-1001
+NW-1002
+same object everywhere: true; fee 15.00
+
+===== run_Stackable: $ sbt "runMain Stackable"
+    fee on £10 = £0.50
+    fee on £100 = £2.00
+    fee on £1000 = £5.00
+
+===== term_t_bank
+2026-11-07  NW-2001  Payment        30.00  REJECTED: over the overdraft limit (100.00)
+2026-11-08  NW-1002  Withdrawal    100.00  accepted
+2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999
+2026-11-10  NW-3001  Payment      2400.00  accepted
+2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00
+----------------------------------------------------------------------------------------------------
+NW-1001  Amara Okafor  Standard Current  £  -135.00
+NW-1002  Amara Okafor  Standard Savings  £  3400.00
+NW-2001  Ben Hughes    Student  Current  £   -75.00
+NW-3001  Chloe Martin  Premium  Current  £  2800.00
+[success] Total time: 14 s, completed Nov 28, 2026, 5:25:34 AM
+bank-system$  
+
+===== term_t_ext1
+2026-11-07  NW-2001  Payment        30.00  accepted
+2026-11-08  NW-1002  Withdrawal    100.00  accepted
+2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999
+2026-11-10  NW-3001  Payment      2400.00  accepted
+2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00
+----------------------------------------------------------------------------------------------------
+NW-1001  Amara Okafor  Standard Current  £  -135.00
+NW-1002  Amara Okafor  Standard Savings  £  3400.00
+NW-2001  Ben Hughes    Student  Current  £   330.00
+NW-3001  Chloe Martin  Premium  Current  £  2800.00
+[success] Total time: 9 s, completed Nov 28, 2026, 5:26:26 AM
+bank-system$  
+
+===== term_t_loan
+[info] set current project to oop-basics (in build file:/home/claude/course3/ws/ch04/oop-basics/)
+[info] compiling 5 Scala sources to /home/claude/course3/ws/ch04/oop-basics/target/scala-2.13/classes ...
+[info] done compiling
+[info] running (fork) LoanDemo 
+month 1: repaid £200 (true), owed £  805.00
+month 2: repaid £200 (true), owed £  609.03
+month 3: repaid £200 (true), owed £  412.08
+repay £5000? false
+Loan(Amara Okafor, owed £412.08)
+Refused: requirement failed: principal must be positive, got 0
+[success] Total time: 12 s, completed Nov 28, 2026, 5:29:47 AM
+oop-basics$  
+
+===== dbg_1_vars
+Local | tx = Deposit@732 "Deposit(2026-11-02,NW-1001,1850.00,salary)" | st = AccountState@733 | ctx = Context@734 "Context(Deposit(2026-11-02,NW-1001,1850.00,salary),Account(NW-1001,C001,Current,250.00),Customer(C001,Amara Okafor,Standard),250.00,0)" | account = Account@744 "Account(NW-1001,C001,Current,250.00)" | balance = BigDecimal@745 "250.00" | customer = Customer@746 "Customer(C001,Amara Okafor,Standard)" | tx = Deposit@732 "Deposit(2026-11-02,NW-1001,1850.00,salary)" | withdrawnToday = BigDecimal@747 "0" | decision = ObjectRef@735 "Accepted" | this = Ledger@736
+
+===== dbg_2_vars
+Local | decision$1 = ObjectRef@735 "Accepted" | ctx$1 = Context@734 "Context(Deposit(2026-11-02,NW-1001,1850.00,salary),Account(NW-1001,C001,Current,250.00),Customer(C001,Amara Okafor,Standard),250.00,0)" | account = Account@744 "Account(NW-1001,C001,Current,250.00)" | balance = BigDecimal@745 "250.00" | customer = Customer@746 "Customer(C001,Amara Okafor,Standard)" | tx = Deposit@732 "Deposit(2026-11-02,NW-1001,1850.00,salary)" | withdrawnToday = BigDecimal@747 "0" | r = MaxSingleWithdrawal@777 "MaxSingleWithdrawal(500.00)"
+

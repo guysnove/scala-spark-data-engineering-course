@@ -1,0 +1,10 @@
+// Extension 1: a new business rule. Nothing else in the system changes, except one line in Main's rule list.
+package bank
+
+case class StudentPaymentCap(cap: BigDecimal) extends Rule {
+  val name = "student payment cap"
+  def check(c: Context): Decision = (c.customer.segment, c.tx) match {
+    case (Student, p: Payment) if p.amount > cap => Rejected(s"students may not pay more than $cap at once")
+    case _                                       => Accepted
+  }
+}

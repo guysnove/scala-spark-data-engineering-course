@@ -1,0 +1,211 @@
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch04/code/solutions/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ch04-solutions (in build file:/home/claude/course3/chapters/ch04/code/solutions/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 7 Scala sources to /home/claude/course3/chapters/ch04/code/solutions/target/scala-2.13/classes ...
+[info] done compiling
+[success] Total time: 21 s, completed Nov 28, 2026, 5:20:32 AM
+[info] running (fork) LoanDemo 
+month 1: repaid £200 (true), owed £  805.00
+month 2: repaid £200 (true), owed £  609.03
+month 3: repaid £200 (true), owed £  412.08
+repay £5000? false
+Loan(Amara Okafor, owed £412.08)
+Refused: requirement failed: principal must be positive, got 0
+[success] Total time: 1 s, completed Nov 28, 2026, 5:20:33 AM
+[info] running (fork) Notifications 
+email  Email to amara@example.com: Your statement is ready
+sms    SMS to 07700 900123: Payment of £49.99 declined
+sms    SMS (2 parts) to 07700 900456
+push   Push to device-42: Salary received
+[success] Total time: 2 s, completed Nov 28, 2026, 5:20:35 AM
+[info] running (fork) FeeComposition 
+FlatFee                    on £   50: fee £  1.00
+FlatFee                    on £ 5000: fee £  1.00
+PercentFee                 on £   50: fee £  0.50
+PercentFee                 on £ 5000: fee £ 50.00
+CappedFee(PercentFee, 10)  on £   50: fee £  0.50
+CappedFee(PercentFee, 10)  on £ 5000: fee £    10
+Premium Saver: interest on £8000 = £26.67, fee on £5000 = £10
+[success] Total time: 1 s, completed Nov 28, 2026, 5:20:36 AM
+[info] running (fork) CurrencyMoney 
+£10.50 plus £2.25 = Some(£12.75)
+£10.50 plus €5.00 = None
+Refused: requirement failed: cannot add EUR to GBP
+[success] Total time: 1 s, completed Nov 28, 2026, 5:20:37 AM
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch04/code/solutions/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ch04-solutions (in build file:/home/claude/course3/chapters/ch04/code/solutions/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 2 Scala sources to /home/claude/course3/chapters/ch04/code/solutions/target/scala-2.13/classes ...
+[warn] /home/claude/course3/chapters/ch04/code/solutions/src/main/scala/Notifications.scala:8:42: match may not be exhaustive.
+[warn] It would fail on the following input: Push(_, _)
+[warn]   def channel(n: Notification): String = n match {
+[warn]                                          ^
+[warn] one warning found
+[info] done compiling
+[success] Total time: 19 s, completed Nov 28, 2026, 5:21:21 AM
+[info] running (fork) FeeComposition 
+FlatFee                    on £   50: fee £  1.00
+FlatFee                    on £ 5000: fee £  1.00
+PercentFee                 on £   50: fee £  0.50
+PercentFee                 on £ 5000: fee £ 50.00
+CappedFee(PercentFee, 10)  on £   50: fee £  0.50
+CappedFee(PercentFee, 10)  on £ 5000: fee £ 10.00
+Premium Saver: interest on £8000 = £26.67, fee on £5000 = £10.00
+[success] Total time: 1 s, completed Nov 28, 2026, 5:21:22 AM
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch04/code/solutions-bank/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to bank-system (in build file:/home/claude/course3/chapters/ch04/code/solutions-bank/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 4 Scala sources to /home/claude/course3/chapters/ch04/code/solutions-bank/target/scala-2.13/classes ...
+[info] done compiling
+[success] Total time: 13 s, completed Nov 28, 2026, 5:19:11 AM
+[info] running (fork) bank.Main 
+Rules: positive amount · blocked categories · max single withdrawal · daily withdrawal limit · overdraft limit
+----------------------------------------------------------------------------------------------------
+2026-11-02  NW-1001  Deposit      1850.00  accepted
+2026-11-02  NW-2001  Deposit       320.00  accepted
+2026-11-03  NW-1001  Withdrawal    300.00  accepted
+2026-11-03  NW-1001  Withdrawal    350.00  REJECTED: over the daily withdrawal limit (600.00)
+2026-11-04  NW-1001  Payment        49.99  REJECTED: category GAMBLING is blocked
+2026-11-04  NW-2001  Payment       420.00  accepted + fee 15.00
+2026-11-05  NW-1001  Transfer      500.00  accepted
+2026-11-06  NW-1001  Payment      1240.00  accepted
+2026-11-06  NW-3001  Withdrawal    650.00  REJECTED: single withdrawal above 500.00
+2026-11-07  NW-2001  Payment        30.00  REJECTED: over the overdraft limit (100.00)
+2026-11-08  NW-1002  Withdrawal    100.00  accepted
+2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999
+2026-11-10  NW-3001  Payment      2400.00  accepted
+2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00
+----------------------------------------------------------------------------------------------------
+NW-1001  Amara Okafor  Standard Current  £  -135.00
+NW-1002  Amara Okafor  Standard Savings  £  3400.00
+NW-2001  Ben Hughes    Student  Current  £   -75.00
+NW-3001  Chloe Martin  Premium  Current  £  2800.00
+----------------------------------------------------------------------------------------------------
+Statement NW-1001 · Amara Okafor
+  opening                                              £   250.00
+  2026-11-02 deposit: salary                   1850.00 £  2100.00
+  2026-11-03 cash: Cardiff Bay ATM             -300.00 £  1800.00
+  2026-11-05 transfer to NW-1002               -500.00 £  1300.00
+  2026-11-06 payment: RENT                    -1240.00 £    60.00
+  2026-11-12 payment: UTILITIES                -180.00 £  -120.00
+  2026-11-12 overdraft fee                      -15.00 £  -135.00
+  closing                                              £  -135.00
+Statement NW-1002 · Amara Okafor
+  opening                                              £  3000.00
+  2026-11-05 transfer from NW-1001              500.00 £  3500.00
+  2026-11-08 cash: Bristol ATM                 -100.00 £  3400.00
+  closing                                              £  3400.00
+Statement NW-2001 · Ben Hughes
+  opening                                              £    40.00
+  2026-11-02 deposit: student loan              320.00 £   360.00
+  2026-11-04 payment: TRAVEL                   -420.00 £   -60.00
+  2026-11-04 overdraft fee                      -15.00 £   -75.00
+  closing                                              £   -75.00
+Statement NW-3001 · Chloe Martin
+  opening                                              £  5200.00
+  2026-11-10 payment: TRAVEL                  -2400.00 £  2800.00
+  closing                                              £  2800.00
+[success] Total time: 1 s, completed Nov 28, 2026, 5:19:12 AM
+[info] running (fork) bank.Main weekend
+Rules: positive amount · blocked categories · max single withdrawal · daily withdrawal limit · overdraft limit · weekend cash limit
+----------------------------------------------------------------------------------------------------
+2026-11-02  NW-1001  Deposit      1850.00  accepted
+2026-11-02  NW-2001  Deposit       320.00  accepted
+2026-11-03  NW-1001  Withdrawal    300.00  accepted
+2026-11-03  NW-1001  Withdrawal    350.00  REJECTED: over the daily withdrawal limit (600.00)
+2026-11-04  NW-1001  Payment        49.99  REJECTED: category GAMBLING is blocked
+2026-11-04  NW-2001  Payment       420.00  accepted + fee 15.00
+2026-11-05  NW-1001  Transfer      500.00  accepted
+2026-11-06  NW-1001  Payment      1240.00  accepted
+2026-11-06  NW-3001  Withdrawal    650.00  REJECTED: single withdrawal above 500.00
+2026-11-07  NW-2001  Payment        30.00  REJECTED: over the overdraft limit (100.00)
+2026-11-08  NW-1002  Withdrawal    100.00  REJECTED: weekend cash limit (50.00)
+2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999
+2026-11-10  NW-3001  Payment      2400.00  accepted
+2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00
+----------------------------------------------------------------------------------------------------
+NW-1001  Amara Okafor  Standard Current  £  -135.00
+NW-1002  Amara Okafor  Standard Savings  £  3500.00
+NW-2001  Ben Hughes    Student  Current  £   -75.00
+NW-3001  Chloe Martin  Premium  Current  £  2800.00
+----------------------------------------------------------------------------------------------------
+Statement NW-1001 · Amara Okafor
+  opening                                              £   250.00
+  2026-11-02 deposit: salary                   1850.00 £  2100.00
+  2026-11-03 cash: Cardiff Bay ATM             -300.00 £  1800.00
+  2026-11-05 transfer to NW-1002               -500.00 £  1300.00
+  2026-11-06 payment: RENT                    -1240.00 £    60.00
+  2026-11-12 payment: UTILITIES                -180.00 £  -120.00
+  2026-11-12 overdraft fee                      -15.00 £  -135.00
+  closing                                              £  -135.00
+Statement NW-1002 · Amara Okafor
+  opening                                              £  3000.00
+  2026-11-05 transfer from NW-1001              500.00 £  3500.00
+  closing                                              £  3500.00
+Statement NW-2001 · Ben Hughes
+  opening                                              £    40.00
+  2026-11-02 deposit: student loan              320.00 £   360.00
+  2026-11-04 payment: TRAVEL                   -420.00 £   -60.00
+  2026-11-04 overdraft fee                      -15.00 £   -75.00
+  closing                                              £   -75.00
+Statement NW-3001 · Chloe Martin
+  opening                                              £  5200.00
+  2026-11-10 payment: TRAVEL                  -2400.00 £  2800.00
+  closing                                              £  2800.00
+[success] Total time: 1 s, completed Nov 28, 2026, 5:19:12 AM
+[info] running (fork) bank.Main refund
+Rules: positive amount · blocked categories · max single withdrawal · daily withdrawal limit · overdraft limit
+----------------------------------------------------------------------------------------------------
+2026-11-02  NW-1001  Deposit      1850.00  accepted
+2026-11-02  NW-2001  Deposit       320.00  accepted
+2026-11-03  NW-1001  Withdrawal    300.00  accepted
+2026-11-03  NW-1001  Withdrawal    350.00  REJECTED: over the daily withdrawal limit (600.00)
+2026-11-04  NW-1001  Payment        49.99  REJECTED: category GAMBLING is blocked
+2026-11-04  NW-2001  Payment       420.00  accepted + fee 15.00
+2026-11-05  NW-1001  Transfer      500.00  accepted
+2026-11-06  NW-1001  Payment      1240.00  accepted
+2026-11-06  NW-3001  Withdrawal    650.00  REJECTED: single withdrawal above 500.00
+2026-11-07  NW-2001  Payment        30.00  REJECTED: over the overdraft limit (100.00)
+2026-11-08  NW-1002  Withdrawal    100.00  accepted
+2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999
+2026-11-10  NW-3001  Payment      2400.00  accepted
+2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00
+2026-11-13  NW-2001  Refund         20.00  accepted
+----------------------------------------------------------------------------------------------------
+NW-1001  Amara Okafor  Standard Current  £  -135.00
+NW-1002  Amara Okafor  Standard Savings  £  3400.00
+NW-2001  Ben Hughes    Student  Current  £   -55.00
+NW-3001  Chloe Martin  Premium  Current  £  2800.00
+----------------------------------------------------------------------------------------------------
+Statement NW-1001 · Amara Okafor
+  opening                                              £   250.00
+  2026-11-02 deposit: salary                   1850.00 £  2100.00
+  2026-11-03 cash: Cardiff Bay ATM             -300.00 £  1800.00
+  2026-11-05 transfer to NW-1002               -500.00 £  1300.00
+  2026-11-06 payment: RENT                    -1240.00 £    60.00
+  2026-11-12 payment: UTILITIES                -180.00 £  -120.00
+  2026-11-12 overdraft fee                      -15.00 £  -135.00
+  closing                                              £  -135.00
+Statement NW-1002 · Amara Okafor
+  opening                                              £  3000.00
+  2026-11-05 transfer from NW-1001              500.00 £  3500.00
+  2026-11-08 cash: Bristol ATM                 -100.00 £  3400.00
+  closing                                              £  3400.00
+Statement NW-2001 · Ben Hughes
+  opening                                              £    40.00
+  2026-11-02 deposit: student loan              320.00 £   360.00
+  2026-11-04 payment: TRAVEL                   -420.00 £   -60.00
+  2026-11-04 overdraft fee                      -15.00 £   -75.00
+  2026-11-13 refund of 2026-11-04                20.00 £   -55.00
+  closing                                              £   -55.00
+Statement NW-3001 · Chloe Martin
+  opening                                              £  5200.00
+  2026-11-10 payment: TRAVEL                  -2400.00 £  2800.00
+  closing                                              £  2800.00
+[success] Total time: 1 s, completed Nov 28, 2026, 5:19:13 AM

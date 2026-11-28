@@ -1,0 +1,4 @@
+// Extension 2: a new kind of transaction. Because Transaction is sealed, the compiler finds every place to update.
+package bank
+
+case class StandingOrder(date: String, account: String, amount: BigDecimal, payee: String) extends Transaction
