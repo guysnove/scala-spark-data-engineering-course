@@ -1,0 +1,60 @@
+===== s_topproducts: $ sbt "runMain solutions.TopProducts"
+RDD:       (P005,60000), (P010,60000), (P015,60000)
+DataFrame: (P005,60000), (P010,60000), (P015,60000)
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 1
+   +- TakeOrderedAndProject(limit=3, orderBy=[quantity#7L DESC NULLS LAST,product#3 ASC NULLS FIRST], output=[product#3,quantity#7L])
+      +- *(2) HashAggregate(keys=[product#3], functions=[sum(quantity#4)])
+         +- AQEShuffleRead coalesced
+            +- ShuffleQueryStage 0
+               +- Exchange hashpartitioning(product#3, 200), ENSURE_REQUIREMENTS, [plan_id=35]
+                  +- *(1) HashAggregate(keys=[product#3], functions=[partial_sum(quantity#4)])
+                     +- *(1) Filter (isnotnull(quantity#4) AND (quantity#4 > 0))
+                        +- FileScan csv [product#3,quantity#4] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0)], ReadSchema: struct<product:string,quantity:int>
++- == Initial Plan ==
+   TakeOrderedAndProject(limit=3, orderBy=[quantity#7L DESC NULLS LAST,product#3 ASC NULLS FIRST], output=[product#3,quantity#7L])
+   +- HashAggregate(keys=[product#3], functions=[sum(quantity#4)])
+      +- Exchange hashpartitioning(product#3, 200), ENSURE_REQUIREMENTS, [plan_id=21]
+         +- HashAggregate(keys=[product#3], functions=[partial_sum(quantity#4)])
+            +- Filter (isnotnull(quantity#4) AND (quantity#4 > 0))
+               +- FileScan csv [product#3,quantity#4] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0)], ReadSchema: struct<product:string,quantity:int>
+
+
+Dataset:   ProductTotal(P005,60000), ProductTotal(P010,60000), ProductTotal(P015,60000)
+
+===== s_cachedataframe: $ sbt "runMain solutions.CacheDataFrame"
+not cached: revenue by store       12.53 s
+not cached: lines by product        4.09 s
+cache(): first action fills it     17.83 s
+cached: revenue by store            1.77 s
+cached: lines by product            2.65 s
+storage level: Disk Memory Deserialized 1x Replicated
+
+===== s_monthpartitionerapp: $ sbt "runMain solutions.MonthPartitionerApp"
+month  1:   278,445 sales
+month  2:   251,498 sales
+month  3:   278,444 sales
+month  4:   269,463 sales
+month  5:   278,444 sales
+month  6:   269,460 sales
+month  7:   278,442 sales
+month  8:   278,442 sales
+month  9:   269,460 sales
+month 10:   278,442 sales
+month 11:   269,460 sales
+month 12:         0 sales
+every record is in its month's partition: true
+
+===== s_pushdown: $ sbt "runMain solutions.Pushdown"
+lambda: PushedFilters: [], ReadSchema: struct<id:string,date:date,store:string,product:string,quantity:int,price:double>
+column: PushedFilters: [IsNotNull(store), EqualTo(store,ST07)], ReadSchema: struct<store:string,price:double>
+lambda: 75,000 rows in 2.17 s
+column: 75,000 rows in 0.87 s
+
+===== s_schemas: $ sbt "runMain solutions.Schemas"
+no schema        jobs: 1   6.79 s  id:string, date:string, store:string, product:string, quantity:string, price:string
+inferSchema      jobs: 2  12.16 s  id:string, date:date, store:string, product:string, quantity:int, price:double
+explicit schema  jobs: 0   0.77 s  id:string, date:date, store:string, product:string, quantity:int, price:double
+

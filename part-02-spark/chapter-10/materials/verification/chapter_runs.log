@@ -1,0 +1,435 @@
+===== compile: $ sbt compile
+[info] done compiling
+[success] Total time: 22 s, completed Nov 28, 2026, 12:17:34 PM
+
+===== generate: $ sbt "runMain apis.Generate"
+wrote 3,000,000 sales lines (CSV and Parquet) and 40 stores
+
+===== ls_data: $ du -sh data/*; ls data/sales_parquet
+112M	data/sales
+21M	data/sales_parquet
+16K	data/stores
+_SUCCESS
+part-00000-2f9ca639-3fc8-4689-8071-4f55336cff9a-c000.snappy.parquet
+part-00001-2f9ca639-3fc8-4689-8071-4f55336cff9a-c000.snappy.parquet
+
+===== rddbasics: $ sbt "runMain apis.RddBasics"
+nums: 3 partitions [1,2,3] [4,5,6] [7,8,9,10]
+lines: 41 lines, first: store,region,city
+rows: 40 rows, first: [ST01,South,City 2]
+squares 1,4,9,16,25,36,49,64,81,100 | evens 4,16,36,64,100
+flatMap to,be,or,not,to,be | distinct be,not,or,to
+union 1,2,2,3 | intersection 2,3
+count 10 | first 1 | take(3) 1,2,3 | top(3) 10,9,8
+reduce(_ + _) 55 | fold(0)(_ + _) 55 | max 10
+aggregate: sum 55, count 10, mean 5.5
+countByValue (be,2), (not,1), (or,1), (to,2)
+
+===== pairrdds: $ sbt "runMain apis.PairRdds"
+byStore: 40 stores, e.g. ST01 -> 2,760,180.00, ST02 -> 13,802,160.00
+average sale in ST01: 46.00 over 60,000 lines
+  East       103,478,580.00
+  North      103,491,420.00
+  South      102,118,680.00
+  West       102,151,020.00
+countByKey (first 3): (East,10), (North,10), (South,10)
+cogroup ST01: revenue List(2,760,180), region Seq(South)
+
+===== partitioning: $ sbt "runMain apis.Partitioning"
+textFile: 6 partitions, partitioner None
+partitionBy(Hash 4): 4 partitions, partitioner Some(HashPartitioner)
+  records per partition: 750000, 750000, 750000, 750000
+reduceByKey after partitionBy (its parent is already partitioned by key, so no new shuffle):
+(4) MapPartitionsRDD[8] at reduceByKey at Partitioning.scala:23 []
+ |  ShuffledRDD[5] at partitionBy at Partitioning.scala:19 []
+ |      CachedPartitions: 4; MemorySize: 286.1 MiB; DiskSize: 0.0 B
+ +-(6) MapPartitionsRDD[4] at map at Partitioning.scala:16 []
+    |  MapPartitionsRDD[3] at map at Partitioning.scala:15 []
+    |  MapPartitionsRDD[2] at filter at Partitioning.scala:15 []
+    |  data/sales MapPartitionsRDD[1] at textFile at Partitioning.scala:15 []
+    |  data/sales HadoopRDD[0] at textFile at Partitioning.scala:15 []
+custom RegionPartitioner: 4 partitions, records per partition: 750000, 750000, 750000, 750000
+  partition 0 holds stores: ST02,ST06,ST10,ST14,ST18,ST22,ST26,ST30,ST34,ST38
+repartition(12): 12 partitions (full shuffle)
+coalesce(2): 2 partitions (merges, no shuffle)
+coalesce(12): 6 partitions (coalesce can't increase without shuffle = true)
+
+===== persistence: $ sbt "runMain apis.Persistence"
+no persist: count #1                       4.94 s
+no persist: count #2 (recomputed)          2.11 s
+MEMORY_ONLY: count #1 (compute + store)    6.89 s
+MEMORY_ONLY: count #2 (read stored)        0.19 s
+   cached partitions 6/6, memory 446.3 MB, disk 0.0 MB
+MEMORY_ONLY_SER: count #1 (compute + store)  11.36 s
+MEMORY_ONLY_SER: count #2 (read stored)    2.24 s
+   cached partitions 6/6, memory 117.8 MB, disk 0.0 MB
+MEMORY_AND_DISK: count #1 (compute + store)   6.01 s
+MEMORY_AND_DISK: count #2 (read stored)    0.15 s
+   cached partitions 6/6, memory 446.3 MB, disk 0.0 MB
+DISK_ONLY: count #1 (compute + store)      6.12 s
+DISK_ONLY: count #2 (read stored)          2.45 s
+   cached partitions 6/6, memory 0.0 MB, disk 117.8 MB
+
+===== dataframes: $ sbt "runMain apis.DataFrames"
+root
+ |-- id: string (nullable = true)
+ |-- date: date (nullable = true)
+ |-- store: string (nullable = true)
+ |-- product: string (nullable = true)
+ |-- quantity: integer (nullable = true)
+ |-- price: double (nullable = true)
+
+first Row: [S02000000,2026-04-15,ST01,P001,-1,11.0]
+  r.getString(2) = ST01, r.getAs[Int]("quantity") = -1, r.schema(5) = StructField(price,DoubleType,true)
+a Column is an expression, not data: *(quantity, price)
+root
+ |-- region: string (nullable = true)
+ |-- revenue: decimal(14,2) (nullable = true)
+ |-- stores: long (nullable = false)
+ |-- last_sale: date (nullable = true)
+
++------+------------+------+----------+
+|region|     revenue|stores| last_sale|
++------+------------+------+----------+
+| North|103491420.00|    10|2026-11-30|
+|  East|103478580.00|    10|2026-11-30|
+|  West|102151020.00|    10|2026-11-29|
+| South|102118680.00|    10|2026-11-29|
++------+------------+------+----------+
+
+count = 4, collect().head = [North,103491420.00,10,2026-11-30], take(1) = [North,103491420.00,10,2026-11-30]
+root
+ |-- int: integer (nullable = false)
+ |-- long: long (nullable = false)
+ |-- double: double (nullable = false)
+ |-- decimal: decimal(38,18) (nullable = true)
+ |-- string: string (nullable = true)
+ |-- boolean: boolean (nullable = false)
+ |-- date: date (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- array: array (nullable = true)
+ |    |-- element: integer (containsNull = false)
+ |-- map: map (nullable = true)
+ |    |-- key: string
+ |    |-- value: integer (valueContainsNull = false)
+
+AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `quantiti` cannot be resolved. Did you mean one of the followi
+
+===== datasets: $ sbt "runMain apis.Datasets"
+first: Sale(S02000000,2026-04-15,ST01,P001,-1,11.0); first.quantity * first.price = -11.0
+typed groupByKey/reduceGroups: 40 stores, e.g. (ST01,2760180.0)
+joinWith: (Sale(S02000001,2026-04-28,ST08,P032,2,90.07),Store(ST08,North,City 9))
++-----+----------+
+|store|   revenue|
++-----+----------+
+| ST01| 2760180.0|
+| ST02|1.380216E7|
+| ST03| 6873480.0|
++-----+----------+
+only showing top 3 rows
+Encoder[Sale] schema: struct<id:string,date:date,store:string,product:string,quantity:int,price:double>
+Kryo encoder schema:  struct<value:binary>   (one opaque binary column)
+
+===== cmp_csv: $ sbt "runMain apis.Compare csv"
+API                    run 1   run 2   run 3    shuffle  result
+RDD                    3.01s   1.95s   2.16s      1.1 KB  same
+DataFrame              3.62s   3.24s   3.36s      0.6 KB  same
+Spark SQL              3.98s   3.94s   4.02s      0.6 KB  same
+Dataset (lambdas)      9.80s   9.01s  10.15s      0.7 KB  same
+Dataset (columns)      3.55s   3.26s   3.09s      0.6 KB  same
+East revenue: 103,478,580.00
+plans written to out/plans/csv/
+
+===== cmp_parquet: $ sbt "runMain apis.Compare parquet"
+API                    run 1   run 2   run 3    shuffle  result
+RDD                    4.72s   3.88s   3.21s      0.2 KB  same
+DataFrame              2.90s   1.32s   1.70s      0.6 KB  same
+Spark SQL              1.54s   1.70s   1.85s      0.6 KB  same
+Dataset (lambdas)      7.32s   5.02s   6.60s      0.7 KB  same
+Dataset (columns)      1.61s   2.24s   1.39s      0.6 KB  same
+East revenue: 103,478,580.00
+plans written to out/plans/parquet/
+
+===== plan_csv_dataframe: $ cat out/plans/csv/dataframe.txt
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 2
+   +- *(3) HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#715])
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 1
+            +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=2624]
+               +- *(2) HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#811])
+                  +- *(2) Project [quantity#4, price#5, region#7]
+                     +- *(2) BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+                        :- *(2) Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+                        :  +- FileScan csv [store#2,quantity#4,price#5] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>
+                        +- BroadcastQueryStage 0
+                           +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2574]
+                              +- *(1) Filter isnotnull(store#6)
+                                 +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>
++- == Initial Plan ==
+   HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#715])
+   +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=2554]
+      +- HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#811])
+         +- Project [quantity#4, price#5, region#7]
+            +- BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+               :- Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+               :  +- FileScan csv [store#2,quantity#4,price#5] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2549]
+                  +- Filter isnotnull(store#6)
+                     +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>
+
+===== plan_csv_dataset_lambdas: $ cat out/plans/csv/dataset-lambdas.txt
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 2
+   +- ObjectHashAggregate(keys=[value#768], functions=[reduceaggregator(org.apache.spark.sql.expressions.ReduceAggregator@7fcbb24b, Some(value#772), Some(double), Some(StructType(StructField(value,DoubleType,false))), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._1()), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._2()), newInstance(class scala.Tuple2), input[0, double, false], DoubleType, false, 0, 0)], output=[key#785, ReduceAggregator(double)#786])
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 1
+            +- Exchange hashpartitioning(value#768, 200), ENSURE_REQUIREMENTS, [plan_id=2974]
+               +- ObjectHashAggregate(keys=[value#768], functions=[partial_reduceaggregator(org.apache.spark.sql.expressions.ReduceAggregator@7fcbb24b, Some(value#772), Some(double), Some(StructType(StructField(value,DoubleType,false))), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._1()), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._2()), newInstance(class scala.Tuple2), input[0, double, false], DoubleType, false, 0, 0)], output=[value#768, buf#841])
+                  +- *(3) Project [value#772, value#768]
+                     +- AppendColumns apis.Compare$$$Lambda/0x00007f63cd29ea00@564b86b, newInstance(class scala.Tuple2), [input[0, double, false] AS value#772]
+                        +- AppendColumnsWithObject apis.Compare$$$Lambda/0x00007f63cd29de28@1b136640, [static_invoke(UTF8String.fromString(invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._1()))) AS _1#758, invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._2()) AS _2#759], [static_invoke(UTF8String.fromString(input[0, java.lang.String, true])) AS value#768]
+                           +- MapElements apis.Compare$$$Lambda/0x00007f63cd29a148@4d56b7f1, obj#755: scala.Tuple2
+                              +- DeserializeToObject newInstance(class scala.Tuple2), obj#752: scala.Tuple2
+                                 +- *(2) Project [named_struct(id, id#0, date, date#1, store, store#2, product, product#3, quantity, quantity#4, price, price#5) AS _1#746, named_struct(store, store#6, region, region#7, city, city#8) AS _2#747]
+                                    +- *(2) BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+                                       :- *(2) Filter isnotnull(store#2)
+                                       :  +- *(2) Filter invoke(apis.Compare$$$Lambda/0x00007f63cd2926a0@515d6c9f.apply(newInstance(class apis.Sale)))
+                                       :     +- FileScan csv [id#0,date#1,store#2,product#3,quantity#4,price#5] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,date:date,store:string,product:string,quantity:int,price:double>
+                                       +- BroadcastQueryStage 0
+                                          +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2886]
+                                             +- *(1) Filter isnotnull(store#6)
+                                                +- FileScan csv [store#6,region#7,city#8] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string,city:string>
++- == Initial Plan ==
+   ObjectHashAggregate(keys=[value#768], functions=[reduceaggregator(org.apache.spark.sql.expressions.ReduceAggregator@7fcbb24b, Some(value#772), Some(double), Some(StructType(StructField(value,DoubleType,false))), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._1()), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._2()), newInstance(class scala.Tuple2), input[0, double, false], DoubleType, false, 0, 0)], output=[key#785, ReduceAggregator(double)#786])
+   +- Exchange hashpartitioning(value#768, 200), ENSURE_REQUIREMENTS, [plan_id=2854]
+      +- ObjectHashAggregate(keys=[value#768], functions=[partial_reduceaggregator(org.apache.spark.sql.expressions.ReduceAggregator@7fcbb24b, Some(value#772), Some(double), Some(StructType(StructField(value,DoubleType,false))), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._1()), invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._2()), newInstance(class scala.Tuple2), input[0, double, false], DoubleType, false, 0, 0)], output=[value#768, buf#841])
+         +- Project [value#772, value#768]
+            +- AppendColumns apis.Compare$$$Lambda/0x00007f63cd29ea00@564b86b, newInstance(class scala.Tuple2), [input[0, double, false] AS value#772]
+               +- AppendColumnsWithObject apis.Compare$$$Lambda/0x00007f63cd29de28@1b136640, [static_invoke(UTF8String.fromString(invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._1()))) AS _1#758, invoke(knownnotnull(assertnotnull(input[0, scala.Tuple2, true]))._2()) AS _2#759], [static_invoke(UTF8String.fromString(input[0, java.lang.String, true])) AS value#768]
+                  +- MapElements apis.Compare$$$Lambda/0x00007f63cd29a148@4d56b7f1, obj#755: scala.Tuple2
+                     +- DeserializeToObject newInstance(class scala.Tuple2), obj#752: scala.Tuple2
+                        +- Project [named_struct(id, id#0, date, date#1, store, store#2, product, product#3, quantity, quantity#4, price, price#5) AS _1#746, named_struct(store, store#6, region, region#7, city, city#8) AS _2#747]
+                           +- BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+                              :- Filter isnotnull(store#2)
+                              :  +- Filter invoke(apis.Compare$$$Lambda/0x00007f63cd2926a0@515d6c9f.apply(newInstance(class apis.Sale)))
+                              :     +- FileScan csv [id#0,date#1,store#2,product#3,quantity#4,price#5] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,date:date,store:string,product:string,quantity:int,price:double>
+                              +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2844]
+                                 +- Filter isnotnull(store#6)
+                                    +- FileScan csv [store#6,region#7,city#8] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string,city:string>
+
+===== plan_parquet_dataframe: $ cat out/plans/parquet/dataframe.txt
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 2
+   +- *(3) HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#674])
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 1
+            +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=2796]
+               +- *(2) HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#770])
+                  +- *(2) Project [quantity#4, price#5, region#7]
+                     +- *(2) BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+                        :- *(2) Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+                        :  +- *(2) ColumnarToRow
+                        :     +- FileScan parquet [store#2,quantity#4,price#5] Batched: true, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>
+                        +- BroadcastQueryStage 0
+                           +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2739]
+                              +- *(1) Filter isnotnull(store#6)
+                                 +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>
++- == Initial Plan ==
+   HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#674])
+   +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=2719]
+      +- HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#770])
+         +- Project [quantity#4, price#5, region#7]
+            +- BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+               :- Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+               :  +- FileScan parquet [store#2,quantity#4,price#5] Batched: true, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2714]
+                  +- Filter isnotnull(store#6)
+                     +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>
+
+===== plan_parquet_dataset_columns: $ cat out/plans/parquet/dataset-columns.txt
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 2
+   +- *(3) HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#759])
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 1
+            +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=3320]
+               +- *(2) HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#819])
+                  +- *(2) Project [quantity#4, price#5, region#7]
+                     +- *(2) BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+                        :- *(2) Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+                        :  +- *(2) ColumnarToRow
+                        :     +- FileScan parquet [store#2,quantity#4,price#5] Batched: true, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>
+                        +- BroadcastQueryStage 0
+                           +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=3263]
+                              +- *(1) Filter isnotnull(store#6)
+                                 +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>
++- == Initial Plan ==
+   HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#759])
+   +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=3243]
+      +- HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#819])
+         +- Project [quantity#4, price#5, region#7]
+            +- BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+               :- Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+               :  +- FileScan parquet [store#2,quantity#4,price#5] Batched: true, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=3238]
+                  +- Filter isnotnull(store#6)
+                     +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>
+
+===== plan_csv_dataframe_optimized: $ cat out/plans/csv/dataframe-optimized.txt
+Aggregate [region#7], [region#7, sum((cast(quantity#4 as double) * price#5)) AS revenue#886]
++- Project [quantity#4, price#5, region#7]
+   +- Join Inner, (store#2 = store#6)
+      :- Project [store#2, quantity#4, price#5]
+      :  +- Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))
+      :     +- Relation [id#0,date#1,store#2,product#3,quantity#4,price#5] csv
+      +- Project [store#6, region#7]
+         +- Filter isnotnull(store#6)
+            +- Relation [store#6,region#7,city#8] csv
+
+===== sharedvariables: $ sbt "runMain apis.SharedVariables"
+var counted in foreach:  returns = 0
+longAccumulator:         returns = 60000
+broadcast lookup:        (East,75000), (North,75000), (South,75000), (West,75000)
+SparkException: Task not serializable (cause: NotSerializableException)
+with a local val:        first gross price 61.20
+
+===== dataframeops: $ sbt "runMain apis.DataFrameOps"
++---------+-----+------------------+
+|       id|store|           revenue|
++---------+-----+------------------+
+|S00000000| ST01|              -1.0|
+|S00000001| ST08|            160.14|
+|S00000002| ST15|207.42000000000002|
+|S00000003| ST22|            232.84|
+|S00000004| ST29|             236.4|
+|S00000005| ST36|             36.35|
+|S00000006| ST03|             50.84|
+|S00000007| ST10|             43.47|
++---------+-----+------------------+
+
++---------+------------------+-------+
+|       id|           revenue|product|
++---------+------------------+-------+
+|S00000000|              -1.0|   P001|
+|S00000001|            160.14|   P032|
+|S00000002|207.42000000000002|   P063|
++---------+------------------+-------+
+only showing top 3 rows
++---------+----+--------+-----+------+
+|       id|shop|quantity|price|  kind|
++---------+----+--------+-----+------+
+|S00000000|ST01|      -1|  1.0|return|
+|S00000001|ST08|       2|80.07|  sale|
+|S00000002|ST15|       3|69.14|  sale|
+|S00000003|ST22|       4|58.21|  sale|
++---------+----+--------+-----+------+
+only showing top 4 rows
++-----+
+|store|
++-----+
+| ST01|
+| ST03|
+| ST08|
+| ST10|
+| ST15|
+| ST22|
+| ST29|
+| ST36|
++-----+
+
++-----+--------+
+|store|quantity|
++-----+--------+
+| ST01|       3|
+| ST02|    NULL|
+| ST01|       3|
++-----+--------+
+
++-----+--------+
+|store|quantity|
++-----+--------+
+| ST01|       3|
+| ST02|       0|
++-----+--------+
+
++---------+
+|       id|
++---------+
+|S00000000|
+|S00000001|
+|S00000000|
++---------+
+
+===== conversions: $ sbt "runMain apis.Conversions"
+rdd:  ParallelCollectionRDD Store(ST01,South,City 2), Store(ST02,East,City 3)
+df:   struct<store:string,region:string,city:string>
+ds:   Store(ST01,South,City 2), Store(ST02,East,City 3)
+ds2.toDF(): [ST03,West,City 4]
+ds.rdd: Store(ST01,South,City 2)   df.rdd: [ST01,South,City 2] (a Row)
+a DataFrame IS a Dataset[Row]: true
+
+===== catalyst: $ sbt "runMain apis.Catalyst"
+== 1. Parsed logical plan (what you wrote) ==
+00 'Aggregate [product#3], [product#3, 'sum('`*`('quantity, 'price)) AS revenue#12]
+01 +- Filter ((region#7 = North) AND (quantity#4 > 3))
+02    +- Project [store#2, id#0, date#1, product#3, quantity#4, price#5, region#7, city#8, upper(city#8) AS unused#11]
+03       +- Project [store#2, id#0, date#1, product#3, quantity#4, price#5, region#7, city#8]
+04          +- Join Inner, (store#2 = store#6)
+05             :- Relation [id#0,date#1,store#2,product#3,quantity#4,price#5] csv
+06             +- Relation [store#6,region#7,city#8] csv
+== 2. Optimized logical plan ==
+00 Aggregate [product#3], [product#3, sum((cast(quantity#4 as double) * price#5)) AS revenue#12]
+01 +- Project [product#3, quantity#4, price#5]
+02    +- Join Inner, (store#2 = store#6)
+03       :- Project [store#2, product#3, quantity#4, price#5]
+04       :  +- Filter ((isnotnull(quantity#4) AND (quantity#4 > 3)) AND isnotnull(store#2))
+05       :     +- Relation [id#0,date#1,store#2,product#3,quantity#4,price#5] csv
+06       +- Project [store#6]
+07          +- Filter ((isnotnull(region#7) AND (region#7 = North)) AND isnotnull(store#6))
+08             +- Relation [store#6,region#7,city#8] csv
+== 3. Physical plan ==
+00 AdaptiveSparkPlan isFinalPlan=false
+01 +- HashAggregate(keys=[product#3], functions=[sum((cast(quantity#4 as double) * price#5))], output=[product#3, revenue#12])
+02    +- Exchange hashpartitioning(product#3, 200), ENSURE_REQUIREMENTS, [plan_id=40]
+03       +- HashAggregate(keys=[product#3], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[product#3, sum#24])
+04          +- Project [product#3, quantity#4, price#5]
+05             +- BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false
+06                :- Filter ((isnotnull(quantity#4) AND (quantity#4 > 3)) AND isnotnull(store#2))
+07                :  +- FileScan csv [store#2,product#3,quantity#4,price#5] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 3), isnotnull(store#2)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,3), IsNotNull(store)], ReadSchema: struct<store:string,product:string,quantity:int,price:double>
+08                +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=35]
+09                   +- Project [store#6]
+10                      +- Filter ((isnotnull(region#7) AND (region#7 = North)) AND isnotnull(store#6))
+11                         +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(region#7), (region#7 = North), isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch10/spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(region), EqualTo(region,North), IsNotNull(store)], ReadSchema: struct<store:string,region:string>
+result rows: 50
+
+===== nulls: $ sbt "runMain apis.NullsInDatasets"
+root
+ |-- store: string (nullable = true)
+ |-- quantity: integer (nullable = true)
+
+as[Line] failed: SparkRuntimeException: [NOT_NULL_ASSERT_VIOLATION] NULL value appeared in non-nullable field:  - field (class: "int", name: "quantity")
+as[SafeLine]: SafeLine(ST01,Some(3)), SafeLine(ST02,None)
+total quantity: 3
+
+===== StorageTab run (tail)
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading settings for project spark-apis-build-build from metals.sbt...
+[info] loading project definition from /home/claude/course3/ws/ch10/spark-apis/project/project
+[info] loading settings for project spark-apis-build from metals.sbt...
+[info] loading project definition from /home/claude/course3/ws/ch10/spark-apis/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spark-apis (in build file:/home/claude/course3/ws/ch10/spark-apis/)
+[info] running (fork) apis.StorageTab 90
+13:01:58 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+13:01:58 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+13:01:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+FileScan csv [id#0,date#1,store#2,produc Disk Memory Deserialized 1x Replicated 2/2 partitions    78.7 MB
+sales tuples (MEMORY_ONLY)               Memory Deserialized 1x Replicated      6/6 partitions   446.3 MB
+Storage tab: http://192.0.2.2:4040/storage/ for 90 s
+[success] Total time: 132 s (0:02:12.0), completed Nov 28, 2026, 1:04:03 PM
+
