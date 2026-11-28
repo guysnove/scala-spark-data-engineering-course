@@ -1,0 +1,371 @@
+===== package: $ sbt package
+[info] set current project to spark-internals (in build file:/home/claude/course3/ws/ch09/spark-internals/)
+[warn] multiple main classes detected: run 'show discoveredMainClasses' to see the list
+[success] Total time: 4 s, completed Nov 28, 2026, 11:45:57 AM
+
+===== package_sol: $ sbt package
+[success] Total time: 13 s, completed Nov 28, 2026, 11:13:08 AM
+
+===== generate: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Generate target/scala-2.13/spark-internals_2.13-1.0.jar 
+wrote 3,000,000 sales lines (6 files) and 40 stores
+
+===== download: $ curl -O https://dlcdn.apache.org/spark/spark-4.2.1/spark-4.2.1-bin-hadoop3.tgz (and .sha512); sha512sum -c spark-4.2.1-bin-hadoop3.tgz.sha512
+555086267 spark-4.2.1-bin-hadoop3.tgz
+158 spark-4.2.1-bin-hadoop3.tgz.sha512
+spark-4.2.1-bin-hadoop3.tgz: OK
+
+===== spark_home: $ ls $SPARK_HOME; cat $SPARK_HOME/RELEASE; ls $SPARK_HOME/jars | wc -l
+LICENSE
+NOTICE
+R
+README.md
+RELEASE
+bin
+conf
+data
+examples
+jars
+kubernetes
+licenses
+logs
+python
+sbin
+work
+yarn
+
+Spark 4.2.1 (git revision 61761839608) built for Hadoop 3.5.0
+Build flags: -B -Pyarn -Pkubernetes -Psparkr -Phadoop-3 -Phive -Phive-thriftserver
+
+277
+spark-core_2.13-4.2.1.jar
+spark-sql_2.13-4.2.1.jar
+
+===== lazy: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Lazy target/scala-2.13/spark-internals_2.13-1.0.jar 
+read (schema given)                            5.41 s  jobs run: 0
+filter: quantity > 0                           0.12 s  jobs run: 0
+withColumn: revenue = qty * price              0.08 s  jobs run: 0
+groupBy store, sum revenue                     0.35 s  jobs run: 0
+ACTION count()                                19.84 s  jobs run: 3
+ACTION orderBy + take(3)                       7.80 s  jobs run: 2
+ACTION count() again (computed again)          4.46 s  jobs run: 3
+40 stores; top 3: ST39 17,318,100, ST14 17,299,650, ST29 17,279,850
+read with inferSchema (a hidden action!)      17.05 s  jobs run: 2
+The plan Spark built for byStore:
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[store#2], functions=[sum(revenue#7)])
+   +- Exchange hashpartitioning(store#2, 200), ENSURE_REQUIREMENTS, [plan_id=294]
+      +- HashAggregate(keys=[store#2], functions=[partial_sum(revenue#7)])
+         +- Project [store#2, (cast(quantity#4 as double) * price#5) AS revenue#7]
+            +- Filter (isnotnull(quantity#4) AND (quantity#4 > 0))
+               +- FileScan csv [store#2,quantity#4,price#5] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/ws/ch09/spark-internals/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0)], ReadSchema: struct<store:string,quantity:int,price:double>
+
+===== deps: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Dependencies target/scala-2.13/spark-internals_2.13-1.0.jar 
+partitions: lines 6, sold 6, totals 6
+sold depends on    : OneToOneDependency
+totals depends on  : ShuffleDependency
+lineage of totals (each indentation step = a new stage):
+(6) ShuffledRDD[5] at reduceByKey at Dependencies.scala:17 []
+ +-(6) MapPartitionsRDD[4] at filter at Dependencies.scala:15 []
+    |  MapPartitionsRDD[3] at map at Dependencies.scala:14 []
+    |  MapPartitionsRDD[2] at filter at Dependencies.scala:13 []
+    |  data/sales MapPartitionsRDD[1] at textFile at Dependencies.scala:12 []
+    |  data/sales HadoopRDD[0] at textFile at Dependencies.scala:12 []
+same answer: true (40 stores)
+stage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC
+0      job 0: reduceByKey             6   11.5s  111.9 MB     3.4 KB          -       -  503ms
+1      job 0: reduceByKey             6    1.7s         -          -     3.4 KB       -    0ms
+2      job 1: groupByKey              6    3.8s  111.9 MB   210.3 KB          -       -  470ms
+3      job 1: groupByKey              6    4.3s         -          -   210.3 KB       -   43ms
+
+===== pipe_noaqe: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.sql.adaptive.enabled=false --class internals.Pipeline target/scala-2.13/spark-internals_2.13-1.0.jar 
+   7.1 s  + executor 1 added on 127.0.0.1 (1 core)
+   8.8 s  + executor 0 added on 127.0.0.1 (1 core)
+  10.8 s  job 0 started: stages 0
+  10.8 s    stage 0 (attempt 0) submitted: 1 tasks
+  13.5 s  job 0 ended: JobSucceeded
+  14.4 s  job 1 started: stages 1, 2
+  14.4 s    stage 1 (attempt 0) submitted: 2 tasks
+  28.3 s    stage 2 (attempt 0) submitted: 200 tasks
+  39.5 s  job 1 ended: JobSucceeded
+  39.6 s  job 2 started: stages 3, 4, 5
+  39.6 s    stage 4 (attempt 0) submitted: 200 tasks
+  44.8 s    stage 5 (attempt 0) submitted: 44 tasks
+  52.1 s  job 2 ended: JobSucceeded
+  52.4 s  job 3 started: stages 6
+  52.5 s    stage 6 (attempt 0) submitted: 1 tasks
+  52.6 s  job 3 ended: JobSucceeded
+  53.0 s  job 4 started: stages 7
+  53.0 s    stage 7 (attempt 0) submitted: 1 tasks
+  53.5 s  job 4 ended: JobSucceeded
++------+-------+----------+-----+
+|region|  month|   revenue|lines|
++------+-------+----------+-----+
+| South|2026-01|9783850.28|68982|
+| South|2026-04|9172043.72|64671|
+| South|2026-05| 9783845.0|68983|
+| South|2026-11|9172449.84|64671|
+| South|2026-07|9172523.64|64669|
+| South|2026-06|9172710.28|64671|
++------+-------+----------+-----+
+only showing top 6 rows
+Stage metrics:
+stage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC
+0      job 0: write the report        1    2.6s    0.7 KB          -          -       -   26ms
+1      job 1: write the report        2   14.0s  111.9 MB     7.7 KB          -       - 1130ms
+2      job 1: write the report      200   11.2s         -          -     7.7 KB       -  110ms
+4      job 2: write the report      200    5.2s         -     4.2 KB     7.7 KB       -  284ms
+5      job 2: write the report       44    7.4s         -          -     4.2 KB       -  345ms
+6      job 3: show the first rows     1    0.1s         -          -          -       -    0ms
+7      job 4: show the first rows     1    0.6s   10.5 KB          -          -       -    0ms
+
+===== pipe: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Pipeline target/scala-2.13/spark-internals_2.13-1.0.jar 
+   6.4 s  + executor 1 added on 127.0.0.1 (1 core)
+   6.5 s  + executor 0 added on 127.0.0.1 (1 core)
+   8.6 s  job 0 started: stages 0
+   8.6 s    stage 0 (attempt 0) submitted: 1 tasks
+  11.3 s  job 0 ended: JobSucceeded
+  12.2 s  job 1 started: stages 1
+  12.2 s    stage 1 (attempt 0) submitted: 2 tasks
+  29.8 s  job 1 ended: JobSucceeded
+  30.2 s  job 2 started: stages 2, 3
+  30.2 s    stage 3 (attempt 0) submitted: 1 tasks
+  31.5 s  job 2 ended: JobSucceeded
+  31.6 s  job 3 started: stages 4, 5
+  31.6 s    stage 5 (attempt 0) submitted: 1 tasks
+  32.4 s  job 3 ended: JobSucceeded
+  32.6 s  job 4 started: stages 6, 7, 8
+  32.7 s    stage 8 (attempt 0) submitted: 1 tasks
+  34.1 s  job 4 ended: JobSucceeded
+  34.5 s  job 5 started: stages 9
+  34.5 s    stage 9 (attempt 0) submitted: 1 tasks
+  35.0 s  job 5 ended: JobSucceeded
+  35.3 s  job 6 started: stages 10
+  35.3 s    stage 10 (attempt 0) submitted: 1 tasks
+  36.0 s  job 6 ended: JobSucceeded
++------+-------+----------+-----+
+|region|  month|   revenue|lines|
++------+-------+----------+-----+
+|  East|2026-01|9294716.18|67365|
+|  East|2026-02|8674528.51|62875|
+|  East|2026-03|9913883.56|71856|
+|  East|2026-04|9294706.31|67366|
+|  East|2026-05|9294439.94|67366|
+|  East|2026-06|9294438.27|67365|
++------+-------+----------+-----+
+only showing top 6 rows
+Stage metrics:
+stage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC
+0      job 0: write the report        1    2.6s    0.7 KB          -          -       -   10ms
+1      job 1: write the report        2   17.5s  111.9 MB     7.7 KB          -       - 2062ms
+3      job 2: write the report        1    1.3s         -          -     7.7 KB       -    0ms
+5      job 3: write the report        1    0.8s         -     4.2 KB     7.7 KB       -    0ms
+8      job 4: write the report        1    1.4s         -          -     4.2 KB       -    0ms
+9      job 5: show the first rows     1    0.5s         -          -          -       -    0ms
+10     job 6: show the first rows     1    0.7s    1.6 KB          -          -       -    0ms
+
+===== pipe_nobc: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.sql.autoBroadcastJoinThreshold=-1 --class internals.Pipeline target/scala-2.13/spark-internals_2.13-1.0.jar 
+   6.9 s  + executor 1 added on 127.0.0.1 (1 core)
+   8.3 s  + executor 0 added on 127.0.0.1 (1 core)
+   9.4 s  job 1 started: stages 0
+   9.5 s    stage 0 (attempt 0) submitted: 2 tasks
+   9.7 s  job 0 started: stages 1
+   9.7 s    stage 1 (attempt 0) submitted: 1 tasks
+  28.3 s  job 0 ended: JobSucceeded
+  28.7 s  job 1 ended: JobSucceeded
+  29.4 s  job 2 started: stages 2, 3, 4
+  29.4 s    stage 4 (attempt 0) submitted: 2 tasks
+  36.9 s  job 2 ended: JobSucceeded
+  37.2 s  job 3 started: stages 5, 6, 7, 8
+  37.2 s    stage 8 (attempt 0) submitted: 1 tasks
+  38.1 s  job 3 ended: JobSucceeded
+  38.2 s  job 4 started: stages 9, 10, 11, 12
+  38.2 s    stage 12 (attempt 0) submitted: 1 tasks
+  38.4 s  job 4 ended: JobSucceeded
+  38.9 s  job 5 started: stages 16, 17, 13, 14, 15
+  38.9 s    stage 17 (attempt 0) submitted: 1 tasks
+  40.8 s  job 5 ended: JobSucceeded
+  41.0 s  job 6 started: stages 18
+  41.0 s    stage 18 (attempt 0) submitted: 1 tasks
+  41.9 s  job 6 ended: JobSucceeded
+  42.1 s  job 7 started: stages 19
+  42.1 s    stage 19 (attempt 0) submitted: 1 tasks
+  42.6 s  job 7 ended: JobSucceeded
++------+-------+----------+-----+
+|region|  month|   revenue|lines|
++------+-------+----------+-----+
+|  East|2026-01|9294716.18|67365|
+|  East|2026-02|8674528.51|62875|
+|  East|2026-03|9913883.56|71856|
+|  East|2026-04|9294706.31|67366|
+|  East|2026-05|9294439.94|67366|
+|  East|2026-06|9294438.27|67365|
++------+-------+----------+-----+
+only showing top 6 rows
+Stage metrics:
+stage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC
+0      job 1: write the report        2   19.3s  111.9 MB    33.0 MB          -       -  694ms
+1      job 0: write the report        1   18.5s    0.7 KB     2.9 KB          -       -    9ms
+4      job 2: write the report        2    7.5s         -     7.7 KB    33.0 MB       -  564ms
+8      job 3: write the report        1    0.9s         -          -     7.7 KB       -    0ms
+12     job 4: write the report        1    0.2s         -     4.2 KB     7.7 KB       -    0ms
+17     job 5: write the report        1    1.9s         -          -     4.2 KB       -   15ms
+18     job 6: show the first rows     1    0.9s         -          -          -       -    0ms
+19     job 7: show the first rows     1    0.4s    1.6 KB          -          -       -    0ms
+
+===== pipe_out: $ ls -la out/monthly
+4096 .
+4096 ..
+0 _SUCCESS
+1848 part-00000-d0ab9600-adac-4962-bc9b-5b2868c0cfae-c000.snappy.parquet
+
+===== sched8: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Scheduling target/scala-2.13/spark-internals_2.13-1.0.jar 8
+8 tasks on 2 executor(s) with 1 core each: 8.4 s
+executor 0   | 11111111333333335555555577777777 |
+executor 1   | 00000000222222224444444466666666 |
+           each character = 0.25 s; the digit is the partition number
+
+===== sched5: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Scheduling target/scala-2.13/spark-internals_2.13-1.0.jar 5
+5 tasks on 2 executor(s) with 1 core each: 6.5 s
+executor 0   | 00000000 33333333        |
+executor 1   | 111111112222222244444444 |
+           each character = 0.25 s; the digit is the partition number
+
+===== sched1core: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --total-executor-cores 1 --class internals.Scheduling target/scala-2.13/spark-internals_2.13-1.0.jar 8
+8 tasks on 1 executor(s) with 1 core each: 16.5 s
+executor 0   |000000001111111122222222 3333333344444444555555556666666677777777 |
+           each character = 0.25 s; the digit is the partition number
+
+===== recovery: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Recovery target/scala-2.13/spark-internals_2.13-1.0.jar 
+   0.4 s  job 0 started: stages 0
+   0.4 s    stage 0 (attempt 0) submitted: 2 tasks
+   5.4 s  + executor 1 added on 127.0.0.1 (1 core)
+   6.7 s  + executor 0 added on 127.0.0.1 (1 core)
+   7.5 s  job 0 ended: JobSucceeded
+   8.6 s  job 1 started: stages 1, 2
+   8.6 s    stage 1 (attempt 0) submitted: 4 tasks
+  11.3 s    stage 2 (attempt 0) submitted: 4 tasks
+26/11/28 11:34:18 ERROR TaskSchedulerImpl: Lost executor 1 on 127.0.0.1: Command exited with code 1
+26/11/28 11:34:18 WARN TaskSetManager: Lost task 1.0 in stage 2.0 (TID 7) (127.0.0.1 executor 1): ExecutorLostFailure (executor 1 exited caused by one of the running tasks) Reason: Command exited with code 1
+  15.0 s      task for partition 1 on executor 1 FAILED: ExecutorLostFailure
+  15.0 s  - executor 1 removed: Command exited with code 1
+  19.7 s  + executor 2 added on 127.0.0.1 (1 core)
+26/11/28 11:34:24 WARN TaskSetManager: Lost task 3.0 in stage 2.0 (TID 10) (127.0.0.1 executor 2): FetchFailed(null, shuffleId=0, mapIndex=-1, mapId=-1, reduceId=3, message=
+org.apache.spark.shuffle.MetadataFetchFailedException: Missing an output location for shuffle 0 partition 3
+  21.3 s      task for partition 3 on executor 2 FAILED: FetchFailed
+  21.5 s    stage 1 (attempt 1) submitted: 2 tasks
+  22.3 s    stage 2 (attempt 1) submitted: 1 tasks
+  25.4 s  job 1 ended: JobSucceeded
+result: 400000 values in 10 keys: (0,40000), (1,40000), (2,40000) ...
+
+===== alloc: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.dynamicAllocation.minExecutors=0 --conf spark.dynamicAllocation.executorIdleTimeout=10s --class internals.Allocation target/scala-2.13/spark-internals_2.13-1.0.jar 
+burst 1: 6 tasks
+   0.2 s  job 0 started: stages 0
+   0.3 s    stage 0 (attempt 0) submitted: 6 tasks
+   9.7 s  + executor 0 added on 127.0.0.1 (1 core)
+  11.2 s  + executor 1 added on 127.0.0.1 (1 core)
+  22.2 s  job 0 ended: JobSucceeded
+idle for 25 s
+  36.5 s  - executor 0 removed: Executor killed by driver.
+  37.3 s  - executor 1 removed: Executor killed by driver.
+burst 2: 6 tasks
+  47.3 s  job 1 started: stages 1
+  47.3 s    stage 1 (attempt 0) submitted: 6 tasks
+  56.9 s  + executor 2 added on 127.0.0.1 (1 core)
+  58.4 s  + executor 3 added on 127.0.0.1 (1 core)
+  69.0 s  job 1 ended: JobSucceeded
+
+===== alloc30: $ $SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.dynamicAllocation.minExecutors=0 --conf spark.dynamicAllocation.executorIdleTimeout=30s --class internals.Allocation target/scala-2.13/spark-internals_2.13-1.0.jar 
+burst 1: 6 tasks
+   0.4 s  job 0 started: stages 0
+   0.4 s    stage 0 (attempt 0) submitted: 6 tasks
+   8.4 s  + executor 0 added on 127.0.0.1 (1 core)
+  11.2 s  + executor 1 added on 127.0.0.1 (1 core)
+  21.8 s  job 0 ended: JobSucceeded
+idle for 25 s
+burst 2: 6 tasks
+  46.8 s  job 1 started: stages 1
+  46.8 s    stage 1 (attempt 0) submitted: 6 tasks
+  56.1 s  job 1 ended: JobSucceeded
+
+===== apps: $ curl -s localhost:18080/api/v1/applications
+app-20261128113559-0013 allocation
+app-20261128113437-0012 allocation
+app-20261128113357-0011 recovery
+app-20261128113322-0010 scheduling 8 tasks
+app-20261128113252-0009 scheduling 5 tasks
+app-20261128113222-0008 scheduling 8 tasks
+app-20261128113124-0007 revenue-report
+app-20261128113033-0006 revenue-report
+app-20261128112918-0005 revenue-report
+app-20261128112838-0004 dependencies
+app-20261128112725-0003 lazy
+app-20261128112649-0002 anatomy
+app-20261128112127-0001 Spark shell
+app-20261128111825-0000 Spark shell
+app-20261128111345-0000 generate
+
+===== spark-shell session (VS Code terminal)
+spark-internals$ $SPARK_HOME/bin/spark-shell --master spark://localhost:7077 --properties-file spark.conf
+WARNING: Using incubator modules: jdk.incubator.vector
+Welcome to
+      ____              __
+     / __/__  ___ _____/ /__
+    _\ \/ _ \/ _ `/ __/  '_/
+   /___/ .__/\_,_/_/ /_/\_\   version 4.2.1
+      /_/
+         
+Using Scala version 2.13.18 (OpenJDK 64-Bit Server VM, Java 21.0.12.1)
+Type in expressions to have them evaluated.
+Type :help for more information.
+26/11/28 11:21:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes 
+where applicable
+Spark context Web UI available at http://localhost:4040
+Spark context available as 'sc' (master = spark://localhost:7077, app id = app-20261128112127-0001).
+Spark session available as 'spark'.
+scala>  
+scala> spark
+val res0: org.apache.spark.sql.SparkSession = org.apache.spark.sql.classic.SparkSession@14cc127b
+scala> sc
+val res1: org.apache.spark.SparkContext = org.apache.spark.SparkContext@2901e61e
+scala> spark.sparkContext eq sc
+val res2: Boolean = true
+scala> sc.defaultParallelism
+val res3: Int = 2
+scala>  
+scala> val nums = sc.parallelize(1 to 100, 4)
+val nums: org.apache.spark.rdd.RDD[Int] = ParallelCollectionRDD[0] at parallelize at <console>:1
+scala> val picked = nums.map(_ * 2).filter(_ % 3 == 0)
+val picked: org.apache.spark.rdd.RDD[Int] = MapPartitionsRDD[2] at filter at <console>:1
+scala> picked.count()
+val res4: Long = 33                                                             
+scala>  
+scala> val sums = nums.map(n => (n % 5, n)).reduceByKey(_ + _)
+val sums: org.apache.spark.rdd.RDD[(Int, Int)] = ShuffledRDD[4] at reduceByKey at <console>:1
+scala> sums.collect()
+val res5: Array[(Int, Int)] = Array((4,1030), (0,1050), (1,970), (2,990), (3,1010))
+scala> println(sums.toDebugString)
+(4) ShuffledRDD[4] at reduceByKey at <console>:1 []
+ +-(4) MapPartitionsRDD[3] at map at <console>:1 []
+    |  ParallelCollectionRDD[0] at parallelize at <console>:1 []
+scala>  
+
+===== History Server applications
+{
+ "generate": "app-20261128111345-0000",
+ "Spark shell": "app-20261128112127-0001",
+ "anatomy": "app-20261128112649-0002",
+ "lazy": "app-20261128112725-0003",
+ "dependencies": "app-20261128112838-0004",
+ "revenue-report": "app-20261128114103-0019",
+ "scheduling 8 tasks": "app-20261128114701-0026",
+ "scheduling 5 tasks": "app-20261128114636-0025",
+ "recovery": "app-20261128113357-0011",
+ "allocation": "app-20261128113559-0013",
+ "jobs-stages-tasks": "app-20261128113712-0014",
+ "per-executor": "app-20261128113745-0015",
+ "average": "app-20261128113825-0016",
+ "skew": "app-20261128113901-0017",
+ "revenue-report-no-AQE": "app-20261128113954-0018",
+ "revenue-report-no-broadcast": "app-20261128114152-0020"
+}

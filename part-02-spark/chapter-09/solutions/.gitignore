@@ -1,0 +1,9 @@
+target/
+project/target/
+project/project/
+data/
+out/
+.bsp/
+.metals/
+.bloop/
+.vscode/
