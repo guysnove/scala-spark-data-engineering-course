@@ -1,0 +1,23 @@
+# GitHub Actions: run on every push and pull request. (Shown in the course as a documented example.)
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - name: Format, lint, test, package
+        run: ./scripts/ci.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: txn-processor-jar
+          path: app/target/scala-2.13/txn-processor.jar

@@ -1,0 +1,400 @@
+===== sbt_projects: $ sbt projects
+[info] In file:/home/claude/course3/ws/ch07/txn-processor/
+[info] 	   app
+[info] 	   core
+[info] 	 * root
+
+===== sbt_deps: $ sbt "show app/libraryDependencies" app/dependencyTree
+[info] * org.scala-lang:scala-library:2.13.18
+[info] * org.scalatest:scalatest:3.2.19:test
+[info] * com.typesafe:config:1.4.3
+[info] * com.typesafe.scala-logging:scala-logging:3.9.5
+[info] * ch.qos.logback:logback-classic:1.5.18
+[info] com.northwind.training:txn-app_2.13:1.0.0 [S]
+[info]   +-ch.qos.logback:logback-classic:1.5.18
+[info]   | +-ch.qos.logback:logback-core:1.5.18
+[info]   | +-org.slf4j:slf4j-api:2.0.17
+[info]   | 
+[info]   +-com.northwind.training:txn-core_2.13:1.0.0 [S]
+[info]   +-com.typesafe.scala-logging:scala-logging_2.13:3.9.5 [S]
+[info]   | +-org.scala-lang:scala-reflect:2.13.18 [S]
+[info]   | +-org.scala-lang:scala-reflect:2.13.8 (evicted by: 2.13.18)
+[info]   | +-org.slf4j:slf4j-api:1.7.36 (evicted by: 2.0.17)
+[info]   | +-org.slf4j:slf4j-api:2.0.17
+[info]   | 
+[info]   +-com.typesafe:config:1.4.3
+[info]   
+[success] Total time: 2 s, completed Nov 28, 2026, 7:10:36 AM
+
+===== sbt_test: $ sbt test
+[info] ParserSpec:
+[info] - a valid line becomes a Transaction
+[info] - type names are case-insensitive
+[info] - a wrong number of fields is reported with the line number
+[info] - an impossible date is a BadDate
+[info] - zero, negative and non-numeric amounts are rejected
+[info] - an empty account is a MissingField
+[info] ProcessorSpec:
+[info] - transactions are applied in date order, whatever the file order
+[info] - going from credit into overdraft charges one fee
+[info] - duplicates, unknown accounts and other months are rejected, not dropped
+[info] - every input transaction is either accepted or rejected
+[info] RulesSpec:
+[info] - a student may go overdrawn down to exactly the limit
+[info] - one penny beyond the limit is rejected
+[info] - deposits are never blocked by the overdraft rule
+[info] - the first violation wins
+[info] - blocked categories are rejected
+[info] SummarySpec:
+[info] - closing = opening + money in - money out - fees, for every account
+[info] Total number of tests run: 16
+[info] Tests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0
+[test log] ERROR cannot read tx.csv: tx.csv
+[test log] ERROR rejection rate 66.7% is above 10.0%
+[test log] ERROR could not write reports: disk full
+[info] PipelineSpec:
+[info] - a normal run writes three reports and completes
+[info] - a missing input file is a failure with exit code 1
+[info] - too many rejections gives exit code 2, but the reports are still written
+[info] - a sink that cannot write turns into a failure, not a crash
+[info] Total number of tests run: 4
+[info] Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 5 s, completed Nov 28, 2026, 7:11:50 AM
+
+===== run_app: $ sbt app/run
+[info] running (fork) txn.app.Main 
+[info] 07:12:39.217 INFO  Main$ - starting: period 2026-11, input data/input/transactions-2026-11.csv
+[info] 07:12:39.263 INFO  Pipeline - read 64 transaction lines and 4 accounts for 2026-11
+[info] 07:12:39.342 WARN  Pipeline - line 18: '-4.00' is not a positive amount
+[info] 07:12:39.343 WARN  Pipeline - line 32: expected 6 fields, found 7
+[info] 07:12:39.344 WARN  Pipeline - line 44: '2026-11-31' is not a date
+[info] 07:12:39.344 WARN  Pipeline - line 59: unknown type 'REFUND'
+[info] 07:12:39.387 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1
+[info] 07:12:39.468 INFO  Pipeline - wrote data/output/summary.txt
+[info] 07:12:39.468 INFO  Pipeline - wrote data/output/rejections.csv
+[info] 07:12:39.469 INFO  Pipeline - wrote data/output/accepted.csv
+[info] 07:12:39.471 INFO  Main$ - finished in 1082 ms: Completed(55,9) (exit code 0)
+[success] Total time: 3 s, completed Nov 28, 2026, 7:12:39 AM
+
+===== out_summary: $ cat data/output/summary.txt
+Transaction summary for 2026-11
+lines read 64, format errors 4, accepted 55, rejected 5, fees 1
+
+account  owner              opening           in          out         fees      closing
+NW-1001  Amara Okafor        250.00     2,950.00     2,938.94         0.00       261.06
+NW-2001  Ben Hughes           40.00       560.00       675.77        15.00       -90.77
+NW-3001  Chloe Martin      5,200.00     4,200.00     3,907.03         0.00     5,492.97
+NW-4001  Dev Patel           900.00     2,300.00     1,443.40         0.00     1,756.60
+
+Spending by category
+  RENT               3,870.00
+  EATING_OUT         1,611.59
+  SUBSCRIPTIONS      1,405.88
+  TRAVEL               655.02
+  CASH                 630.00
+  UTILITIES            501.36
+  GROCERIES            291.29
+
+Rejections by reason
+  BlockedCategory    1
+  DuplicateId        1
+  OutOfPeriod        1
+  OverLimit          1
+  UnknownAccount     1
+
+Largest payments
+  T0006 2026-11-04 NW-3001 RENT             1,650.00
+  T0004 2026-11-02 NW-1001 RENT             1,240.00
+  T0007 2026-11-04 NW-4001 RENT               980.00
+
+===== out_rejections: $ cat data/output/rejections.csv
+source,line_or_id,reason
+format,line 18,"'-4.00' is not a positive amount"
+format,line 32,"expected 6 fields, found 7"
+format,line 44,"'2026-11-31' is not a date"
+format,line 59,"unknown type 'REFUND'"
+rule,T0100,"2026-10-31 is outside 2026-11"
+rule,T0056,"payment 6400.00 above the single-payment limit 5000.00"
+rule,T0057,"category GAMBLING is blocked"
+rule,T0058,"unknown account NW-9999"
+rule,T0010,"duplicate id T0010"
+
+===== out_log: $ grep -E 'DEBUG|WARN' logs/txn-processor.log | head
+2026-11-28 07:12:15.095 [main] WARN  txn.app.Pipeline - line 18: '-4.00' is not a positive amount
+2026-11-28 07:12:15.096 [main] WARN  txn.app.Pipeline - line 32: expected 6 fields, found 7
+2026-11-28 07:12:15.097 [main] WARN  txn.app.Pipeline - line 44: '2026-11-31' is not a date
+2026-11-28 07:12:15.098 [main] WARN  txn.app.Pipeline - line 59: unknown type 'REFUND'
+2026-11-28 07:12:15.137 [main] DEBUG txn.app.Pipeline - rejected T0100: 2026-10-31 is outside 2026-11
+2026-11-28 07:12:15.138 [main] DEBUG txn.app.Pipeline - rejected T0056: payment 6400.00 above the single-payment limit 5000.00
+2026-11-28 07:12:15.138 [main] DEBUG txn.app.Pipeline - rejected T0057: category GAMBLING is blocked
+2026-11-28 07:12:15.138 [main] DEBUG txn.app.Pipeline - rejected T0058: unknown account NW-9999
+
+===== bug_diff: $ the change: >= became >
+@@ -20 +20 @@ object Rules {
+-    Either.cond(t.kind == Kind.Deposit || after >= -limit, (), Violation.Overdraft(after, limit))
++    Either.cond(t.kind == Kind.Deposit || after > -limit, (), Violation.Overdraft(after, limit))
+
+===== bug_test: $ sbt "core/testOnly txn.core.RulesSpec"
+[info] RulesSpec:
+[info] - a student may go overdrawn down to exactly the limit *** FAILED ***
+[info]   Left(Overdraft(-100.00, 100)) was not equal to Right(<(), the Unit value>) (RulesSpec.scala:19)
+[info] - one penny beyond the limit is rejected
+[info] - deposits are never blocked by the overdraft rule
+[info] - the first violation wins
+[info] - blocked categories are rejected
+[info] Run completed in 746 milliseconds.
+[info] Total number of tests run: 5
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 4, failed 1, canceled 0, ignored 0, pending 0
+[info] *** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	txn.core.RulesSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 28, 2026, 7:13:06 AM
+
+===== bug_fixed: $ sbt "core/testOnly txn.core.RulesSpec"   (after the fix)
+[info] Tests: succeeded 5, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+
+===== fmt_check: $ sbt scalafmtCheckAll
+[info] scalafmt: Checking 6 Scala sources (/home/claude/course3/ws/ch07/txn-processor/core)...
+[info] scalafmt: Checking 4 Scala sources (/home/claude/course3/ws/ch07/txn-processor/core)...
+[warn] scalafmt: /home/claude/course3/ws/ch07/txn-processor/core/src/main/scala/txn/core/Summary.scala isn't formatted properly!
+[info] scalafmt: Checking 6 Scala sources (/home/claude/course3/ws/ch07/txn-processor/app)...
+[info] scalafmt: Checking 1 Scala sources (/home/claude/course3/ws/ch07/txn-processor/app)...
+[error] scalafmt: 1 files must be formatted (/home/claude/course3/ws/ch07/txn-processor/core)
+[error] (core / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/home/claude/course3/ws/ch07/txn-processor/core)
+[error] Total time: 6 s, completed Nov 28, 2026, 7:13:45 AM
+
+===== fmt_fix: $ sbt scalafmtAll scalafmtCheckAll
+[info] scalafmt: Formatting 1 Scala sources (/home/claude/course3/ws/ch07/txn-processor/core)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 4 s, completed Nov 28, 2026, 7:14:01 AM
+[success] Total time: 0 s, completed Nov 28, 2026, 7:14:01 AM
+
+===== fmt_same: $ compare with the original
+Summary.scala is back to its original formatting
+
+===== fix_warn: $ sbt core/compile
+[warn] /home/claude/course3/ws/ch07/txn-processor/core/src/main/scala/txn/core/Processor.scala:4:19: Unused import
+[warn] import scala.util.Try
+[warn]                   ^
+[warn] one warning found
+[success] Total time: 10 s, completed Nov 28, 2026, 7:14:23 AM
+
+===== fix_check: $ sbt "core/scalafixAll --check"
+[info] Running scalafix on 6 Scala sources
+[info] Running scalafix on 4 Scala sources
+[error] --- /home/claude/course3/ws/ch07/txn-processor/core/src/main/scala/txn/core/Processor.scala
+[error] +++ <expected fix>
+[error] @@ -1,7 +1,6 @@
+[error]  package txn.core
+[error]  
+[error]  import java.time.YearMonth
+[error] -import scala.util.Try
+[error]  
+[error]  final case class Rejection(transaction: Transaction, violation: Violation)
+[error]  final case class Fee(account: String, transactionId: String, amount: BigDecimal)
+[error] (core / scalafixAll) scalafix.sbt.ScalafixFailed: TestError
+
+===== fix_apply: $ sbt core/scalafixAll; head Processor.scala
+[info] Running scalafix on 6 Scala sources
+[success] Total time: 6 s, completed Nov 28, 2026, 7:15:04 AM
+package txn.core
+
+import java.time.YearMonth
+
+===== asm: $ sbt app/assembly
+[info] Built: /home/claude/course3/ws/ch07/txn-processor/app/target/scala-2.13/txn-processor.jar
+[success] Total time: 8 s, completed Nov 28, 2026, 7:49:46 AM
+-rw-r--r-- 1 root root 11386282 Nov 28 07:49 app/target/scala-2.13/txn-processor.jar
+
+===== jar_list: $ unzip -l app/target/scala-2.13/txn-processor.jar   (excerpts)
+Archive:  app/target/scala-2.13/txn-processor.jar
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      799  2010-01-01 00:00   application.conf
+     4482  2010-01-01 00:00   com/typesafe/config/Config.class
+      754  2010-01-01 00:00   logback.xml
+     3444  2010-01-01 00:00   txn/app/Main$.class
+      772  2010-01-01 00:00   txn/app/Main.class
+ 26921887                     5551 files
+
+===== jar_run: $ java -jar app/target/scala-2.13/txn-processor.jar
+07:49:47.058 INFO  Main$ - starting: period 2026-11, input data/input/transactions-2026-11.csv
+07:49:47.081 INFO  Pipeline - read 64 transaction lines and 4 accounts for 2026-11
+07:49:47.100 WARN  Pipeline - line 18: '-4.00' is not a positive amount
+07:49:47.100 WARN  Pipeline - line 32: expected 6 fields, found 7
+07:49:47.100 WARN  Pipeline - line 44: '2026-11-31' is not a date
+07:49:47.100 WARN  Pipeline - line 59: unknown type 'REFUND'
+07:49:47.120 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1
+07:49:47.158 INFO  Pipeline - wrote data/output/summary.txt
+07:49:47.158 INFO  Pipeline - wrote data/output/rejections.csv
+07:49:47.159 INFO  Pipeline - wrote data/output/accepted.csv
+07:49:47.160 INFO  Main$ - finished in 456 ms: Completed(55,9) (exit code 0)
+exit code: 0
+
+===== jar_strict: $ java -Dprocessor.max-rejection-rate=0.05 -jar app/target/scala-2.13/txn-processor.jar
+07:49:47.678 INFO  Pipeline - wrote data/output/accepted.csv
+07:49:47.679 ERROR Pipeline - rejection rate 14.1% is above 5.0%
+07:49:47.680 INFO  Main$ - finished in 458 ms: TooManyRejections(0.140625) (exit code 2)
+exit code: 2
+
+===== jar_missing: $ TXN_INPUT_FILE=data/input/missing.csv java -jar app/target/scala-2.13/txn-processor.jar
+07:49:48.156 ERROR Pipeline - cannot read data/input/missing.csv: data/input/missing.csv (No such file or directory)
+07:49:48.156 INFO  Main$ - finished in 413 ms: Failed(cannot read data/input/missing.csv: data/input/missing.csv (No such file or directory)) (exit code 1)
+exit code: 1
+
+===== gen: $ sbt "app/runMain txn.app.Generate 200000 data/input/large.csv"
+[info] wrote 200000 lines to data/input/large.csv
+[success] Total time: 2 s, completed Nov 28, 2026, 7:49:56 AM
+
+===== prof_run: $ java -XX:StartFlightRecording=filename=profile.jfr,settings=profile -Dprocessor.input-file=data/input/large.csv … -jar txn-processor.jar
+[0.563s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+07:49:59.702 INFO  Pipeline - accepted 199996, rejected 4, overdraft fees 1
+07:50:01.121 INFO  Pipeline - wrote data/output-large/accepted.csv
+07:50:01.129 INFO  Main$ - finished in 3315 ms: Completed(199996,4) (exit code 0)
+
+===== prof_hot: $ jfr view hot-methods profile.jfr
+
+                                          Java Methods that Executes the Most
+
+Method                                                                                                  Sample
+------------------------------------------------------------------------------------------------------- ------
+txn.core.Summary$.$anonfun$largestPayments$2(Transaction)                                                    5
+java.lang.String.equals(Object)                                                                              1
+java.math.BigInteger.add(BigInteger)                                                                          
+scala.math.BigDecimal.$plus(BigDecimal)                                                                       
+txn.core.Summary$.$anonfun$accounts$3(Transaction)                                                            
+scala.collection.immutable.HashSet.incl(Object)                                                               
+java.lang.AbstractStringBuilder.append(String)                                                                
+java.lang.StringLatin1.toUpperCase(String, byte[], Locale)                                                    
+java.time.format.DateTimeFormatterBuilder$CompositePrinterParser.parse(...)                                   
+java.util.Arrays.copyOf(Object[], int)                                                                        
+scala.collection.immutable.List.filter(Function1)
+
+===== prof_gc: $ jfr view gc profile.jfr
+
+                                Garbage Collections
+
+Start    GC ID Type                     Heap Before GC Heap After GC Longest Pause
+-------- ----- ------------------------ -------------- ------------- -------------
+07:49:57     2 Young Garbage Collection        18.7 MB        6.3 MB       3.64 ms
+07:49:58     3 Young Garbage Collection        59.3 MB       43.0 MB       43.9 ms
+07:49:58     4 Young Garbage Collection        48.0 MB       45.0 MB       8.01 ms
+07:49:58     5 Young Garbage Collection        67.0 MB       48.5 MB       13.3 ms
+07:49:58     6 Young Garbage Collection        74.5 MB       53.5 MB       13.2 ms
+07:49:58     7 Young Garbage Collection        89.5 MB       59.9 MB       17.8 ms
+07:49:58     8 Young Garbage Collection        98.9 MB       67.5 MB       23.3 ms
+07:49:58     9 Young Garbage Collection       178.5 MB       95.5 MB       95.6 ms
+07:49:58    10 Young Garbage Collection       165.5 MB      111.5 MB       51.2 ms
+
+===== prof_samples: $ jfr summary profile.jfr
+ Duration: 3 s
+ jdk.ExecutionSample                       161          1771
+ jdk.GarbageCollection                      15           345
+
+===== git_init: $ git init -b main; git status --short
+?? .github/
+?? .gitignore
+?? .scalafix.conf
+?? .scalafmt.conf
+?? README.md
+?? app/
+?? build.sbt
+?? core/
+…
+12
+
+===== git_commit: $ git add .; git commit -m "Initial version of txn-processor"; git log --oneline
+5300a00 Initial version of txn-processor
+
+===== git_branch: $ git switch -c feature/lower-student-overdraft; git branch
+* feature/lower-student-overdraft
+  main
+Switched to a new branch 'feature/lower-student-overdraft'
+
+===== git_diff: $ git diff
+diff --git a/app/src/main/resources/application.conf b/app/src/main/resources/application.conf
+index 505cab7..b578db5 100644
+--- a/app/src/main/resources/application.conf
++++ b/app/src/main/resources/application.conf
+@@ -17,6 +17,6 @@ processor {
+     max-single-payment = 5000.00
+     blocked-categories = [GAMBLING, CRYPTO]
+     overdraft-fee      = 15.00
+-    overdraft-limits { standard = 200.00, student = 100.00, premium = 1000.00 }
++    overdraft-limits { standard = 200.00, student = 75.00, premium = 1000.00 }
+   }
+ }
+
+===== git_commit2: $ git commit -am "Lower the student overdraft limit to 75"; git log --oneline --graph --all
+* d832945 Lower the student overdraft limit to 75
+* 5300a00 Initial version of txn-processor
+
+===== git_merge: $ git switch main; git merge --no-ff feature/lower-student-overdraft; git log --oneline --graph
+*   97dd656 Merge feature/lower-student-overdraft
+|\  
+| * d832945 Lower the student overdraft limit to 75
+|/  
+* 5300a00 Initial version of txn-processor
+
+===== ci_run: $ ./scripts/ci.sh
+[info] scalafmt: Checking 1 Scala sources (/home/claude/course3/ws/ch07/txn-processor/core)...
+[info] Running scalafix on 1 Scala sources (incremental)
+[info] Running scalafix on 6 Scala sources
+[info] Running scalafix on 1 Scala sources
+[info] Tests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Built: /home/claude/course3/ws/ch07/txn-processor/app/target/scala-2.13/txn-processor.jar
+CI checks passed: formatted, lint-clean, tested, packaged.
+
+===== g1_tests: $ sbt "core/testOnly txn.core.RulesSpec"
+[info] - a student may go overdrawn down to exactly the limit
+[info] - one penny beyond the limit is rejected
+[info] - deposits are never blocked by the overdraft rule
+[info] - the first violation wins
+[info] - blocked categories are rejected
+[info] - Guided 1: cash withdrawals up to the limit pass, one penny more is rejected
+[info] - Independent B: 200,000 transactions are processed in under 5 seconds
+[info]   + processed 200000 transactions in 1.75 s 
+[info] Tests: succeeded 7, failed 0, canceled 0, ignored 0, pending 0
+
+===== g1_run: $ sbt app/run; grep -i cash data/output/rejections.csv
+[info] 10:06:55.866 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1
+[info] 10:06:55.974 INFO  Pipeline - wrote data/output/accepted.csv
+[info] 10:06:55.976 INFO  Main$ - finished in 1145 ms: Completed(55,9) (exit code 0)
+
+===== term_t_test
+[info] PipelineSpec:
+[info] - a normal run writes three reports and completes
+[info] - a missing input file is a failure with exit code 1
+[info] - too many rejections gives exit code 2, but the reports are still written
+[info] - a sink that cannot write turns into a failure, not a crash
+[info] Run completed in 655 milliseconds.
+[info] Total number of tests run: 4
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 29 s, completed Nov 28, 2026, 7:11:24 AM
+txn-processor$  
+
+===== term_t_run
+[info] 07:12:15.055 INFO  Pipeline - read 64 transaction lines and 4 accounts for 2026-11
+[info] 07:12:15.095 WARN  Pipeline - line 18: '-4.00' is not a positive amount
+[info] 07:12:15.096 WARN  Pipeline - line 32: expected 6 fields, found 7
+[info] 07:12:15.097 WARN  Pipeline - line 44: '2026-11-31' is not a date
+[info] 07:12:15.098 WARN  Pipeline - line 59: unknown type 'REFUND'
+[info] 07:12:15.138 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1
+[info] 07:12:15.214 INFO  Pipeline - wrote data/output/summary.txt
+[info] 07:12:15.214 INFO  Pipeline - wrote data/output/rejections.csv
+[info] 07:12:15.215 INFO  Pipeline - wrote data/output/accepted.csv
+[info] 07:12:15.216 INFO  Main$ - finished in 826 ms: Completed(55,9) (exit code 0)
+[success] Total time: 3 s, completed Nov 28, 2026, 7:12:15 AM
+txn-processor$  
+
+===== dbg_1_vars
+Local | byNumber$1 = Map$Map4@2572 "Map(NW-1001 -> Account(NW-1001,Amara Okafor,Standard,250.00), NW-2001 -> Account(NW-2001,Ben Hughes,Student,40.00), NW-3001 -> Account(NW-3001,Chloe Martin,Premium,5200.00), NW-4001 -> Account(NW-4001,Dev Patel,Standard,900.00))" | period$1 = YearMonth@2573 "2026-11" | rules$1 = $colon$colon@2574 "List(txn.core.Rules$$$Lambda/0x00007f63c01b8e08@3abada5a, txn.core.Rules$$$Lambda/0x00007f63c01b9058@66c61024, txn.core.Rules$$$Lambda/0x00007f63c01b92a8@61fe30)" | settings$1 = RuleSettings@2575 "RuleSettings(5000.00,Set(GAMBLING, CRYPTO),Map(Standard -> 200.00, Student -> 100.00, Premium -> 1000.00),15.00)" | x0$1 = Tuple2@2576 "(Outcome(Map(NW-1001 -> 250.00, NW-2001 -> 40.00, NW-3001 -> 5200.00, NW-4001 -> 900.00),List(),List(Rejection(Transaction(T0100,2026-10-31,NW-4001,Payment,GROCERIES,18.00),OutOfPeriod(2026-10-31,2026-11))),List()),Set(T0100))" | x1$1 = Transaction@2577 "Transaction(T0001,2026-11-01,NW-1001,Deposit,SALARY,2950.00)" | t = Transaction@2577 "Transaction(T0001,2026-11-01,NW-1001,Deposit,SALARY,2950.00)" | account = "NW-1001" | amount = BigDecimal@2607 "2950.00" | category = "SALARY" | date = LocalDate@2609 "2026-11-01" | id = "T0001" | kind = Kind$Deposit$@2611 "Deposit" | o = Outcome@2578 "Outcome(Map(NW-1001 -> 250.00, NW-2001 -> 40.00, NW-3001 -> 5200.00, NW-4001 -> 900.00),List(),List(Rejection(Transaction(T0100,2026-10-31,NW-4001,Payment,GROCERIES,18.00),OutOfPeriod(2026-10-31,2026-11))),List())"
+

@@ -1,0 +1,7 @@
+<!-- During tests, only show errors on the console, and write no log file. -->
+<configuration>
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>    [test log] %-5level %msg%n</pattern></encoder>
+  </appender>
+  <root level="ERROR"><appender-ref ref="CONSOLE"/></root>
+</configuration>

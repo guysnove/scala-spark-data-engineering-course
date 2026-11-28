@@ -1,0 +1,96 @@
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading settings for project solutions-txn-build from plugins.sbt...
+[info] loading project definition from /home/claude/course3/chapters/ch07/code/solutions-txn/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to txn-processor (in build file:/home/claude/course3/chapters/ch07/code/solutions-txn/)
+[info] scalafmt: Formatting 5 Scala sources (/home/claude/course3/chapters/ch07/code/solutions-txn/core)...
+[info] scalafmt: Formatting 7 Scala sources (/home/claude/course3/chapters/ch07/code/solutions-txn/core)...
+[info] scalafmt: Reformatted 2 Scala sources
+[info] scalafmt: Reformatted 2 Scala sources
+[info] scalafmt: Formatting 7 Scala sources (/home/claude/course3/chapters/ch07/code/solutions-txn/app)...
+[info] scalafmt: Formatting 1 Scala sources (/home/claude/course3/chapters/ch07/code/solutions-txn/app)...
+[info] scalafmt: Reformatted 1 Scala sources
+[info] scalafmt: Reformatted 3 Scala sources
+[success] Total time: 9 s, completed Nov 28, 2026, 7:47:10 AM
+[info] compiling 7 Scala sources to /home/claude/course3/chapters/ch07/code/solutions-txn/core/target/scala-2.13/classes ...
+[info] done compiling
+[info] compiling 5 Scala sources to /home/claude/course3/chapters/ch07/code/solutions-txn/core/target/scala-2.13/test-classes ...
+[info] compiling 7 Scala sources to /home/claude/course3/chapters/ch07/code/solutions-txn/app/target/scala-2.13/classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 1 Scala source to /home/claude/course3/chapters/ch07/code/solutions-txn/app/target/scala-2.13/test-classes ...
+[info] CompareSpec:
+[info] - changes include categories that appear in only one month
+[info] - spending is read from a previous accepted.csv, ignoring deposits
+[info] SummarySpec:
+[info] - closing = opening + money in - money out - fees, for every account
+[info] ParserSpec:
+[info] - a valid line becomes a Transaction
+[info] - type names are case-insensitive
+[info] - a wrong number of fields is reported with the line number
+[info] - an impossible date is a BadDate
+[info] - zero, negative and non-numeric amounts are rejected
+[info] - an empty account is a MissingField
+[info] ProcessorSpec:
+[info] - transactions are applied in date order, whatever the file order
+[info] - going from credit into overdraft charges one fee
+[info] - duplicates, unknown accounts and other months are rejected, not dropped
+[info] - every input transaction is either accepted or rejected
+[info] RulesSpec:
+[info] - a student may go overdrawn down to exactly the limit
+[info] - one penny beyond the limit is rejected
+[info] - deposits are never blocked by the overdraft rule
+[info] - the first violation wins
+[info] - blocked categories are rejected
+[info] - Guided 1: cash withdrawals up to the limit pass, one penny more is rejected
+[info] - Independent B: 200,000 transactions are processed in under 5 seconds
+[info]   + processed 200000 transactions in 3.12 s 
+[info] Run completed in 4 seconds, 794 milliseconds.
+[info] Total number of tests run: 20
+[info] Suites: completed 5, aborted 0
+[info] Tests: succeeded 20, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] done compiling
+[test log] ERROR cannot read tx.csv: tx.csv
+[test log] ERROR NOTIFY txn-processor 2026-11: exit code 1: Failed(cannot read tx.csv: tx.csv)
+[test log] ERROR rejection rate 66.7% is above 10.0%
+[test log] ERROR NOTIFY txn-processor 2026-11: exit code 2: TooManyRejections(0.6666666666666666)
+[test log] ERROR could not write reports: disk full
+[test log] ERROR NOTIFY txn-processor 2026-11: exit code 1: Failed(disk full)
+[test log] ERROR rejection rate 66.7% is above 10.0%
+[info] PipelineSpec:
+[info] - a normal run writes three reports and completes
+[info] - a missing input file is a failure with exit code 1
+[info] - too many rejections gives exit code 2, but the reports are still written
+[info] - a sink that cannot write turns into a failure, not a crash
+[info] - Guided 3: a strict limit sends exactly one notification; a normal run sends none
+[info] Run completed in 789 milliseconds.
+[info] Total number of tests run: 5
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 5, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 44 s, completed Nov 28, 2026, 7:47:54 AM
+[info] running (fork) txn.app.Main 
+[info] 07:47:56.948 INFO  Main$ - starting: period 2026-11, input data/input/transactions-2026-11.csv
+[info] 07:47:57.026 INFO  Pipeline - read 64 transaction lines and 4 accounts for 2026-11
+[info] 07:47:57.075 WARN  Pipeline - line 18: '-4.00' is not a positive amount
+[info] 07:47:57.078 WARN  Pipeline - line 32: expected 6 fields, found 7
+[info] 07:47:57.078 WARN  Pipeline - line 44: '2026-11-31' is not a date
+[info] 07:47:57.078 WARN  Pipeline - line 59: unknown type 'REFUND'
+[info] 07:47:57.122 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1
+[info] 07:47:57.227 INFO  Pipeline - wrote data/output/summary.txt
+[info] 07:47:57.228 INFO  Pipeline - wrote data/output/rejections.csv
+[info] 07:47:57.228 INFO  Pipeline - wrote data/output/accepted.csv
+[info] 07:47:57.228 INFO  Pipeline - wrote data/output/summary.json
+[info] 07:47:57.229 INFO  Main$ - finished in 1685 ms: Completed(55,9) (exit code 0)
+[success] Total time: 2 s, completed Nov 28, 2026, 7:47:57 AM
+$ TXN_OUTPUT_DIR=/tmp/txn-out java -jar txn-processor.jar
+10:07:28.735 INFO  Pipeline - wrote /tmp/txn-out/summary.txt
+10:07:28.736 INFO  Pipeline - wrote /tmp/txn-out/rejections.csv
+10:07:28.736 INFO  Pipeline - wrote /tmp/txn-out/accepted.csv
+$ java -Dprocessor.rules.overdraft-fee=10.00 -jar ...; grep NW-2001 summary
+NW-2001  Ben Hughes           40.00       560.00       675.77        10.00       -85.77
+$ java -Dconfig.file=/tmp/bad.conf -jar ...
+10:07:30.619 ERROR Main$ - invalid configuration: /tmp/bad.conf: 16: No configuration setting found for key 'overdraft-fee'
+10:07:30.622 INFO  Main$ - finished in 670 ms: Failed(invalid configuration: /tmp/bad.conf: 16: No configuration setting found for key 'overdraft-fee') (exit code 1)
+exit code: 1
