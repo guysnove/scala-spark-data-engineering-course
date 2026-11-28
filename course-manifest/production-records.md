@@ -7,9 +7,9 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 - [x] sbt 1.13.1 launcher from Maven Central; repositories set to `repo.maven.apache.org` (`~/.sbt/repositories`).
 - [x] Spark 4.2.1 + Delta 4.4.1 + Scala 2.13.18 + JDK 21: a job ran locally, wrote and read a Delta table.
 - [x] VS Code (code-server) with Scala highlighting (TextMate grammar packaged locally).
-- [ ] Metals extension: its download host (`openvsx.eclipsecontent.org`) is blocked; requested from the user.
-- [ ] GitHub repository: this session can't create repositories; requested from the user.
-- [ ] Azure subscription / Databricks workspace: not provided; cloud steps are documented, not performed, until authorized.
+- [x] Metals 1.72.0 (server 1.6.9, Bloop 2.1.2) installed 2026-11-28 after the user allowed `openvsx.eclipsecontent.org`; imports the sbt build and compiles. Needs the proxy JVM options and a coursier mirror (`~/.config/coursier/mirror.properties`: repo1 → repo.maven.apache.org).
+- [x] GitHub repository: https://github.com/guysnove/scala-spark-data-engineering-course (created by the user 2026-11-28; first push 2026-11-28).
+- [ ] Azure subscription / Databricks workspace: user will decide (asked 2026-11-28). Until then cloud steps are documented, not performed. User asked to work on Chapters 1–25 first.
 
 ## Chapters
 | # | Title | Script | Code run | Exercises + solutions | Video rendered | Video checked | Duration |
