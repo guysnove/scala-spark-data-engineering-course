@@ -1,0 +1,278 @@
+===== sbt_UpdateList: $ sbt compile
+[error] /home/claude/course3/ws/ch05/collections-fp/src/main/scala/UpdateList.scala:5:5: value update is not a member of List[Double]
+[error] did you mean updated?
+[error]     amounts(1) = 350.00
+[error]     ^
+[error] one error found
+[error] (Compile / compileIncremental) Compilation failed
+[error] Total time: 7 s, completed Nov 28, 2026, 5:59:15 AM
+
+===== sbt_WrongType: $ sbt compile
+[error] /home/claude/course3/ws/ch05/collections-fp/src/main/scala/WrongType.scala:6:46: type mismatch;
+[error]  found   : BigDecimal
+[error]  required: String
+[error]     val amounts: List[String] = spends.map(_.amount)
+[error]                                              ^
+[error] one error found
+[error] (Compile / compileIncremental) Compilation failed
+[error] Total time: 8 s, completed Nov 28, 2026, 5:59:51 AM
+
+===== run_Arrays: $ sbt "runMain Arrays"
+length 4, first 72.4, last 1240.0
+after amounts(1) = 350.0: 72.4, 350.0, 49.99, 1240.0
+printed directly: [D@6ad5c04e
+new Array[Int](3): [0, 0, 0]
+amounts(4): Index 4 out of bounds for length 4
+
+===== run_Lists: $ sbt "runMain Lists"
+head NW-1001, tail List(NW-1002, NW-2001), size 3
+more = List(NW-3001, NW-1001, NW-1002, NW-2001)
+accounts is unchanged: List(NW-1001, NW-1002, NW-2001)
+appended = List(NW-1001, NW-1002, NW-2001, NW-4001)
+contains NW-1002? true; index of NW-2001: 2
+reverse List(NW-2001, NW-1002, NW-1001); sorted List(1, 3, 5, 9); take 2 List(NW-1001, NW-1002); drop 1 List(NW-1002, NW-2001)
+List() is Nil? true; Nil.isEmpty true
+
+===== run_Sequences: $ sbt "runMain Sequences"
+$colon$colon: first 10, size 3
+Vector1: first 10, size 3
+Inclusive: first 1, size 5
+days(3) = THU; updated: Vector(Mon, TUE, WED, THU, FRI); original: Vector(MON, TUE, WED, THU, FRI)
+Seq(1, 2, 3) is a $colon$colon
+
+===== run_Sets: $ sbt "runMain Sets"
+list 6 items, set 4: Set(RENT, GROCERIES, TRAVEL, UTILITIES)
+blocked contains CRYPTO? true; blocked("RENT") false
+union Set(RENT, GROCERIES, UTILITIES, TRAVEL)
+intersect Set(GROCERIES)
+diff Set(RENT, UTILITIES)
+add Set(GAMBLING, CRYPTO, LOTTERY); blocked is still Set(GAMBLING, CRYPTO)
+
+===== run_Maps: $ sbt "runMain Maps"
+owners("NW-1001") = Amara Okafor
+get NW-2001: Some(Ben Hughes); get NW-9999: None
+getOrElse: unknown
+updated 3 entries: List(NW-1001, NW-2001, NW-4001)
+owners still has 3
+  NW-1001  Amara Okafor
+  NW-2001  Ben Hughes
+  NW-3001  Chloe Martin
+owners("NW-9999"): key not found: NW-9999
+
+===== run_Tuples: $ sbt "runMain Tuples"
+tx = (2026-11-03,NW-1001,300.00); date 2026-11-03; amount 300.00
+NW-1001 on 2026-11-03: £300.00
+smallest £49.99, largest £1240.00
+pair = (NW-1001,Amara); swapped (Amara,NW-1001)
+zip: List((Amara,-135), (Ben,-75), (Chloe,2800))
+
+===== run_Mutability: $ sbt "runMain Mutability"
+immutable: fixed List(1, 2, 3), bigger List(1, 2, 3, 4)
+var:       growing List(1, 2, 3, 4)
+mutable:   buffer ListBuffer(1, 2, 3, 4) -> toList List(1, 2, 3, 4)
+report shows NW-2001 limit 0   <- changed behind the report's back
+immutable snapshot still 300; new version 0
+
+===== run_HigherOrder: $ sbt "runMain HigherOrder"
+addVat(100) = 120.00
+applyTwice(double, 5) = 20
+applyTwice(x => x + 10, 5) = 25
+applyTwice(_ * 3, 5) = 45
+fee on £420: student 2.10, standard 4.20
+add(7, 3) = 10
+max(7, 3) = 7
+
+===== run_MapFilter: $ sbt "runMain MapFilter"
+map:     List(1240.00, 420.00, 72.40, 2400.00, 30.00)
+map:     List(1488.000, 504.000, 86.880, 2880.000, 36.000)
+filter:  List(NW-2001, NW-3001)
+filterNot: List(72.40, 30.00)
+map:     List(List(NW-1001, NW-1002), List(NW-2001), List(NW-3001, NW-3002, NW-3003))
+flatMap: List(NW-1001, NW-1002, NW-2001, NW-3001, NW-3002, NW-3003)
+flatMap with Option: List(12.5, 7.0)
+foreach: RENT TRAVEL GROCERIES TRAVEL GROCERIES 
+chained: groceries total £102.40
+
+===== run_FoldReduce: $ sbt "runMain FoldReduce"
+foldLeft total: 237.60
+opening 250.00 -> closing 487.60
+reduce max: 1850.00
+running balances (scanLeft): List(250.00, 2100.00, 1800.00, 560.00, 487.60)
+fold into text: 1850.00 | -300.00 | -1240.00 | -72.40
+built-ins: sum 237.60, max 1850.00, min -1240.00, count<0 3
+foldLeft on empty: 0
+reduce on empty: empty.reduceLeft
+reduceOption on empty: None
+
+===== run_GroupBy: $ sbt "runMain GroupBy"
+GROCERIES  3 payments
+RENT       1 payments
+TRAVEL     2 payments
+TRAVEL     £ 2820.00
+RENT       £ 1240.00
+GROCERIES  £  157.50
+groupMapReduce per account: List((NW-1001,1367.50), (NW-2001,450.00), (NW-3001,2400.00))
+maxBy: TRAVEL 2400.00; top 2: List((TRAVEL,2400.00), (RENT,1240.00))
+partition: 3 large, 3 others
+
+===== run_Compose: $ sbt "runMain Compose"
+[  rent ] -> RENT / RENT
+[Eating out] -> EATING_OUT / EATING_OUT
+[groceries] -> GROCERIES / GROCERIES
+[ 72.40] -> Some(72.4)
+[-5] -> None
+[abc] -> None
+
+===== run_Purity: $ sbt "runMain Purity"
+pure:   4.00 4.00  (a = 4.00, a + a = 8.00)
+impure: 4.00 then 5.00 for the SAME call; callCount = 2
+replace call by value: 8.00 == 8.00 -> true
+impure version: equal results true, but callCount is now 5, not the same as before
+
+===== run_Lazy: $ sbt "runMain Lazy"
+1. val vs lazy val
+    computing val
+  defined both; now using later twice:
+    computing lazy val
+  later = 42, again 42
+2. strict List vs view
+    map 1
+    map 2
+    map 3
+    map 4
+    map 5
+  strict result List(10, 20)
+    map 1
+    map 2
+  view result List(10, 20)
+3. LazyList: an infinite sequence, computed on demand
+  first 4 balances: List(1000.00, 1004.00, 1008.02, 1012.05)
+  first month above £1,040: 10
+
+===== run_Styles: $ sbt "runMain Styles"
+imperative: (20.3000,3)
+functional: (20.3000,3)
+
+===== run_Performance: $ sbt "runMain Performance"
+round 1
+  prepend 50000 to a List (::)                     17.77 ms
+  append 50000 to a List (:+)                   13690.20 ms
+  append 50000 to a Vector (:+)                    28.20 ms
+  10,000 lookups by position: List               1966.84 ms
+  10,000 lookups by position: Vector                2.96 ms
+  10,000 contains: List                          2538.41 ms
+  10,000 contains: Set                              3.91 ms
+round 2
+  prepend 50000 to a List (::)                      2.37 ms
+  append 50000 to a List (:+)                   13283.67 ms
+  append 50000 to a Vector (:+)                     1.54 ms
+  10,000 lookups by position: List               1482.02 ms
+  10,000 lookups by position: Vector                0.07 ms
+  10,000 contains: List                          2043.59 ms
+  10,000 contains: Set                              0.79 ms
+
+===== run_head: $ sbt run   (first part)
+Read 39 lines: 33 valid, 6 rejected
+  rejected: T017,2026-10-14,NW-1001,PAYMENT,GROCERIES,FreshMart,12,50
+  rejected: T018,2026-10-15,NW-2001,PAYMENT,TRAVEL,RailCo,abc
+  rejected: T025,2026-10-31,NW-3001,PAYMENT,EATING_OUT,Noodle Bar
+  rejected: T031,2026-11-09,NW-2001,TRANSFERX,OTHER,Unknown,10.00
+  rejected: T033,2026-11-12,NW-1001,PAYMENT,GROCERIES,FreshMart,-15.00
+  rejected: T039,2026-13-01,NW-1001,PAYMENT,GROCERIES,FreshMart,8.20
+
+Spending by category
+  RENT           £  8,670.00
+  SUBSCRIPTIONS  £    838.66
+  EATING_OUT     £    816.63
+  UTILITIES      £    542.72
+  CASH           £    400.00
+  GROCERIES      £    224.16
+
+Month      money in     money out          net
+  2026-09 £  6,370.00 £  3,656.38 £  2,713.62
+  2026-10 £  6,370.00 £  3,864.98 £  2,505.02
+  2026-11 £  6,370.00 £  3,970.81 £  2,399.19
+
+===== run_tail: $ sbt run   (continued)
+
+Largest 5 payments
+  T005 2026-09-05 NW-3001 RENT          £  1,650.00
+  T016 2026-10-05 NW-3001 RENT          £  1,650.00
+  T030 2026-11-05 NW-3001 RENT          £  1,650.00
+  T003 2026-09-02 NW-1001 RENT          £  1,240.00
+  T014 2026-10-02 NW-1001 RENT          £  1,240.00
+
+Most frequent merchants
+  Harbour Lettings   6 payments £  8,670.00
+  StreamFlix         3 payments £    555.20
+  ATM                3 payments £    400.00
+
+Accounts
+  NW-1001 Amara Okafor  opening £    250.00  closing £  1,517.50  (12 transactions)
+  NW-2001 Ben Hughes    opening £     40.00  closing £    547.85  (7 transactions)
+  NW-3001 Chloe Martin  opening £  5,200.00  closing £ 11,042.48  (14 transactions)
+
+Running balance: NW-2001 Ben Hughes
+  2026-09-03 LOAN          £    320.00 £    360.00
+  2026-09-14 CASH          £   -100.00 £    260.00
+  2026-10-03 LOAN          £    320.00 £    580.00
+  2026-10-16 SUBSCRIPTIONS £    -90.73 £    489.27
+  2026-10-18 EATING_OUT    £    -61.42 £    427.85
+  2026-10-19 CASH          £   -200.00 £    227.85
+  2026-11-03 LOAN          £    320.00 £    547.85
+
+===== run_trend: $ sbt run   (the new section)
+October -> November by category
+  CASH           £    200.00 £    100.00    -50.0%
+  EATING_OUT     £    426.19 £      0.00   -100.0%
+  GROCERIES      £      0.00 £    224.16       new
+  RENT           £  2,890.00 £  2,890.00      0.0%
+  SUBSCRIPTIONS  £    348.79 £    401.35     15.1%
+  UTILITIES      £      0.00 £    355.30       new
+
+===== term_t_run
+  NW-3001 Chloe Martin  opening £  5,200.00  closing £ 11,042.48  (14 transactions)
+Running balance: NW-2001 Ben Hughes
+  2026-09-03 LOAN          £    320.00 £    360.00
+  2026-09-14 CASH          £   -100.00 £    260.00
+  2026-10-03 LOAN          £    320.00 £    580.00
+  2026-10-16 SUBSCRIPTIONS £    -90.73 £    489.27
+  2026-10-18 EATING_OUT    £    -61.42 £    427.85
+  2026-10-19 CASH          £   -200.00 £    227.85
+  2026-11-03 LOAN          £    320.00 £    547.85
+[success] Total time: 10 s, completed Nov 28, 2026, 6:12:21 AM
+transaction-analytics$  
+
+===== term_t_trend
+  2026-10-19 CASH          £   -200.00 £    227.85
+  2026-11-03 LOAN          £    320.00 £    547.85
+October -> November by category
+  CASH           £    200.00 £    100.00    -50.0%
+  EATING_OUT     £    426.19 £      0.00   -100.0%
+  GROCERIES      £      0.00 £    224.16       new
+  RENT           £  2,890.00 £  2,890.00      0.0%
+  SUBSCRIPTIONS  £    348.79 £    401.35     15.1%
+  UTILITIES      £      0.00 £    355.30       new
+[success] Total time: 8 s, completed Nov 28, 2026, 6:13:34 AM
+transaction-analytics$  
+
+===== term_r_lists
+val res4: Int = 20
+scala> Set(1, 1, 2, 2, 3)
+val res5: scala.collection.immutable.Set[Int] = Set(1, 2, 3)
+scala> Map("a" -> 1, "b" -> 2)("b")
+val res6: Int = 2
+scala> ("NW-1001", 250.0)._2
+val res7: Double = 250.0
+scala>  
+
+===== term_r_hof
+val res3: List[String] = List(a, b, c)
+scala> List(1, 2, 3).foldLeft(0)(_ + _)
+val res4: Int = 6
+scala> List("rent", "travel", "rent").groupBy(identity)
+val res5: scala.collection.immutable.Map[String,List[String]] = HashMap(travel -> List(travel), rent -> List(rent, rent))
+scala> List(5, 3, 8).reduce(_ max _)
+val res6: Int = 8
+scala>  
+

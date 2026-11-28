@@ -1,0 +1,110 @@
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch05/code/solutions/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ch05-solutions (in build file:/home/claude/course3/chapters/ch05/code/solutions/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 5 Scala sources to /home/claude/course3/chapters/ch05/code/solutions/target/scala-2.13/classes ...
+[info] done compiling
+[success] Total time: 14 s, completed Nov 28, 2026, 6:02:54 AM
+[info] running (fork) Warmup 
+distinct: HashSet(49.99, 610.0, 180.0, 1240.0, 72.4) (5 of 6)
+largest first: List(1240.0, 610.0, 180.0, 72.4, 49.99, 49.99)
+TRAVEL budget 150; CASH budget 0
+Amara    1517.50
+Ben       547.85
+Chloe   11042.48
+[success] Total time: 1 s, completed Nov 28, 2026, 6:02:54 AM
+[info] running (fork) LoopVersion 
+deposits 1925.00, payments 2, largest withdrawal 300.00
+balances List(250.00, 2100.00, 1800.00, 560.00, 510.00, 585.00, 512.60)
+[success] Total time: 1 s, completed Nov 28, 2026, 6:02:55 AM
+[info] running (fork) NoLoops 
+deposits 1925.00, payments 2, largest withdrawal 300.00
+balances List(250.00, 2100.00, 1800.00, 560.00, 510.00, 585.00, 512.60)
+[success] Total time: 1 s, completed Nov 28, 2026, 6:02:55 AM
+[info] running (fork) CleanPipeline 
+clean:  List(EATING_OUT, GROCERIES, RENT, TRAVEL, PET FOOD)
+clean2: List(EATING_OUT, GROCERIES, RENT, TRAVEL, PET_FOOD)
+[success] Total time: 1 s, completed Nov 28, 2026, 6:02:56 AM
+[info] running (fork) MeasureContains 
+n =    1000   List      8.60 ms   Vector     18.15 ms   Set   0.37 ms
+n =   10000   List    319.70 ms   Vector    176.36 ms   Set   0.41 ms
+n =  100000   List   5497.59 ms   Vector   4051.05 ms   Set   5.06 ms
+[success] Total time: 23 s, completed Nov 28, 2026, 6:03:19 AM
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch05/code/solutions-analytics/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to transaction-analytics (in build file:/home/claude/course3/chapters/ch05/code/solutions-analytics/)
+[info] compiling 5 Scala sources to /home/claude/course3/chapters/ch05/code/solutions-analytics/target/scala-2.13/classes ...
+[info] done compiling
+[info] running (fork) analytics.Main 
+Read 39 lines: 33 valid, 6 rejected
+  rejected: T017,2026-10-14,NW-1001,PAYMENT,GROCERIES,FreshMart,12,50
+  rejected: T018,2026-10-15,NW-2001,PAYMENT,TRAVEL,RailCo,abc
+  rejected: T025,2026-10-31,NW-3001,PAYMENT,EATING_OUT,Noodle Bar
+  rejected: T031,2026-11-09,NW-2001,TRANSFERX,OTHER,Unknown,10.00
+  rejected: T033,2026-11-12,NW-1001,PAYMENT,GROCERIES,FreshMart,-15.00
+  rejected: T039,2026-13-01,NW-1001,PAYMENT,GROCERIES,FreshMart,8.20
+
+Spending by category
+  RENT           £  8,670.00
+  SUBSCRIPTIONS  £    838.66
+  EATING_OUT     £    816.63
+  UTILITIES      £    542.72
+  CASH           £    400.00
+  GROCERIES      £    224.16
+
+Month      money in     money out          net
+  2026-09 £  6,370.00 £  3,656.38 £  2,713.62
+  2026-10 £  6,370.00 £  3,864.98 £  2,505.02
+  2026-11 £  6,370.00 £  3,970.81 £  2,399.19
+
+Largest 5 payments
+  T005 2026-09-05 NW-3001 RENT          £  1,650.00
+  T016 2026-10-05 NW-3001 RENT          £  1,650.00
+  T030 2026-11-05 NW-3001 RENT          £  1,650.00
+  T003 2026-09-02 NW-1001 RENT          £  1,240.00
+  T014 2026-10-02 NW-1001 RENT          £  1,240.00
+
+Most frequent merchants
+  Harbour Lettings   6 payments £  8,670.00
+  StreamFlix         3 payments £    555.20
+  ATM                3 payments £    400.00
+
+Accounts
+  NW-1001 Amara Okafor  opening £    250.00  closing £  1,517.50  (12 transactions)
+  NW-2001 Ben Hughes    opening £     40.00  closing £    547.85  (7 transactions)
+  NW-3001 Chloe Martin  opening £  5,200.00  closing £ 11,042.48  (14 transactions)
+
+Running balance: NW-2001 Ben Hughes
+  2026-09-03 LOAN          £    320.00 £    360.00
+  2026-09-14 CASH          £   -100.00 £    260.00
+  2026-10-03 LOAN          £    320.00 £    580.00
+  2026-10-16 SUBSCRIPTIONS £    -90.73 £    489.27
+  2026-10-18 EATING_OUT    £    -61.42 £    427.85
+  2026-10-19 CASH          £   -200.00 £    227.85
+  2026-11-03 LOAN          £    320.00 £    547.85
+
+Average payment by category (Guided 3)
+  CASH           £    133.33
+  EATING_OUT     £    204.16
+  GROCERIES      £    112.08
+  RENT           £  1,445.00
+  SUBSCRIPTIONS  £    139.78
+  UTILITIES      £    180.91
+
+Over budget (Independent A)
+  2026-09 EATING_OUT     over by £     90.44
+  2026-10 CASH           over by £     50.00
+  2026-10 EATING_OUT     over by £    126.19
+  2026-10 SUBSCRIPTIONS  over by £    148.79
+  2026-11 GROCERIES      over by £     24.16
+  2026-11 SUBSCRIPTIONS  over by £    201.35
+
+Most common merchant words (Independent B)
+  employer     6
+  harbour      6
+  lettings     6
+  atm          3
+  finance      3
+[success] Total time: 17 s, completed Nov 28, 2026, 6:03:58 AM

@@ -1,0 +1,5 @@
+
+    println("\nOctober -> November by category")
+    Trend.change(txs, "2026-10", "2026-11").foreach { case (cat, oct, nov, pct) =>
+      println(f"  $cat%-14s ${money(oct)} ${money(nov)}  ${pct.map(p => s"$p%").getOrElse("new")}%8s")
+    }

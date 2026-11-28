@@ -18,7 +18,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 2 | Development Environment and Scala Fundamentals | done (143 scenes) | done (VS Code + Metals real; installs on Windows/macOS shown as instructions) | done (4 guided, 2 independent, 8 quiz) | done 2026-11-28 | stills + frames checked; 25 chapter markers | 113.4 min |
 | 3 | Control Flow, Functions, and Problem Solving | done (100 scenes) | done (all real, incl. VS Code debugger) | done (4 guided, 3 independent, 8 quiz) | queued | — | est. ~78 min |
 | 4 | Object-Oriented Programming with Scala | done (103 scenes) | done (all real, incl. VS Code debugger in Ledger.process) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~72 min |
-| 5 | | | | | | | |
+| 5 | Scala Collections and Functional Programming | done (101 scenes) | done (all real, incl. performance measurements) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~68 min |
 | 6 | | | | | | | |
 | 7 | | | | | | | |
 | 8 | | | | | | | |

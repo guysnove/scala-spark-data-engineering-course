@@ -1,0 +1,8 @@
+// Broken on purpose: an immutable List has no way to change an element in place.
+object UpdateList {
+  def main(args: Array[String]): Unit = {
+    val amounts = List(72.40, 300.00, 49.99)
+    amounts(1) = 350.00
+    println(amounts)
+  }
+}

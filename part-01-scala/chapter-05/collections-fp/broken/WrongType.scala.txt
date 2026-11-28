@@ -1,0 +1,9 @@
+// Broken on purpose: map changes the element type, and the compiler checks it.
+object WrongType {
+  case class Spend(category: String, amount: BigDecimal)
+  def main(args: Array[String]): Unit = {
+    val spends = List(Spend("RENT", BigDecimal("1240.00")), Spend("TRAVEL", BigDecimal("420.00")))
+    val amounts: List[String] = spends.map(_.amount)
+    println(amounts)
+  }
+}

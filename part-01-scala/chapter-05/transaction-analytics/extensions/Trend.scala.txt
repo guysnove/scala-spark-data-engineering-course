@@ -1,0 +1,15 @@
+// Extension: month-on-month change per category. One new pure function; nothing else changes except one call in Main.
+package analytics
+
+object Trend {
+  def change(txs: List[Transaction], from: String, to: String): List[(String, BigDecimal, BigDecimal, Option[BigDecimal])] = {
+    val spend = Report.spending(txs)
+    def totals(month: String): Map[String, BigDecimal] = spend.filter(_.month == month).groupMapReduce(_.category)(_.amount)(_ + _)
+    val (a, b) = (totals(from), totals(to))
+    (a.keySet ++ b.keySet).toList.sorted.map { cat =>
+      val (x, y) = (a.getOrElse(cat, BigDecimal(0)), b.getOrElse(cat, BigDecimal(0)))
+      val pct = if (x == 0) None else Some(((y - x) / x * 100).setScale(1, BigDecimal.RoundingMode.HALF_UP))
+      (cat, x, y, pct)
+    }
+  }
+}
