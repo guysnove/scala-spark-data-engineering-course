@@ -1,0 +1,11 @@
+// Problem solving, step by step: a loan repayment schedule. Step 1: one month, by hand-sized numbers.
+object LoanSchedule {
+  def main(args: Array[String]): Unit = {
+    val balance = BigDecimal("1000.00")
+    val monthlyRate = BigDecimal("0.01")
+    val payment = BigDecimal("100.00")
+    val interest = balance * monthlyRate
+    val newBalance = balance + interest - payment
+    println(s"interest $interest, new balance $newBalance")
+  }
+}

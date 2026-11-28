@@ -1,0 +1,8 @@
+// Broken on purpose: an if without else, used as a value.
+object IfNoElse {
+  def main(args: Array[String]): Unit = {
+    val balance = -20
+    val status: String = if (balance < 0) "overdrawn"
+    println(status)
+  }
+}

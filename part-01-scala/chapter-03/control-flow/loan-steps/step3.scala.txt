@@ -1,0 +1,24 @@
+// Problem solving, step by step: a loan repayment schedule. Step 3: the last payment is smaller; totals.
+import scala.math.BigDecimal.RoundingMode
+
+object LoanSchedule {
+  def interestFor(balance: BigDecimal, monthlyRate: BigDecimal): BigDecimal =
+    (balance * monthlyRate).setScale(2, RoundingMode.HALF_UP)
+
+  def main(args: Array[String]): Unit = {
+    val monthlyRate = BigDecimal("0.01")
+    val payment = BigDecimal("100.00")
+    var balance = BigDecimal("1000.00")
+    var month = 0
+    var totalInterest = BigDecimal(0)
+    while (balance > 0) {
+      month += 1
+      val interest = interestFor(balance, monthlyRate)
+      val thisPayment = payment.min(balance + interest)          // never pay more than is owed
+      balance = balance + interest - thisPayment
+      totalInterest += interest
+      println(f"month $month%2d  interest $interest%6s  payment $thisPayment%7s  balance $balance%8s")
+    }
+    println(s"Paid off in $month months; total interest £$totalInterest")
+  }
+}

@@ -1,0 +1,8 @@
+// Broken on purpose: a recursive function without a result type, called with the wrong type.
+object NoResultType {
+  def factorial(n: Int) = if (n <= 1) 1 else n * factorial(n - 1)
+
+  def main(args: Array[String]): Unit = {
+    println(factorial("5"))
+  }
+}

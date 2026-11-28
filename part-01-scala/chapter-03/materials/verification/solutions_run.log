@@ -1,0 +1,83 @@
+=== bank (rules.conf with max.payment)
+Rules in force:
+  opening.balance          250.00
+  overdraft.limit          200.00
+  overdraft.fee            15.00
+  max.single.withdrawal    500.00
+  daily.withdrawal.limit   600.00
+  blocked.categories       GAMBLING,CRYPTO
+  large.deposit.review     5000.00
+  max.payment              1000.00
+
+date        type          amount  result                                               balance
+------------------------------------------------------------------------------------------------
+2026-11-02  DEPOSIT      1850.00  accepted                                             2100.00
+2026-11-02  PAYMENT        72.40  accepted                                             2027.60
+2026-11-03  WITHDRAWAL    300.00  accepted                                             1727.60
+2026-11-03  WITHDRAWAL    350.00  REJECTED: over the daily withdrawal limit (600.00)   1727.60
+2026-11-04  PAYMENT        49.99  REJECTED: category GAMBLING is blocked               1727.60
+2026-11-05  PAYMENT       -20.00  REJECTED: amount must be positive                    1727.60
+2026-11-06  PAYMENT      1240.00  REJECTED: payment above 1000.00                      1727.60
+2026-11-07  WITHDRAWAL    650.00  REJECTED: single withdrawal above 500.00             1727.60
+2026-11-08  PAYMENT       610.00  accepted                                             1117.60
+2026-11-09  TRANSFER       25.00  REJECTED: unknown transaction type TRANSFER          1117.60
+2026-11-10  PAYMENT       180.00  accepted                                              937.60
+2026-11-12  DEPOSIT      7500.00  accepted (flagged for review)                        8437.60
+2026-11-12  PAYMENT          abc  REJECTED: amount is not a number                     8437.60
+------------------------------------------------------------------------------------------------
+accepted: 6   rejected: 7   fees charged: 0.00   closing balance: 8437.60
+=== bank shuffled
+------------------------------------------------------------------------------------------------
+2026-11-02  DEPOSIT      1850.00  accepted                                             2100.00
+2026-11-02  PAYMENT        72.40  accepted                                             2027.60
+2026-11-03  WITHDRAWAL    300.00  accepted                                             1727.60
+2026-11-06  PAYMENT      1240.00  REJECTED: payment above 1000.00                      1727.60
+2026-11-03  WITHDRAWAL    350.00  REJECTED: out of date order                          1727.60
+2026-11-04  PAYMENT        49.99  REJECTED: out of date order                          1727.60
+2026-11-05  PAYMENT       -20.00  REJECTED: out of date order                          1727.60
+2026-11-07  WITHDRAWAL    650.00  REJECTED: single withdrawal above 500.00             1727.60
+2026-11-08  PAYMENT       610.00  accepted                                             1117.60
+2026-11-09  TRANSFER       25.00  REJECTED: unknown transaction type TRANSFER          1117.60
+2026-11-10  PAYMENT       180.00  accepted                                              937.60
+2026-11-12  DEPOSIT      7500.00  accepted (flagged for review)                        8437.60
+2026-11-12  PAYMENT          abc  REJECTED: amount is not a number                     8437.60
+------------------------------------------------------------------------------------------------
+accepted: 6   rejected: 7   fees charged: 0.00   closing balance: 8437.60
+=== FeeSchedule
+DEPOSIT        500 -> fee  0.00
+WITHDRAWAL      40 -> fee  1.00
+WITHDRAWAL     300 -> fee  2.50
+PAYMENT         12 -> fee  0.20
+PAYMENT        800 -> fee  4.00
+REFUND          10 -> fee  0.00
+=== SavingsPlan
+month  1  interest   0.00  deposit 300.00  balance   300.00
+month  2  interest   1.50  deposit 300.00  balance   601.50
+month  3  interest   3.01  deposit 300.00  balance   904.51
+month  4  interest   4.52  deposit 300.00  balance  1209.03
+month  5  interest   6.05  deposit 300.00  balance  1515.08
+month  6  interest   7.58  deposit 300.00  balance  1822.66
+month  7  interest   9.11  deposit 300.00  balance  2131.77
+month  8  interest  10.66  deposit 300.00  balance  2442.43
+month  9  interest  12.21  deposit 300.00  balance  2754.64
+month 10  interest  13.77  deposit 300.00  balance  3068.41
+month 11  interest  15.34  deposit 300.00  balance  3383.75
+month 12  interest  16.92  deposit 300.00  balance  3700.67
+month 13  interest  18.50  deposit 300.00  balance  4019.17
+month 14  interest  20.10  deposit 300.00  balance  4339.27
+month 15  interest  21.70  deposit 300.00  balance  4660.97
+month 16  interest  23.30  deposit 300.00  balance  4984.27
+month 17  interest  24.92  deposit 300.00  balance  5309.19
+while: £5,000 reached after 17 months
+for: after 24 months the balance is £7629.60
+=== Thousands
+         0 -> 0
+       999 -> 999
+      1000 -> 1,000
+   1234567 -> 1,234,567
+   1000000 -> 1,000,000
+    -45020 -> -45,020
+=== PayrollFunctions
+Employee name: Hourly rate (£): Hours worked this week:   "forty" is not a valid number between 0 and 100.0. Try again.
+Hours worked this week: Miles driven for work: Meal receipts (£): Amara Okafor: gross £906.50, tax £133.30, pension £45.33, net £727.87, expenses £39.40, total £767.27
+Exception in thread "main" java.lang.IllegalArgumentException: rules-broken.conf has no setting 'overdraft.fee'
