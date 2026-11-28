@@ -21,7 +21,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 5 | Scala Collections and Functional Programming | done (101 scenes) | done (all real, incl. performance measurements) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~68 min |
 | 6 | Advanced Scala Programming and Type-Safe Applications | done (93 scenes) | done (all real, incl. race condition and Scala 3) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~59 min |
 | 7 | Professional Scala Engineering (Major Project 1) | done (106 scenes) | done (all real; GitHub steps documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~56 min |
-| 8 | | | | | | | |
+| 8 | Distributed Computing and Apache Spark Fundamentals | done (74 scenes) | done (Spark 4.2.1 local mode, Spark UI; clusters documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~46 min |
 | 9 | | | | | | | |
 | 10 | | | | | | | |
 | 11 | | | | | | | |

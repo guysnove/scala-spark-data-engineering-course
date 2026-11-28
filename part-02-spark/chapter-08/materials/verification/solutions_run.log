@@ -1,0 +1,70 @@
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch08/code/solutions/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ch08-solutions (in build file:/home/claude/course3/chapters/ch08/code/solutions/)
+[info] compiling 5 Scala sources to /home/claude/course3/chapters/ch08/code/solutions/target/scala-2.13/classes ...
+[warn] 4 deprecations (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running (fork) solutions.PartitionCounts 
+10:34:13 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+10:34:13 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:34:13 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+ 4 partitions ->  4 files, average 2,170 KB each
+16 partitions -> 16 files, average 542 KB each
+[success] Total time: 36 s, completed Nov 28, 2026, 10:34:29 AM
+[info] running (fork) solutions.MoreSlices 
+10:34:33 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+10:34:33 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:34:33 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+partition 0: 1, 2 on task 0.0 in stage 0.0 (TID 0)
+partition 1: 3, 4 on task 1.0 in stage 0.0 (TID 1)
+partition 2: 5, 6 on task 2.0 in stage 0.0 (TID 2)
+partition 3: 7, 8 on task 3.0 in stage 0.0 (TID 3)
+partition 4: 9, 10 on task 4.0 in stage 0.0 (TID 4)
+partition 5: 11, 12 on task 5.0 in stage 0.0 (TID 5)
+[success] Total time: 9 s, completed Nov 28, 2026, 10:34:38 AM
+[info] running (fork) solutions.Retries 
+10:34:43 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+10:34:43 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:34:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+failing 2 time(s): total = 500500
+failing 3 time(s): JOB FAILED - Job aborted due to stage failure: Task 2 in stage 0.0 failed 3 times, most recent failure: Lost task 2.2 in st
+[success] Total time: 10 s, completed Nov 28, 2026, 10:34:48 AM
+[info] running (fork) solutions.Estimate 
+    data  machines      read time
+    1 TB         1   33.3 minutes
+    1 TB        10    3.3 minutes
+    1 TB       100   20.0 seconds
+    1 TB      1000    2.0 seconds
+   10 TB         1      5.6 hours
+   10 TB        10   33.3 minutes
+   10 TB       100    3.3 minutes
+   10 TB      1000   20.0 seconds
+  100 TB         1       2.3 days
+  100 TB        10      5.6 hours
+  100 TB       100   33.3 minutes
+  100 TB      1000    3.3 minutes
+[success] Total time: 1 s, completed Nov 28, 2026, 10:34:49 AM
+[info] running (fork) solutions.TopAccounts /home/claude/course3/ws/ch08/spark-fundamentals/data/transactions
+10:34:53 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+10:34:53 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:34:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
++-------+--------+------------+
+|account|   total|transactions|
++-------+--------+------------+
+|NW-5483|331188.0|        1200|
+|NW-4966|331176.0|        1200|
+|NW-4449|331164.0|        1200|
+|NW-3932|331152.0|        1200|
+|NW-3415|331140.0|        1200|
++-------+--------+------------+
+
+[success] Total time: 26 s, completed Nov 28, 2026, 10:35:15 AM
+
+===== Independent C (run in a copy of spark-fundamentals with 1,000,000 rows), 28 Nov 2026 10:36
+wrote 1,000,000 rows in 4 partitions in 13.8 s
+single machine (stream): 0.9 s on 1 thread
+input partitions: 2
+Spark (local[2]): 11.6 s with 2 parallel task slot(s)
+load average: 3.17, 2.70, 3.61 (2 cores)

@@ -1,0 +1,158 @@
+===== ls_parts: $ ls -la data/transactions; head -n 4 …part-00000…csv; du -sh data/transactions
+        4096  .
+        4096  ..
+           0  _SUCCESS
+    33513032  part-00000-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00001-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00002-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00003-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00004-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00005-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00006-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+    33513032  part-00007-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv
+
+id,date,account,category,amount
+T000000000,2026-11-01,NW-1000,GROCERIES,1.0
+T000000001,2026-11-02,NW-3919,TRAVEL,80.07
+T000000002,2026-11-03,NW-1838,UTILITIES,159.14
+
+258M	data/transactions
+
+===== run_stream: $ sbt "runMain fundamentals.SingleMachine stream"
+  CASH            251,000,000.00
+  EATING_OUT      251,000,000.00
+  GROCERIES       250,990,000.00
+  RENT            250,990,000.00
+  TRAVEL          251,000,000.00
+  UTILITIES       250,990,000.00
+single machine (stream): 2.5 s on 1 thread
+
+===== run_loadall: $ sbt "runMain fundamentals.SingleMachine load-all"
+loaded 6,000,000 lines into memory
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+[error] nonzero exit code returned from runner: 1
+[error] (Compile / runMain) nonzero exit code returned from runner: 1
+
+===== run_local1: $ sbt "runMain fundamentals.Distributed local[1]"
+input partitions: 3
+  CASH            251,000,000.00   1,000,000
+  EATING_OUT      251,000,000.00   1,000,000
+  GROCERIES       250,990,000.00   1,000,000
+  RENT            250,990,000.00   1,000,000
+  TRAVEL          251,000,000.00   1,000,000
+  UTILITIES       250,990,000.00   1,000,000
+Spark (local[1]): 16.5 s with 1 parallel task slot(s)
+
+===== run_local2: $ sbt "runMain fundamentals.Distributed local[2]"
+input partitions: 3
+  CASH            251,000,000.00   1,000,000
+  EATING_OUT      251,000,000.00   1,000,000
+  GROCERIES       250,990,000.00   1,000,000
+  RENT            250,990,000.00   1,000,000
+  TRAVEL          251,000,000.00   1,000,000
+  UTILITIES       250,990,000.00   1,000,000
+Spark (local[2]): 19.2 s with 2 parallel task slot(s)
+
+===== run_partitions: $ sbt "runMain fundamentals.Partitions"
+partition 0: records 1, 2, 3        task  0 on task 0.0 in stage 0.0 (TID 0)
+partition 1: records 4, 5, 6        task  1 on task 1.0 in stage 0.0 (TID 1)
+partition 2: records 7, 8, 9        task  2 on task 2.0 in stage 0.0 (TID 2)
+partition 3: records 10, 11, 12     task  3 on task 3.0 in stage 0.0 (TID 3)
+lineage (how Spark could rebuild the result):
+(4) MapPartitionsRDD[3] at filter at Partitions.scala:20 []
+ |  MapPartitionsRDD[2] at map at Partitions.scala:20 []
+ |  ParallelCollectionRDD[0] at parallelize at Partitions.scala:13 []
+result: 6, 12, 18, 24
+
+===== run_fault: $ sbt "runMain fundamentals.FaultTolerance"
+  partition 0 done (attempt 0)
+  partition 1 done (attempt 0)
+  !! simulated machine failure in partition 2 (attempt 0)
+  partition 3 done (attempt 0)
+10:23:28 ERROR Executor: Exception in task 2.0 in stage 0.0 (TID 2)
+  partition 2 done (attempt 1)
+total = 500500 (expected 500500)
+
+===== load: $ uptime; nproc   (how busy the course machine was)
+ 10:23:29 up 25 min,  0 user,  load average: 4.04, 6.18, 5.39
+2
+
+===== run_formats: $ sbt "runMain fundamentals.Formats"
+CSV        268.1 MB
+Parquet     68.1 MB
+round 1: sum of one column
+  from CSV (reads every byte)        total 1,505,970,000.00 in 6.0 s
+  from Parquet (reads one column)    total 1,505,970,000.00 in 2.1 s
+round 2: sum of one column
+  from CSV (reads every byte)        total 1,505,970,000.00 in 5.0 s
+  from Parquet (reads one column)    total 1,505,970,000.00 in 0.8 s
+
+===== g1_run: $ sbt "runMain solutions.PartitionCounts"
+ 4 partitions ->  4 files, average 2,170 KB each
+16 partitions -> 16 files, average 542 KB each
+
+===== g4_run: $ sbt "runMain solutions.Retries"
+failing 2 time(s): total = 500500
+failing 3 time(s): JOB FAILED - Job aborted due to stage failure: Task 2 in stage 0.0 failed 3 times, most recent failure: Lost task 2.2 in st
+
+===== ia_run: $ sbt "runMain solutions.Estimate"
+    data  machines      read time
+    1 TB         1   33.3 minutes
+    1 TB        10    3.3 minutes
+    1 TB       100   20.0 seconds
+    1 TB      1000    2.0 seconds
+   10 TB         1      5.6 hours
+   10 TB        10   33.3 minutes
+   10 TB       100    3.3 minutes
+   10 TB      1000   20.0 seconds
+  100 TB         1       2.3 days
+  100 TB        10      5.6 hours
+  100 TB       100   33.3 minutes
+  100 TB      1000    3.3 minutes
+
+===== ib_run: $ sbt "runMain solutions.TopAccounts"
++-------+--------+------------+
+|account|   total|transactions|
++-------+--------+------------+
+|NW-5483|331188.0|        1200|
+|NW-4966|331176.0|        1200|
+|NW-4449|331164.0|        1200|
+|NW-3932|331152.0|        1200|
+|NW-3415|331140.0|        1200|
++-------+--------+------------+
+
+===== run_caching: $ sbt "runMain fundamentals.Caching"
+without cache: every query reads the CSV files again
+  count travel                              1,000,000 rows in 10.4 s
+  count rent                                1,000,000 rows in 4.3 s
+with cache:
+  count all (fills the cache)               6,000,000 rows in 9.6 s
+  count travel                              1,000,000 rows in 1.3 s
+  count rent                                1,000,000 rows in 0.7 s
+cached in executor memory: 60.3 MB
+
+===== Spark UI run log
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading settings for project spark-fundamentals-build-build from metals.sbt...
+[info] loading project definition from /home/claude/course3/ws/ch08/spark-fundamentals/project/project
+[info] loading settings for project spark-fundamentals-build from metals.sbt...
+[info] loading project definition from /home/claude/course3/ws/ch08/spark-fundamentals/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spark-fundamentals (in build file:/home/claude/course3/ws/ch08/spark-fundamentals/)
+[info] running (fork) fundamentals.Distributed local[2] 120
+10:30:04 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+10:30:04 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:30:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+input partitions: 3
+  CASH            251,000,000.00   1,000,000
+  EATING_OUT      251,000,000.00   1,000,000
+  GROCERIES       250,990,000.00   1,000,000
+  RENT            250,990,000.00   1,000,000
+  TRAVEL          251,000,000.00   1,000,000
+  UTILITIES       250,990,000.00   1,000,000
+Spark (local[2]): 16.1 s with 2 parallel task slot(s)
+Spark UI at http://192.0.2.2:4040 for 120 s
+10:30:36 WARN MessagingBinders: A class jakarta.activation.DataSource for a default provider MessageBodyWriter<jakarta.activation.DataSource> was not found. The provider is not available.
+10:30:36 WARN WadlFeature: JAX-B API not found . WADL feature is disabled.
+[success] Total time: 147 s (0:02:27.0), completed Nov 28, 2026, 10:32:24 AM
+
