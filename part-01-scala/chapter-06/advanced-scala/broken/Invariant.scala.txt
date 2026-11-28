@@ -1,0 +1,8 @@
+// Broken on purpose: Box is invariant, so a Box[Payment] is not a Box[Event].
+object Invariant {
+  sealed trait Event
+  case class Payment(id: String) extends Event
+  class Box[A](val value: A)
+  def open(b: Box[Event]): String = b.value.toString
+  def main(args: Array[String]): Unit = println(open(new Box[Payment](Payment("T1"))))
+}

@@ -1,0 +1,257 @@
+===== sbt_Invariant: $ sbt compile
+[error] /home/claude/course3/ws/ch06/advanced-scala/src/main/scala/Invariant.scala:7:54: type mismatch;
+[error]  found   : Invariant.Box[Invariant.Payment]
+[error]  required: Invariant.Box[Invariant.Event]
+[error] Note: Invariant.Payment <: Invariant.Event, but class Box is invariant in type A.
+[error] You may wish to define A as +A instead. (SLS 4.5)
+[error]   def main(args: Array[String]): Unit = println(open(new Box[Payment](Payment("T1"))))
+[error]                                                      ^
+[error] one error found
+[error] (Compile / compileIncremental) Compilation failed
+[error] Total time: 9 s, completed Nov 28, 2026, 6:25:44 AM
+
+===== sbt_MissingImplicit: $ sbt compile
+[error] /home/claude/course3/ws/ch06/advanced-scala/src/main/scala/MissingImplicit.scala:5:55: could not find implicit value for parameter s: MissingImplicit.Show[Int]
+[error]   def main(args: Array[String]): Unit = println(render(42))
+[error]                                                       ^
+[error] one error found
+[error] (Compile / compileIncremental) Compilation failed
+[error] Total time: 9 s, completed Nov 28, 2026, 6:26:22 AM
+
+===== run_AdvancedPatterns: $ sbt "runMain AdvancedPatterns"
+""                           -> empty line
+"solo"                       -> one field: solo
+"HEADER,a,b,c"               -> header with 3 more fields
+"T1,2026-11-02,NW-3001,50"   -> T1: premium-range account 3001 at NW
+"T2,2026-11-03,NW-1001,20"   -> T2: dated month 11 of 2026
+"a,b,c"                      -> exactly three fields, starting a, b
+"T3,bad-date,NW-1001,5,x"    -> 5 fields
+List(money in, money out, unknown (XX))
+bank NW, number 2001
+NW-20X1: no match
+
+===== run_Generics: $ sbt "runMain Generics"
+3 none
+page 1: List(T1, T2)
+page 2: List(T3, T4)
+page 3: List(T5)
+Page(List(t1, t2),1,2)
+payments 60; refunds 12
+
+===== run_Variance: $ sbt "runMain Variance"
+a List[Payment] used as a List[Event]: 2 events
+Feed[Payment] passed as Feed[Event]: 2
+Sink[Event] used where a Sink[Payment] is needed: logged event T3
+Box holds Payment(T4,1)
+
+===== run_OptionTryEither: $ sbt "runMain OptionTryEither"
+Option: Some(0.86) None 0 Some(86.00)
+Try:    Success(12.50) Failure(java.lang.NumberFormatException: Character , is neither a decimal digit number, decimal point, nor "e" notation exponential mark.)
+        recover: Success(0)
+        toOption: None
+Either: validate(72.40) = Right(72.40)
+Either: validate(-5) = Left(-5 must be positive)
+Either: validate(abc) = Left('abc' is not a number)
+        map on Right: Right(20); map on Left: Left('x' is not a number)
+        fold: ERROR 'x' is not a number
+
+===== run_ErrorModel: $ sbt "runMain ErrorModel"
+2 valid: List(T1, T5)
+  line 2: '2026-11-31' is not a date
+  line 3: '-4' is not a positive amount
+  line 4: expected 4 fields, found 3  (structure problem)
+errors by kind: Map(BadDate -> 1, WrongFieldCount -> 1, BadAmount -> 1)
+
+===== run_Exceptions: $ sbt "runMain Exceptions"
+-150
+caught: NW-1001 exceeded its limit of 200 (account NW-1001)
+finally: always runs, error or not
+try as an expression: 84
+Success(build.sbt has 13 lines)
+Failure(java.io.FileNotFoundException: missing.csv (No such file or directory))
+
+===== run_ForComprehensions: $ sbt "runMain ForComprehensions"
+NW-1001: Some(200) Some(200)
+NW-9999: None None
+List: List(NW-1001/Oct, NW-1001/Nov, NW-2001/Nov)
+Either, all Right: Right(186)
+Either stops at the first Left: Left(no rate for JPY)
+
+===== run_Currying: $ sbt "runMain Currying"
+fee(0.01)(420) = 4.20
+student fees: List(2.10, 0.15)
+£100 -> €115.50
+curried: 11.60
+foldLeft is curried too: 6
+
+===== run_Implicits: $ sbt "runMain Implicits"
+[run-0042 DRY] ingestion started
+[manual] explicit context
+£1,234,567.50
+2026/11/28
+[£10.00, £2,500.75]
+VAT on £420: 84.00
+
+===== run_JavaInterop: $ sbt "runMain JavaInterop"
+2026-11-28 is a SATURDAY; weekend? true
+days until 2027-01-01: 34
+Java list [NW-1001, NW-2001] -> Scala List(nw-1001, nw-2001)
+back to Java: SeqWrapper of size 2
+Java get of a missing key: null; wrapped in Option: None; present: Some(Amara)
+
+===== run_Futures: $ sbt "runMain Futures"
+  Bristol  done on scala-execution-context-global-20
+  Cardiff  done on scala-execution-context-global-19
+combined: 140 after 1028 ms (two 800 ms jobs)
+  Bristol  done on scala-execution-context-global-20
+  Cardiff  done on scala-execution-context-global-19
+  Swansea  done on scala-execution-context-global-20
+sequence: List(70, 70, 70)
+  recovered: Leeds feed unavailable
+with recover: -1
+timeout: Future timed out after [1 second]
+
+===== run_ThreadSafety: $ sbt "runMain ThreadSafety"
+expected        20000000
+unsafe var      19288258
+AtomicLong      20000000
+synchronized    20000000
+no shared state 20000000
+
+===== run_ParallelSpeed: $ sbt "runMain ParallelSpeed"
+CPU cores available: 2
+round 1
+  4 jobs, one after another        1473 ms
+  4 jobs as Futures                1208 ms
+round 2
+  4 jobs, one after another         921 ms
+  4 jobs as Futures                 933 ms
+  same results: true
+
+===== run_scala3: $ sbt run   (Scala 3.3.6)
+kinds: List(Deposit, Payment, Withdrawal)
+net: £310.00
+VAT on £420: 84.00
+Kind.valueOf("Payment") = Payment
+
+===== run_ingest: $ sbt run
+Ingesting 4 files in parallel: branch-cardiff.csv, branch-bristol.csv, branch-swansea.csv, branch-leeds.csv
+All files finished in 275 ms
+
+Per file
+  branch-cardiff.csv    24 lines   21 accepted   3 rejected
+  branch-bristol.csv    20 lines   18 accepted   2 rejected
+  branch-swansea.csv    16 lines   14 accepted   2 rejected
+  branch-leeds.csv: file could not be read (FileNotFoundException)
+
+Errors (8)
+  branch-leeds.csv: file could not be read (FileNotFoundException)
+  branch-cardiff.csv:7: '2026-11-31' is not a valid date
+  branch-cardiff.csv:13: expected 5 fields, found 6
+  branch-bristol.csv:5: unknown type 'REFUND'
+  branch-bristol.csv:16: '-60.00' is not a positive amount
+  branch-swansea.csv:14: missing account
+  branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)
+  branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)
+
+Accepted 53 transactions, total by type:
+  Deposit     £ 25,397.50
+  Payment     £ 11,214.23
+  Withdrawal  £  5,590.79
+
+Wrote data/out/accepted.csv and data/out/errors.txt
+PARTIAL: 1 file(s) could not be read
+[error] nonzero exit code returned from runner: 2
+[error] (Compile / run) nonzero exit code returned from runner: 2
+[error] Total time: 3 s, completed Nov 28, 2026, 6:39:25 AM
+
+===== out_errors: $ cat data/out/errors.txt; head data/out/accepted.csv
+# 8 errors
+branch-leeds.csv: file could not be read (FileNotFoundException)
+branch-cardiff.csv:7: '2026-11-31' is not a valid date
+branch-cardiff.csv:13: expected 5 fields, found 6
+branch-bristol.csv:5: unknown type 'REFUND'
+branch-bristol.csv:16: '-60.00' is not a positive amount
+branch-swansea.csv:14: missing account
+branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)
+branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)
+
+id,date,account,type,amount,file
+CDF-0001,2026-11-03,NW-1001,PAYMENT,393.96,branch-cardiff.csv
+CDF-0002,2026-11-26,NW-2001,WITHDRAWAL,268.17,branch-cardiff.csv
+CDF-0003,2026-11-04,NW-2001,WITHDRAWAL,169.89,branch-cardiff.csv
+...
+54
+
+===== ext_warn: $ sbt compile
+[warn] /home/claude/course3/ws/ch06/async-ingestion/src/main/scala/ingest/Report.scala:9:48: match may not be exhaustive.
+[warn] It would fail on the following input: FutureDate(_, _, _)
+[warn]   implicit val errors: Describe[IngestError] = {
+[warn]                                                ^
+[warn] one warning found
+
+===== ext_fixed: $ sbt compile
+[success] Total time: 10 s, completed Nov 28, 2026, 6:40:56 AM
+
+===== run_future: $ sbt run   (the errors section)
+Errors (9)
+  branch-leeds.csv: file could not be read (FileNotFoundException)
+  branch-cardiff.csv:7: '2026-11-31' is not a valid date
+  branch-cardiff.csv:13: expected 5 fields, found 6
+  branch-bristol.csv:5: unknown type 'REFUND'
+  branch-bristol.csv:16: '-60.00' is not a positive amount
+  branch-swansea.csv:14: missing account
+  branch-swansea.csv:18: 2026-12-02 is in the future
+  branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)
+  branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)
+
+===== term_t_ingest
+Accepted 53 transactions, total by type:
+  Deposit     £ 25,397.50
+  Payment     £ 11,214.23
+  Withdrawal  £  5,590.79
+Wrote data/out/accepted.csv and data/out/errors.txt
+PARTIAL: 1 file(s) could not be read
+[error] nonzero exit code returned from runner: 2
+[error] (Compile / run) nonzero exit code returned from runner: 2
+[error] Total time: 22 s, completed Nov 28, 2026, 6:38:49 AM
+async-ingestion$  
+
+===== term_t_scala3
+[info] loading project definition from /home/claude/course3/ws/ch06/scala3-demo/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scala3-demo (in build file:/home/claude/course3/ws/ch06/scala3-demo/)
+[info] compiling 1 Scala source to /home/claude/course3/ws/ch06/scala3-demo/target/scala-3.3.6/classes ...
+[info] done compiling
+[info] running (fork) scala3Demo 
+kinds: List(Deposit, Payment, Withdrawal)
+net: £310.00
+VAT on £420: 84.00
+Kind.valueOf("Payment") = Payment
+[success] Total time: 11 s, completed Nov 28, 2026, 6:35:37 AM
+scala3-demo$  
+
+===== term_r_either
+val res4: scala.util.Either[Nothing,Int] = Right(20)
+scala> Left("bad amount").map((x: Int) => x * 2)
+val res5: scala.util.Either[String,Int] = Left(bad amount)
+scala> for { a <- Some(2); b <- Some(3) } yield a * b
+val res6: Option[Int] = Some(6)
+scala> for { a <- Some(2); b <- None: Option[Int] } yield a * b
+val res7: Option[Int] = None
+scala>  
+
+===== term_t_fx
+[info] loading project definition from /home/claude/course3/ws/ch06/solutions/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ch06-solutions (in build file:/home/claude/course3/ws/ch06/solutions/)
+[info] compiling 6 Scala sources to /home/claude/course3/ws/ch06/solutions/target/scala-2.13/classes ...
+[info] done compiling
+[info] running (fork) FxConverter 
+100 EUR -> GBP: 86.00 GBP
+100 GBP -> USD: 126.58 USD
+abc EUR -> GBP: ERROR BadAmount(abc)
+50 JPY -> GBP: ERROR UnknownCurrency(JPY)
+[success] Total time: 16 s, completed Nov 28, 2026, 6:46:58 AM
+solutions$  
+

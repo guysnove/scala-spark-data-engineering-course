@@ -1,0 +1,77 @@
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch06/code/solutions/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ch06-solutions (in build file:/home/claude/course3/chapters/ch06/code/solutions/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 6 Scala sources to /home/claude/course3/chapters/ch06/code/solutions/target/scala-2.13/classes ...
+[info] done compiling
+[success] Total time: 19 s, completed Nov 28, 2026, 6:38:38 AM
+[info] running (fork) FxConverter 
+100 EUR -> GBP: 86.00 GBP
+100 GBP -> USD: 126.58 USD
+abc EUR -> GBP: ERROR BadAmount(abc)
+50 JPY -> GBP: ERROR UnknownCurrency(JPY)
+[success] Total time: 1 s, completed Nov 28, 2026, 6:38:38 AM
+[info] running (fork) Summarise 
+(2,1,List(x))
+(2,4,List(BadAmount(abc), BadAmount(-5), BadAmount()))
+[success] Total time: 2 s, completed Nov 28, 2026, 6:38:40 AM
+[info] running (fork) TimeLimits 
+Cardiff ok
+Bristol ok
+Swansea timed out
+total 1732 ms
+[success] Total time: 3 s, completed Nov 28, 2026, 6:38:43 AM
+[info] running (fork) Retry 
+  failed (attempt 1 failed); 4 attempts left
+  failed (attempt 2 failed); 3 attempts left
+succeeded on attempt 3
+  failed (attempt 1 failed); 1 attempts left
+gave up: attempt 2 failed
+[success] Total time: 1 s, completed Nov 28, 2026, 6:38:44 AM
+[info] running (fork) ValidatorTC 
+List(C002: empty name, C002: bad email 'ben.example.com')
+List(bad account number 'NW-12', NW-12: negative opening)
+[success] Total time: 1 s, completed Nov 28, 2026, 6:38:44 AM
+[info] running (fork) CountingSafely 
+shared mutable Map:  List((NW-1001,227070), (NW-2001,188383), (NW-3001,222711))  (finished: true)
+no shared state:     List((NW-1001,266666), (NW-2001,266667), (NW-3001,266667))
+expected:            List((NW-1001,266666), (NW-2001,266667), (NW-3001,266667))
+[success] Total time: 2 s, completed Nov 28, 2026, 6:38:47 AM
+[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)
+[info] loading project definition from /home/claude/course3/chapters/ch06/code/solutions-ingestion/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to async-ingestion (in build file:/home/claude/course3/chapters/ch06/code/solutions-ingestion/)
+[info] compiling 5 Scala sources to /home/claude/course3/chapters/ch06/code/solutions-ingestion/target/scala-2.13/classes ...
+[info] done compiling
+[info] running (fork) ingest.Main 
+Ingesting 4 files in parallel: branch-cardiff.csv, branch-bristol.csv, branch-swansea.csv, branch-leeds.csv
+All files finished in 411 ms
+
+Per file
+  branch-cardiff.csv    24 lines   21 accepted   3 rejected
+  branch-bristol.csv    20 lines   18 accepted   2 rejected
+  branch-swansea.csv    17 lines   14 accepted   3 rejected
+  branch-leeds.csv: file could not be read (FileNotFoundException)
+
+Errors (9)
+  branch-leeds.csv: file could not be read (FileNotFoundException)
+  branch-cardiff.csv:7: '2026-11-31' is not a valid date
+  branch-cardiff.csv:13: expected 5 fields, found 6
+  branch-bristol.csv:5: unknown type 'REFUND'
+  branch-bristol.csv:16: '-60.00' is not a positive amount
+  branch-swansea.csv:14: missing account
+  branch-swansea.csv:18: £7500.00 is above the £5,000 limit
+  branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)
+  branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)
+
+Accepted 53 transactions, total by type:
+  Deposit     £ 25,397.50
+  Payment     £ 11,214.23
+  Withdrawal  £  5,590.79
+
+Wrote data/out/accepted.csv and data/out/errors.txt
+PARTIAL: 1 file(s) could not be read
+[error] nonzero exit code returned from runner: 2
+[error] (Compile / run) nonzero exit code returned from runner: 2
+[error] Total time: 22 s, completed Nov 28, 2026, 6:39:38 AM

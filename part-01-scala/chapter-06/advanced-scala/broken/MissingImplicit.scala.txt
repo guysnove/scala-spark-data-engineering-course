@@ -1,0 +1,6 @@
+// Broken on purpose: there is no Show instance for Int in scope.
+object MissingImplicit {
+  trait Show[A] { def show(a: A): String }
+  def render[A](a: A)(implicit s: Show[A]): String = s.show(a)
+  def main(args: Array[String]): Unit = println(render(42))
+}

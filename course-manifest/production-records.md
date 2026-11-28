@@ -19,7 +19,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 3 | Control Flow, Functions, and Problem Solving | done (100 scenes) | done (all real, incl. VS Code debugger) | done (4 guided, 3 independent, 8 quiz) | queued | — | est. ~78 min |
 | 4 | Object-Oriented Programming with Scala | done (103 scenes) | done (all real, incl. VS Code debugger in Ledger.process) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~72 min |
 | 5 | Scala Collections and Functional Programming | done (101 scenes) | done (all real, incl. performance measurements) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~68 min |
-| 6 | | | | | | | |
+| 6 | Advanced Scala Programming and Type-Safe Applications | done (93 scenes) | done (all real, incl. race condition and Scala 3) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~59 min |
 | 7 | | | | | | | |
 | 8 | | | | | | | |
 | 9 | | | | | | | |
@@ -44,3 +44,6 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 28 | | | | | | | |
 | 29 | | | | | | | |
 | 30 | | | | | | | |
+
+
+2026-11-28: the user chose to keep chapters at roughly 60–80 minutes (all required parts present) rather than expanding each to 2 h.
