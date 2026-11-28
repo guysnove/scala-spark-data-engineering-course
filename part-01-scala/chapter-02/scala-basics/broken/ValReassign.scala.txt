@@ -1,0 +1,8 @@
+// Broken on purpose: a val cannot be changed.
+object ValReassign {
+  def main(args: Array[String]): Unit = {
+    val hourlyRate = 18.50
+    hourlyRate = 20.00
+    println(hourlyRate)
+  }
+}

@@ -14,8 +14,8 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 ## Chapters
 | # | Title | Script | Code run | Exercises + solutions | Video rendered | Video checked | Duration |
 |---|---|---|---|---|---|---|---|
-| 1 | Introduction to Programming, Data Engineering, and Big Data | done (159 scenes, ~16.8k words) | done (all demos real; see materials/verification) | done (4 guided, 3 independent, 8 quiz; solutions run 2026-11-27) | in progress | — | est. ~140 min |
-| 2 | | | | | | | |
+| 1 | Introduction to Programming, Data Engineering, and Big Data | done | done (real runs; see materials/verification) | done (4 guided, 3 independent, 8 quiz) | done 2026-11-28 | stills + frames checked | 137.6 min |
+| 2 | Development Environment and Scala Fundamentals | done (143 scenes) | done (VS Code + Metals real; installs on Windows/macOS shown as instructions) | done (4 guided, 2 independent, 8 quiz) | rendering | — | est. ~115 min |
 | 3 | | | | | | | |
 | 4 | | | | | | | |
 | 5 | | | | | | | |

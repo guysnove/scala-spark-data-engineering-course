@@ -1,0 +1,14 @@
+// A shop-till receipt, built step by step. Step 2: read one item.
+object Receipt {
+  def main(args: Array[String]): Unit = {
+    println("NORTHWIND CORNER SHOPS")
+    print("Item: ")
+    val item = StdIn.readLine()
+    print("Price: ")
+    val price = StdIn.readLine().toDouble
+    print("Quantity: ")
+    val quantity = StdIn.readLine().toInt
+    val total = price * quantity
+    println(s"$quantity x $item = $total")
+  }
+}

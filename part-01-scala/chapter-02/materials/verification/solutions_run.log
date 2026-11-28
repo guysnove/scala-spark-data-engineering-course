@@ -1,0 +1,57 @@
+=== guided-2
+seconds per year:          31536000
+millis per year (Int):     1471228928
+millis per year (Long):    31536000000
+Int.MaxValue for comparison: 2147483647
+=== guided-3
+pieces: 3
+order id: [ORD-2026-000417]
+city:     [London]
+quantity + 1 = 4
+ORD-2026-000417   |London    |  3|
+=== independent-b
+Amara on 2026-11-23: 510 minutes
+Hours worked: 8.50
+That is 8 h 30 min
+=== independent-a
+Product: Quantity: Unit price (£): Discount (%): ----------------------------------------
+Coffee beans 1kg x 3 @ £14.99 £     44.97
+Discount 10%                -£      4.50
+Subtotal                     £     40.47
+VAT 20%                      £      8.09
+----------------------------------------
+TOTAL                        £     48.56
+=== guided-4
+Employee name: Hourly rate (£): Hours worked this week: Miles driven for work: Meal receipts (£): 
+--------------------------------------------
+PAYSLIP  Amara Okafor
+--------------------------------------------
+Normal   40 h x £18.50           £    740.00
+Overtime 6 h x £27.75            £    166.50
+Gross pay                        £    906.50
+Tax (20% above £240.00)         -£    133.30
+Pension (5%)                    -£     45.33
+Training levy (2% above £500)   -£      8.13
+Net pay                          £    719.74
+Travel   32 miles x £0.45        £     14.40
+Meals    up to £25.00            £     25.00
+--------------------------------------------
+TOTAL PAYMENT                    £    759.14
+Overtime this week: true
+=== guided-4
+Employee name: Hourly rate (£): Hours worked this week: Miles driven for work: Meal receipts (£): 
+--------------------------------------------
+PAYSLIP  Ben Hughes
+--------------------------------------------
+Normal   22.5 h x £12.60         £    283.50
+Overtime 0 h x £18.90            £      0.00
+Gross pay                        £    283.50
+Tax (20% above £240.00)         -£      8.70
+Pension (5%)                    -£     14.18
+Training levy (2% above £500)   -£      0.00
+Net pay                          £    260.62
+Travel   0 miles x £0.45         £      0.00
+Meals    up to £25.00            £      0.00
+--------------------------------------------
+TOTAL PAYMENT                    £    260.62
+Overtime this week: false

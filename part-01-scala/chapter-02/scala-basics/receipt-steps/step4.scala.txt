@@ -1,0 +1,19 @@
+// A shop-till receipt, built step by step. Step 4: exact money, tidy output.
+import scala.io.StdIn
+import scala.math.BigDecimal.RoundingMode
+
+object Receipt {
+  def main(args: Array[String]): Unit = {
+    println("NORTHWIND CORNER SHOPS")
+    print("Item: ")
+    val item = StdIn.readLine().trim
+    print("Price: ")
+    val price = BigDecimal(StdIn.readLine().trim)
+    print("Quantity: ")
+    val quantity = StdIn.readLine().trim.toInt
+    val total = (price * quantity).setScale(2, RoundingMode.HALF_UP)
+    println("-" * 32)
+    println(f"$quantity%3d x $item%-12s £$total%8s")
+    println("-" * 32)
+  }
+}

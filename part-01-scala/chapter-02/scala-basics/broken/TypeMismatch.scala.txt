@@ -1,0 +1,8 @@
+// Broken on purpose: three common compile errors.
+object TypeMismatch {
+  def main(args: Array[String]): Unit = {
+    val hours: Int = "forty"
+    val rate = 18.50
+    println(rat * 2)
+  }
+}

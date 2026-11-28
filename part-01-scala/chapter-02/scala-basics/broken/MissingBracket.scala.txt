@@ -1,0 +1,7 @@
+// Broken on purpose: a missing closing bracket.
+object MissingBracket {
+  def main(args: Array[String]): Unit = {
+    val pay = (37.5 * 18.50
+    println(pay)
+  }
+}

@@ -1,0 +1,7 @@
+// A shop-till receipt, built step by step. Step 1: just the header.
+object Receipt {
+  def main(args: Array[String]): Unit = {
+    println("NORTHWIND CORNER SHOPS")
+    println("Receipt")
+  }
+}
