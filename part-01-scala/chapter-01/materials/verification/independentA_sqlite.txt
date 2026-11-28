@@ -1,0 +1,7 @@
+region      sales  revenue  
+----------  -----  ---------
+London      36381  763321.15
+North       36003  756574.54
+Scotland    18162  381782.73
+South West  36479  763848.35
+Wales       18012  374745.07

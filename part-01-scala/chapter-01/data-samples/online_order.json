@@ -1,0 +1,11 @@
+{
+  "order_id": "W-20261109-0042",
+  "placed_at": "2026-11-09T19:42:07Z",
+  "customer": { "id": "C04417", "loyalty_tier": "gold" },
+  "delivery": { "type": "click-and-collect", "store_id": "S05" },
+  "items": [
+    { "product_id": "P012", "quantity": 2, "unit_price": 3.49 },
+    { "product_id": "P031", "quantity": 1, "unit_price": 12.99, "gift_wrap": true }
+  ],
+  "voucher": null
+}

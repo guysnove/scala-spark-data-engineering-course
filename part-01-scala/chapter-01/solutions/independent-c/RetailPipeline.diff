@@ -1,0 +1,20 @@
+--- ../../retail-pipeline/src/main/scala/retail/RetailPipeline.scala	2026-11-23 23:50:14.940932229 -0500
++++ RetailPipeline.scala	2026-11-27 23:52:40.903480862 -0500
+@@ -28,6 +28,8 @@
+     // 2. TRANSFORM (clean): give each column its real type, check the rules, keep the bad rows aside.
+     val (silver, rejected) = timed("2. silver: cleaned and checked") {
+       val typed = bronze
++        .withColumn("sold_at_raw", col("sold_at"))                   // SOLUTION C: keep the original text as evidence
++        .withColumn("quantity_raw", col("quantity"))
+         .withColumn("sold_at", try_to_timestamp(col("sold_at"), lit("yyyy-MM-dd'T'HH:mm:ss")))   // impossible times become null
+         .withColumn("quantity", col("quantity").try_cast("int"))
+         .withColumn("unit_price", col("unit_price").cast("decimal(10,2)"))
+@@ -36,7 +38,7 @@
+             .when(col("store_id").isNull, "missing store")
+             .when(col("quantity") <= 0, "quantity must be positive"))
+       val bad = typed.filter(col("problem").isNotNull)
+-      val good = typed.filter(col("problem").isNull).drop("problem")
++      val good = typed.filter(col("problem").isNull).drop("problem", "sold_at_raw", "quantity_raw")   // silver doesn't need them
+         .dropDuplicates("transaction_id")                          // a sale sent twice counts once
+         .withColumn("amount", col("quantity") * col("unit_price"))
+       (save(good, s"$data/lake/silver/sales"), save(bad, s"$data/lake/quarantine/sales"))

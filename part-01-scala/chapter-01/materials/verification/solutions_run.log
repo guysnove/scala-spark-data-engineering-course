@@ -1,0 +1,83 @@
+1. bronze: raw files loaded          21.7 s
+2. silver: cleaned and checked       24.3 s
+3. gold: business tables built       8.0 s
+
+Rows arrived: 1,050,016   clean: 1,041,610   set aside: 6,263
++-------------------------+-----+
+|problem                  |count|
++-------------------------+-----+
+|quantity must be positive|3074 |
+|missing store            |2101 |
+|impossible date or time  |1088 |
++-------------------------+-----+
+
+Revenue by region, first day of the week:
++----------+----------+---------+-----+
+|day       |region    |revenue  |sales|
++----------+----------+---------+-----+
+|2026-11-09|London    |763321.15|36381|
+|2026-11-09|North     |756574.54|36003|
+|2026-11-09|Scotland  |381782.73|18162|
+|2026-11-09|South West|763848.35|36479|
+|2026-11-09|Wales     |374745.07|18012|
++----------+----------+---------+-----+
+
+== Bronze: every column is text, plus where and when it came from
+root
+ |-- transaction_id: string (nullable = true)
+ |-- sold_at: string (nullable = true)
+ |-- store_id: string (nullable = true)
+ |-- product_id: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- quantity: string (nullable = true)
+ |-- unit_price: string (nullable = true)
+ |-- source_file: string (nullable = true)
+ |-- ingested_at: timestamp (nullable = true)
+
+== Silver: real types
+root
+ |-- transaction_id: string (nullable = true)
+ |-- sold_at: timestamp (nullable = true)
+ |-- store_id: string (nullable = true)
+ |-- product_id: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- quantity: integer (nullable = true)
+ |-- unit_price: decimal(10,2) (nullable = true)
+ |-- source_file: string (nullable = true)
+ |-- ingested_at: timestamp (nullable = true)
+ |-- amount: decimal(21,2) (nullable = true)
+
+== Quarantine: one example of each problem
++-------------------------+-------------------+-------------------+--------+------------+--------------------+
+|problem                  |sold_at            |sold_at_raw        |quantity|quantity_raw|source_file         |
++-------------------------+-------------------+-------------------+--------+------------+--------------------+
+|impossible date or time  |NULL               |2026-11-09 25:61   |1       |1           |sales_2026-11-09.csv|
+|missing store            |2026-11-09 20:18:51|2026-11-09T20:18:51|1       |1           |sales_2026-11-09.csv|
+|quantity must be positive|2026-11-09 18:06:46|2026-11-09T18:06:46|-2      |-2          |sales_2026-11-09.csv|
++-------------------------+-------------------+-------------------+--------+------------+--------------------+
+
+== Duplicates in bronze: transaction ids that arrived more than once
++--------------+----------+
+|ids_sent_twice|extra_rows|
++--------------+----------+
+|          2156|      2156|
++--------------+----------+
+
+== The silver table's history (its _delta_log)
++-------+---------+-------------+
+|version|operation|numOutputRows|
++-------+---------+-------------+
+|0      |WRITE    |1041610      |
++-------+---------+-------------+
+
++---------+-----+-----+---------+
+| category|sales|items|  revenue|
++---------+-----+-----+---------+
+|   Drinks|24231|60479|616686.03|
+|  Produce|24146|60178|591819.11|
+|   Snacks|24095|60227|570160.05|
+|Household|24021|60170|484826.15|
+|    Dairy|24287|60986|454642.94|
+|   Bakery|24257|60539|322137.56|
++---------+-----+-----+---------+
+
