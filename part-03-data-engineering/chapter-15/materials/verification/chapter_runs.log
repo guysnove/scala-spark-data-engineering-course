@@ -1,0 +1,333 @@
+===== secrets: $ bash scripts/make-local-secrets.sh; cat local.env (values masked); grep local.env .gitignore
+wrote local.env (DB_USER, DB_PASSWORD, API_TOKEN). Load it with: source local.env
+
+export DB_USER=in********pp
+export DB_PASSWORD=1H********iQ
+export API_TOKEN=PZ********4t
+
+15:local.env
+
+===== compile: $ sbt compile
+[info] done compiling
+[success] Total time: 24 s, completed Nov 29, 2026, 1:50:37 AM
+
+===== make: $ sbt "runMain ingest.MakeSources"
+landing: orders_2026-11-01.csv, orders_2026-11-02.csv.gz, orders_2026-11-03.csv.bz2, orders_2026-11-04.zip, orders_2026-11-05.csv; events_2026-11-05.json
+database: customers 2,000, payments 20,000 (user ingest_app, password 1H*****************iQ)
+
+===== peek: $ ls -l data/landing/orders; zcat …-02.csv.gz | head; unzip -l …-04.zip; sed -n '1p;1002,1003p' …-05.csv; head events
+191704 orders_2026-11-01.csv
+52369 orders_2026-11-02.csv.gz
+35210 orders_2026-11-03.csv.bz2
+53266 orders_2026-11-04.zip
+198951 orders_2026-11-05.csv
+
+order_id,order_ts,customer_id,product_id,qty,unit_price
+O0200001,2026-11-02 12:12:00,C0041,P068,2,29.50
+O0200002,2026-11-02 14:39:00,C1848,P069,4,43.86
+
+   119817  2026-11-29 06:51   store_a.csv
+    71907  2026-11-29 06:51   store_b.csv
+---------                     -------
+   191724                     2 files
+
+order_id,order_ts,customer_id,product_id,quantity,unit_price,promo_code
+O0500999,2026-11-05 25:61:00,C0001,P001,two,1.00,
+this line is not an order at all
+
+{"event_id":"E1","ts":"2026-11-05T10:23:00Z","type":"view","customer":{"id":"C0885","device":"ios"},"items":["P106","P119"]}
+
+===== curl: $ curl …/products?page=1 (no token);  curl -H "Authorization: Bearer $API_TOKEN" …/products?page=2&page_size=2
+no token: HTTP 401
+{"page":2,"page_size":2,"total_pages":617,"total":1234,"data":[{"product_id":"P0003","name":"Product 3","category":"Toys","price":2.11,"updated_at":"2026-10-01T09:00:00Z"},{"product_id":"P0004","name":"Product 4","category":"Sports","price":2.48,"updated_at":"2026-10-01T09:00:00Z"}]}
+
+===== apidemo: $ sbt "runMain ingest.ApiDemo"
+-- 1. A wrong token: 401 is not retried (retrying can't fix it)
+  HTTP 401 for http://127.0.0.1:8089/api/v1/products?page=1 after 1 attempt(s): {"error":"invalid or missing token"}
+-- 2. All pages, 100 per page, with retries
+  429 rate limited: waiting 1s (attempt 1)
+  429 rate limited: waiting 1s (attempt 1)
+  CRASH: simulated crash after 5 pages
+  landed so far: 5 pages; state file says last page = 5
+-- 3. Run again: resume after the last landed page
+  resuming after page 5
+  429 rate limited: waiting 1s (attempt 1)
+  503 server error: retrying in 1000ms (attempt 2)
+  429 rate limited: waiting 1s (attempt 1)
+  429 rate limited: waiting 1s (attempt 1)
+  fetched 8 more; 13 pages in total, 1234 products reported by the API
+
+===== apilog: $ tail mockapi.log   (the API server's own log)
+request   1  GET page=1   -> 401
+request   2  GET page=2   -> 200
+request   3  GET page=1   -> 401
+request   4  GET page=1   -> 429
+request   5  GET page=1   -> 200
+request   6  GET page=2   -> 200
+request   7  GET page=3   -> 200
+request   8  GET page=4   -> 429
+request   9  GET page=4   -> 200
+request  10  GET page=5   -> 200
+request  11  GET page=6   -> 200
+request  12  GET page=7   -> 429
+request  13  GET page=7   -> 503
+request  14  GET page=7   -> 200
+request  15  GET page=8   -> 200
+request  16  GET page=9   -> 429
+request  17  GET page=9   -> 200
+request  18  GET page=10  -> 200
+request  19  GET page=11  -> 200
+request  20  GET page=12  -> 429
+request  21  GET page=12  -> 200
+request  22  GET page=13  -> 200
+
+===== compressed: $ sbt "runMain ingest.Compressed"
+orders_2026-11-01.csv         187.2 KB  partitions  3  rows  4,000  first column name: order_id
+orders_2026-11-02.csv.gz       51.1 KB  partitions  1  rows  4,000  first column name: order_id
+orders_2026-11-03.csv.bz2      34.4 KB  partitions  1  rows  4,000  first column name: order_id
+orders_2026-11-04.zip          52.0 KB  partitions  1  rows    411  first column name: PK????????b6}]
+-- the .zip: read as bytes (binaryFile), then unpacked
+   binaryFile row: orders_2026-11-04.zip, 53266 bytes
++-----------+-----+
+|      entry|lines|
++-----------+-----+
+|store_a.csv| 2501|
+|store_b.csv| 1501|
++-----------+-----+
+
+===== arrival1: $ sbt "runMain ingest.FileArrival reset"
+arrived: orders_2026-11-01.csv
+this run: batch 0, 4000 new rows
++---------------------+----+
+|_source_file         |rows|
++---------------------+----+
+|orders_2026-11-01.csv|4000|
++---------------------+----+
+
+===== arrival2: $ sbt "runMain ingest.FileArrival"
+arrived: orders_2026-11-05.csv
+this run: batch 1, 4002 new rows
++---------------------+----+
+|_source_file         |rows|
++---------------------+----+
+|orders_2026-11-01.csv|4000|
+|orders_2026-11-05.csv|4002|
++---------------------+----+
+
+===== arrival3: $ sbt "runMain ingest.FileArrival"
+this run: batch 2, 0 new rows
++---------------------+----+
+|_source_file         |rows|
++---------------------+----+
+|orders_2026-11-01.csv|4000|
+|orders_2026-11-05.csv|4002|
++---------------------+----+
+
+===== cdf: $ sbt "runMain ingest.ChangeDataFeed"
+-- the source changes: 2 updates, 1 insert, 1 delete
+-- a high-watermark query sees:
++-----------+-------+-------------------+
+|customer_id|country|updated_at         |
++-----------+-------+-------------------+
+|C0002      |Ireland|2026-11-06 10:00:00|
+|C0003      |Ireland|2026-11-06 10:00:00|
+|C0011      |Poland |2026-11-06 11:00:00|
++-----------+-------+-------------------+
+-- the change feed since version 2 (table_changes) sees:
++-----------+-------+----------------+---------------+
+|customer_id|country|_change_type    |_commit_version|
++-----------+-------+----------------+---------------+
+|C0002      |Ireland|update_postimage|2              |
+|C0002      |UK     |update_preimage |2              |
+|C0003      |Ireland|update_postimage|2              |
+|C0003      |UK     |update_preimage |2              |
+|C0011      |Poland |insert          |3              |
+|C0010      |UK     |delete          |4              |
++-----------+-------+----------------+---------------+
+-- apply the feed downstream: latest change per key, then MERGE (delete, update, insert)
++-----------------+----------------+----------------+-----------------+
+|num_affected_rows|num_updated_rows|num_deleted_rows|num_inserted_rows|
++-----------------+----------------+----------------+-----------------+
+|                4|               2|               1|                1|
++-----------------+----------------+----------------+-----------------+
+-- source and copy agree: true (10 rows each)
+
+===== p_crash: $ sbt "runMain ingest.IngestAll run crash-api"
+run-20261129-070633  (DB user ingest_app, password 1H*****************iQ, API token PZ**************************4t)
+orders     read  20,002  written  20,000  rejected    2  watermark - -> -
+           schema drift in orders_2026-11-05.csv: renamed quantity->qty
+           schema drift in orders_2026-11-05.csv: new column(s) promo_code (added to bronze)
+events     read   3,000  written   3,000  rejected    0  watermark - -> -
+products   FAILED: simulated crash after 3 pages
+customers  read   2,000  written   2,000  rejected    0  watermark - -> 2026-10-28 09:00:00
+           full extract (updated_at > -); rows in source now: 2000
+payments   read  20,000  written  20,000  rejected    0  watermark - -> 2026-11-05 21:00:00
+           full extract (updated_at > -); rows in source now: 20000
+
+===== p_recover: $ sbt "runMain ingest.IngestAll run"
+run-20261129-070842  (DB user ingest_app, password 1H*****************iQ, API token PZ**************************4t)
+recovery: removed partial output of FAILED run run-20261129-070633 for products
+orders     read       0  written       0  rejected    0  watermark - -> -
+           no new files
+events     read       0  written       0  rejected    0  watermark - -> -
+           no new files
+  resuming after page 3
+  429 rate limited: waiting 1s (attempt 1)
+  429 rate limited: waiting 1s (attempt 1)
+  503 server error: retrying in 1000ms (attempt 2)
+  429 rate limited: waiting 1s (attempt 1)
+  429 rate limited: waiting 1s (attempt 1)
+products   read   1,234  written   1,234  rejected    0  watermark - -> 2026-10-01T09:00:00Z
+           10 page(s) fetched this run, 13 in total; reconciled: API reported 1234, received 1234
+customers  read       0  written       0  rejected    0  watermark 2026-10-28 09:00:00 -> 2026-10-28 09:00:00
+           incremental extract (updated_at > 2026-10-28 09:00:00); rows in source now: 2000
+payments   read       0  written       0  rejected    0  watermark 2026-11-05 21:00:00 -> 2026-11-05 21:00:00
+           incremental extract (updated_at > 2026-11-05 21:00:00); rows in source now: 20000
+
+===== p_changes: $ sbt "runMain ingest.SourceChanges"
+customers: 50 updated, 30 inserted, 10 deleted; payments: 500 refunded, 4000 inserted
+
+===== p_incr: $ sbt "runMain ingest.IngestAll run"
+run-20261129-071132  (DB user ingest_app, password 1H*****************iQ, API token PZ**************************4t)
+orders     read       0  written       0  rejected    0  watermark - -> -
+           no new files
+events     read       0  written       0  rejected    0  watermark - -> -
+           no new files
+products   read      49  written      49  rejected    0  watermark 2026-10-01T09:00:00Z -> 2026-11-06T15:00:00Z
+           1 page(s) fetched this run, 1 in total; reconciled: API reported 49, received 49
+customers  read      80  written      80  rejected    0  watermark 2026-10-28 09:00:00 -> 2026-11-06 11:00:00
+           incremental extract (updated_at > 2026-10-28 09:00:00); rows in source now: 2020
+payments   read   4,500  written   4,500  rejected    0  watermark 2026-11-05 21:00:00 -> 2026-11-06 14:00:00
+           incremental extract (updated_at > 2026-11-05 21:00:00); rows in source now: 24000
+
+===== p_again: $ sbt "runMain ingest.IngestAll run"
+run-20261129-071401  (DB user ingest_app, password 1H*****************iQ, API token PZ**************************4t)
+orders     read       0  written       0  rejected    0  watermark - -> -
+           no new files
+events     read       0  written       0  rejected    0  watermark - -> -
+           no new files
+products   read       0  written       0  rejected    0  watermark 2026-11-06T15:00:00Z -> 2026-11-06T15:00:00Z
+           1 page(s) fetched this run, 1 in total; reconciled: API reported 0, received 0
+customers  read       0  written       0  rejected    0  watermark 2026-11-06 11:00:00 -> 2026-11-06 11:00:00
+           incremental extract (updated_at > 2026-11-06 11:00:00); rows in source now: 2020
+payments   read       0  written       0  rejected    0  watermark 2026-11-06 14:00:00 -> 2026-11-06 14:00:00
+           incremental extract (updated_at > 2026-11-06 14:00:00); rows in source now: 24000
+
+===== p_audit: $ sbt "runMain ingest.IngestAll audit"
++-------------------+---------+---------+-----+-------+--------+--------------------+--------------------+
+|run_id             |source   |status   |read |written|rejected|watermark_from      |watermark_to        |
++-------------------+---------+---------+-----+-------+--------+--------------------+--------------------+
+|run-20261129-070633|orders   |SUCCEEDED|20002|20000  |2       |NULL                |NULL                |
+|run-20261129-070633|events   |SUCCEEDED|3000 |3000   |0       |NULL                |NULL                |
+|run-20261129-070633|products |FAILED   |0    |0      |0       |NULL                |NULL                |
+|run-20261129-070633|customers|SUCCEEDED|2000 |2000   |0       |NULL                |2026-10-28 09:00:00 |
+|run-20261129-070633|payments |SUCCEEDED|20000|20000  |0       |NULL                |2026-11-05 21:00:00 |
+|run-20261129-070842|orders   |SUCCEEDED|0    |0      |0       |NULL                |NULL                |
+|run-20261129-070842|events   |SUCCEEDED|0    |0      |0       |NULL                |NULL                |
+|run-20261129-070842|products |SUCCEEDED|1234 |1234   |0       |NULL                |2026-10-01T09:00:00Z|
+|run-20261129-070842|customers|SUCCEEDED|0    |0      |0       |2026-10-28 09:00:00 |2026-10-28 09:00:00 |
+|run-20261129-070842|payments |SUCCEEDED|0    |0      |0       |2026-11-05 21:00:00 |2026-11-05 21:00:00 |
+|run-20261129-071132|orders   |SUCCEEDED|0    |0      |0       |NULL                |NULL                |
+|run-20261129-071132|events   |SUCCEEDED|0    |0      |0       |NULL                |NULL                |
+|run-20261129-071132|products |SUCCEEDED|49   |49     |0       |2026-10-01T09:00:00Z|2026-11-06T15:00:00Z|
+|run-20261129-071132|customers|SUCCEEDED|80   |80     |0       |2026-10-28 09:00:00 |2026-11-06 11:00:00 |
+|run-20261129-071132|payments |SUCCEEDED|4500 |4500   |0       |2026-11-05 21:00:00 |2026-11-06 14:00:00 |
+|run-20261129-071401|orders   |SUCCEEDED|0    |0      |0       |NULL                |NULL                |
+|run-20261129-071401|events   |SUCCEEDED|0    |0      |0       |NULL                |NULL                |
+|run-20261129-071401|products |SUCCEEDED|0    |0      |0       |2026-11-06T15:00:00Z|2026-11-06T15:00:00Z|
+|run-20261129-071401|customers|SUCCEEDED|0    |0      |0       |2026-11-06 11:00:00 |2026-11-06 11:00:00 |
+|run-20261129-071401|payments |SUCCEEDED|0    |0      |0       |2026-11-06 14:00:00 |2026-11-06 14:00:00 |
++-------------------+---------+---------+-----+-------+--------+--------------------+--------------------+
+-- quarantine, by source and reason
++------+---------------------------------------+----+------------------------------------------------+
+|source|reason                                 |rows|example                                         |
++------+---------------------------------------+----+------------------------------------------------+
+|orders|invalid value (timestamp, qty or price)|1   |O0500999,2026-11-05 25:61:00,C0001,P001,two,1.00|
+|orders|unparseable line                       |1   |this line is not an order at all                |
++------+---------------------------------------+----+------------------------------------------------+
+-- reconciliation: the source now vs what bronze holds (latest version of each key)
++----------+--------------+--------------+---------------------------+
+|table_name|rows_in_source|keys_in_bronze|in_bronze_but_not_in_source|
++----------+--------------+--------------+---------------------------+
+|customers |2020          |2030          |10                         |
+|payments  |24000         |24000         |0                          |
++----------+--------------+--------------+---------------------------+
+
+===== p_tree: $ find data/landing/api -type f; cat …/full/_state
+data/landing/api/products/20261001090000/_state
+data/landing/api/products/20261001090000/page_0001.json
+data/landing/api/products/20261106150000/_state
+data/landing/api/products/20261106150000/page_0001.json
+data/landing/api/products/full/page_0007.json
+data/landing/api/products/full/page_0008.json
+data/landing/api/products/full/page_0009.json
+data/landing/api/products/full/page_0010.json
+data/landing/api/products/full/page_0011.json
+
+13
+
+===== tour: $ sbt "runMain ingest.BronzeTour"
+-- 1. Lineage: every order row knows its file and run
++---------------------------------------------+-------------------+----+---------------+
+|_source_file                                 |_run_id            |rows|with_promo_code|
++---------------------------------------------+-------------------+----+---------------+
+|data/landing/orders/orders_2026-11-01.csv    |run-20261129-070633|4000|0              |
+|data/landing/orders/orders_2026-11-02.csv.gz |run-20261129-070633|4000|0              |
+|data/landing/orders/orders_2026-11-03.csv.bz2|run-20261129-070633|4000|0              |
+|data/landing/orders/orders_2026-11-04.zip    |run-20261129-070633|4000|0              |
+|data/landing/orders/orders_2026-11-05.csv    |run-20261129-070633|4000|400            |
++---------------------------------------------+-------------------+----+---------------+
+-- 2. Nested events, as landed: the most viewed products
++----------+-----+
+|product_id|views|
++----------+-----+
+|P197      |18   |
+|P010      |17   |
+|P056      |17   |
++----------+-----+
+-- 3. Bronze keeps every version it received; the latest per key is one QUALIFY away
++----+--------+--------------+
+|rows|products|extra_versions|
++----+--------+--------------+
+|1283|1234    |49            |
++----+--------+--------------+
++----------+-----+-------------------+-------------------+
+|product_id|price|updated_at         |_run_id            |
++----------+-----+-------------------+-------------------+
+|P0025     |10.25|2026-10-01 09:00:00|run-20261129-070842|
+|P0025     |11.28|2026-11-06 15:00:00|run-20261129-071132|
+|P0026     |10.62|2026-10-01 09:00:00|run-20261129-070842|
++----------+-----+-------------------+-------------------+
++----------------+-----------------+
+|current_products|avg_current_price|
++----------------+-----------------+
+|1234            |45.57            |
++----------------+-----------------+
+-- 4. Monitoring: freshness and volume per source, from the audit table
++---------+-----------------------+-------------+----------+-----------+
+|source   |last_success           |rows_last_run|rows_total|failed_runs|
++---------+-----------------------+-------------+----------+-----------+
+|customers|2026-11-29 07:15:24.215|0            |2080      |0          |
+|events   |2026-11-29 07:14:56.342|0            |3000      |0          |
+|orders   |2026-11-29 07:14:50.967|0            |20000     |0          |
+|payments |2026-11-29 07:15:45.755|0            |24500     |0          |
+|products |2026-11-29 07:15:08.699|0            |1283      |1          |
+|returns  |2026-11-29 07:19:25.074|0            |300       |0          |
++---------+-----------------------+-------------+----------+-----------+
+-- 5. bronze.orders: the source's columns, the drifted one, and the framework's metadata columns
++------------+-------------+
+|col_name    |data_type    |
++------------+-------------+
+|order_id    |string       |
+|order_ts    |timestamp    |
+|customer_id |string       |
+|product_id  |string       |
+|qty         |int          |
+|unit_price  |decimal(10,2)|
+|promo_code  |string       |
+|_source_file|string       |
+|_source     |string       |
+|_run_id     |string       |
+|_ingested_at|timestamp    |
++------------+-------------+
+

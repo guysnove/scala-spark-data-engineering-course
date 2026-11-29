@@ -1,0 +1,51 @@
+===== s_returnssource: $ sbt "runMain solutions.ReturnsSource"
+returns    read     301  written     300  rejected    1  watermark - -> -
+returns    read       0  written       0  rejected    0  watermark - -> -
+           no new files
++-------+---------+---------+------------+-------------+-----------------------------------------------+
+|source |status   |rows_read|rows_written|rows_rejected|files                                          |
++-------+---------+---------+------------+-------------+-----------------------------------------------+
+|returns|SUCCEEDED|301      |300         |1            |data/landing/returns/returns_2026-11-06.json.gz|
+|returns|SUCCEEDED|0        |0           |0            |                                               |
++-------+---------+---------+------------+-------------+-----------------------------------------------+
+
+===== s_detectdeletes: $ sbt "runMain solutions.DetectDeletes"
+keys in source: 2020, distinct keys in bronze: 2030, deleted at source: 10
++-----------+
+|customer_id|
++-----------+
+|C1991      |
+|C1992      |
+|C1993      |
+|C1994      |
+|C1995      |
+|C1996      |
+|C1997      |
+|C1998      |
+|C1999      |
+|C2000      |
++-----------+
++-----------------+----------------+----------------+-----------------+
+|num_affected_rows|num_updated_rows|num_deleted_rows|num_inserted_rows|
++-----------------+----------------+----------------+-----------------+
+|               10|               0|               0|               10|
++-----------------+----------------+----------------+-----------------+
+
+===== s_watermarkedge: $ sbt "runMain solutions.WatermarkEdge"
+current watermark for customers: 2026-11-06 11:00:00
+a late commit: C9999 with updated_at = 2026-11-06 11:00:00 (the same second as the watermark)
+updated_at >  watermark: 0 rows (C9999 missed)
+updated_at >= watermark: 31 rows, of which 1 not already in bronze:
++-----------+-------------------+
+|CUSTOMER_ID|UPDATED_AT         |
++-----------+-------------------+
+|C9999      |2026-11-06 11:00:00|
++-----------+-------------------+
+
+===== s_paralleljdbc: $ sbt "runMain solutions.ParallelJdbc"
+1 connection   (1 partition)                     2.28 s
+4 connections  (4 partitions)                    0.71 s
+1 connection   (1 partition)                     0.64 s
+4 connections  (4 partitions)                    0.69 s
+rows per partition: 6001, 5999, 5999, 6001
+

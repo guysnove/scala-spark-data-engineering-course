@@ -26,9 +26,9 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 10 | RDDs, DataFrames and Datasets | done (80 scenes) | done (all real, local[2]; compile error in VS Code; Storage tab) | done (4 guided, 3 independent, 8 quiz) | rendered 55.1 min, 19 markers, 0 decode errors | frames checked | delivered |
 | 11 | Reading, Writing and Managing Data | done (73 scenes) | done (all real, local[2]; H2 over JDBC; cloud storage documented) | done (4 guided, 3 independent, 8 quiz) | rendered 48.2 min, 20 markers, 0 decode errors | frames checked | delivered |
 | 12 | Advanced Spark Transformations, Joins and Window Functions | done (61 scenes) | done (Spark 4.2.1, ANSI on; 3 unit tests pass; synthetic claims) | done (4 guided, 3 independent, 8 quiz) | rendered 40.4 min, 15 markers, 0 decode errors | frames checked | delivered |
-| 13 | Spark SQL, Delta Lake and Lakehouse Foundations | done (100 scenes) | done (Spark 4.2.1 + Delta Lake 4.4.1, Hive metastore; cloud storage and other table formats documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~61 min |
+| 13 | Spark SQL, Delta Lake and Lakehouse Foundations | done (100 scenes) | done (Spark 4.2.1 + Delta Lake 4.4.1, Hive metastore; cloud storage and other table formats documented) | done (4 guided, 3 independent, 8 quiz) | rendered 60.9 min, 21 markers, 0 decode errors | frames checked | delivered |
 | 14 | Advanced SQL, Data Modeling and Data Warehousing | done (82 scenes) | done (Spark 4.2.1 + Delta 4.4.1 star schema, SCD1/2, 3 fact types, marts; Inmon/Data Vault documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~51 min |
-| 15 | | | | | | | |
+| 15 | Advanced Data Ingestion and Integration | done (74 scenes) | done (files gz/bz2/zip, local REST API with auth/429/503, H2 JDBC full+incremental, Delta CDF, streaming file arrival; log-based CDC documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~41 min |
 | 16 | | | | | | | |
 | 17 | | | | | | | |
 | 18 | | | | | | | |
