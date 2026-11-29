@@ -1,0 +1,14 @@
+{
+  "pipeline": "insurance-agents",
+  "owner": "data-platform-team",
+  "datasets": [
+    { "name": "agents", "description": "Independent A: a new source added by configuration only (no code).",
+      "source": { "type": "csv", "path": "../solutions/data/agents", "pattern": "agents_.*\\.csv" },
+      "mapping": [ { "target": "agent_id", "type": "string", "expr": "trim(agent_id)" },
+                   { "target": "name", "type": "string", "expr": "initcap(trim(name))" },
+                   { "target": "region", "type": "string", "expr": "upper(region)" },
+                   { "target": "commission_pct", "type": "decimal(5,2)", "expr": "commission" } ],
+      "rules": [ { "name": "commission_range", "expr": "commission_pct BETWEEN 0 AND 30", "severity": "error" } ],
+      "target": { "table": "silver.agents", "mode": "merge", "keys": ["agent_id"] } }
+  ]
+}

@@ -1,0 +1,222 @@
+# Real output captured 29 Nov 2026. The capture harness ran each command through a filter that removes Spark log noise; exit codes in brackets.
+
+===== secrets: $ scripts/make-local-secrets.sh; cat local.env (masked); grep local.env .gitignore  (exit 0)
+wrote local.env (DB_USER, DB_PASSWORD). Load it with: source local.env
+export DB_USER=in**********2w
+export DB_PASSWORD=il**********FR
+14:local.env
+
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 29 s, completed Nov 29, 2026, 8:25:03 AM
+
+===== make: $ sbt "runMain fw.demo.MakeSources"  (exit 0)
+source database: POLICIES 2,000 rows; landing: payments_2026-11-01.csv (3,000 rows), events_2026-11-01.json (816 lines)
+
+===== peek: $ head …payments_2026-11-01.csv; head …events_2026-11-01.json  (exit 0)
+PAYMENT_ID,POLICY_REF,AMOUNT,PAID_ON,METHOD
+PAY-20261101-00001,P00779,134.83,01/11/2026,transfer
+PAY-20261101-00002,P01000,38.67,01/11/2026,card
+
+{"event_id":"E-20261101-1","claim_id":"C111","policy_id":"P01853","type":"ASSESSED","amount":4823.93,"at":"2026-11-01T12:00:00Z"}
+{"event_id":"E-20261101-2","claim_id":"C877","policy_id":"P00309","type":"OPENED","amount":1765.05,"at":"2026-11-01T10:00:00Z"}
+
+===== validate: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json validate"  (exit 0)
+pipeline insurance (owner data-platform-team), environment dev: 4 datasets
+configuration valid
+
+===== broken: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/broken.json validate"  (runner exit 2, reported by sbt)
+pipeline insurance-broken (owner data-platform-team), environment dev: 2 datasets
+  INVALID: dataset 'policies': unknown source type 'oracle' (known: csv, delta, jdbc, json, sql)
+  INVALID: dataset 'policies': mode merge needs keys
+  INVALID: dataset 'policies': column policy_id: unknown type 'strng'
+  INVALID: dataset 'policies': column premium: invalid expression 'MONTHLY_PREMIUM *'
+  INVALID: dataset 'policies': environment 'dev' has no setting 'crm_url'
+  INVALID: dataset 'payments': unknown target mode 'upsert'
+  INVALID: dataset 'payments': target table 'payments' must be database.table
+  INVALID: dataset 'payments': rule amount_positive: severity must be error or warn
+  INVALID: dataset 'payments': unknown transform 'dedup' (known: dedupe, derive, drop, filter, lookup, or a class name)
+  INVALID: dependency cycle between datasets: policies, payments
+10 problem(s): nothing was run
+[error] nonzero exit code returned from runner: 2
+[error] Total time: 8 s, completed Nov 29, 2026, 8:25:56 AM
+
+===== test: $ sbt test  (exit 0)
+FrameworkSpec:
+- the real pipeline spec is valid
+- a broken spec reports every problem, before anything runs
+- secrets come from the environment, and are masked
+- environments change database names, not the spec
+- mapping converts types safely; rules split valid from quarantined; dedupe keeps the latest
+Tests: succeeded 5, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+
+===== catalog: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json catalog"  (exit 0)
+wrote docs/catalog.md: 4 datasets, 72 lines
+
+===== catalog_md: $ sed -n '1,30p' docs/catalog.md  (exit 0)
+# Data catalog: insurance
+
+Owner: data-platform-team. Generated from the pipeline specification; do not edit by hand.
+
+## policies
+
+Policies from the policy administration database; changed rows since the last run, upserted by policy_id.
+
+- Source: jdbc url=`${env:jdbc_url}`, watermark=`UPDATED_AT`, table=`POLICIES`
+- Target: `silver.policies` (merge on policy_id)
+
+| Column | Type | From |
+|---|---|---|
+| policy_id | string | `POLICY_ID` |
+| customer | string | `CUSTOMER` |
+| product | string | `PRODUCT` |
+| monthly_premium | decimal(10,2) | `MONTHLY_PREMIUM` |
+| status | string | `STATUS` |
+| updated_at | timestamp | `UPDATED_AT` |
+
+| Rule | Severity | Condition |
+|---|---|---|
+| premium_positive | error | `monthly_premium > 0` |
+
+## claim_events
+
+Claim events (JSON lines); delivered at least once, so duplicates are removed by event_id.
+
+- Source: json path=`${env:landing}/claim_events`, pattern=`events_.*\.json`
+- Target: `silver.claim_events` (merge on event_id)
+
+===== d1: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json run"  (exit 0)
+{"run":"run-20261129-132723","dataset":"policies","stage":"read","rows":2000,"note":"POLICIES where UPDATED_AT > (start)"}
+{"run":"run-20261129-132723","dataset":"policies","stage":"validated","valid":2000,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-132723","dataset":"policies","stage":"written","table":"dev_silver.policies","mode":"merge","inserted":2000,"updated":0,"target_rows":2000,"reconciled":true}
+{"run":"run-20261129-132723","dataset":"claim_events","stage":"read","rows":816,"note":"1 new file(s) of 1"}
+{"run":"run-20261129-132723","dataset":"claim_events","stage":"validated","valid":800,"quarantined":0,"dropped_by_transforms":16}
+{"run":"run-20261129-132723","dataset":"claim_events","stage":"written","table":"dev_silver.claim_events","mode":"merge","inserted":800,"updated":0,"target_rows":800,"reconciled":true}
+{"run":"run-20261129-132723","dataset":"payments","stage":"read","rows":3000,"note":"1 new file(s) of 1"}
+{"run":"run-20261129-132723","dataset":"payments","stage":"validated","valid":2988,"quarantined":12,"dropped_by_transforms":0}
+{"run":"run-20261129-132723","dataset":"payments","stage":"written","table":"dev_silver.payments","mode":"merge","inserted":2988,"updated":0,"target_rows":2988,"reconciled":true}
+{"run":"run-20261129-132723","dataset":"policy_balance","stage":"read","rows":4,"note":"query"}
+{"run":"run-20261129-132723","dataset":"policy_balance","stage":"validated","valid":4,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-132723","dataset":"policy_balance","stage":"written","table":"dev_gold.policy_balance","mode":"overwrite","inserted":4,"updated":0,"target_rows":4,"reconciled":true}
+run-20261129-132723 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+policies        SUCCEEDED      2000       0        0     2000       0   54.4  POLICIES where UPDATED_AT > (start)
+claim_events    SUCCEEDED       816      16        0      800       0   29.6  1 new file(s) of 1
+payments        SUCCEEDED      3000       0       12     2988       0   35.1  1 new file(s) of 1
+policy_balance  SUCCEEDED         4       0        0        4       0   17.5  query
+
+===== next2: $ sbt "runMain fw.demo.NextDay 2026-11-02"  (exit 0)
+2026-11-02 at the source: 100 policies changed (premium +5%), 50 new policies (2050 total); new files payments_2026-11-02.csv, events_2026-11-02.json
+
+===== d2: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json run"  (exit 0)
+{"run":"run-20261129-133038","dataset":"policies","stage":"read","rows":150,"note":"POLICIES where UPDATED_AT > 2026-11-01 08:00:00"}
+{"run":"run-20261129-133038","dataset":"policies","stage":"validated","valid":150,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-133038","dataset":"policies","stage":"written","table":"dev_silver.policies","mode":"merge","inserted":50,"updated":100,"target_rows":2050,"reconciled":true}
+{"run":"run-20261129-133038","dataset":"claim_events","stage":"read","rows":816,"note":"1 new file(s) of 2"}
+{"run":"run-20261129-133038","dataset":"claim_events","stage":"validated","valid":800,"quarantined":0,"dropped_by_transforms":16}
+{"run":"run-20261129-133038","dataset":"claim_events","stage":"written","table":"dev_silver.claim_events","mode":"merge","inserted":800,"updated":0,"target_rows":1600,"reconciled":true}
+{"run":"run-20261129-133038","dataset":"payments","stage":"read","rows":3000,"note":"1 new file(s) of 2"}
+{"run":"run-20261129-133038","dataset":"payments","stage":"validated","valid":2993,"quarantined":7,"dropped_by_transforms":0}
+{"run":"run-20261129-133038","dataset":"payments","stage":"written","table":"dev_silver.payments","mode":"merge","inserted":2993,"updated":0,"target_rows":5981,"reconciled":true}
+{"run":"run-20261129-133038","dataset":"policy_balance","stage":"read","rows":4,"note":"query"}
+{"run":"run-20261129-133038","dataset":"policy_balance","stage":"validated","valid":4,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-133038","dataset":"policy_balance","stage":"written","table":"dev_gold.policy_balance","mode":"overwrite","inserted":4,"updated":0,"target_rows":4,"reconciled":true}
+run-20261129-133038 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+policies        SUCCEEDED       150       0        0       50     100   73.1  POLICIES where UPDATED_AT > 2026-11-01 08:00:00
+claim_events    SUCCEEDED       816      16        0      800       0   34.5  1 new file(s) of 2
+payments        SUCCEEDED      3000       0        7     2993       0   30.6  1 new file(s) of 2
+policy_balance  SUCCEEDED         4       0        0        4       0   23.3  query
+
+===== next3: $ sbt "runMain fw.demo.NextDay 2026-11-03"  (exit 0)
+2026-11-03 at the source: 103 policies changed (premium +5%), 50 new policies (2100 total); new files payments_2026-11-03.csv, events_2026-11-03.json
+
+===== d3fail: $ DB_PASSWORD=wrong-password sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json run"  (runner exit 1, reported by sbt)
+{"run":"run-20261129-133412","dataset":"policies","stage":"failed","error":"AnalysisException: [FAILED_JDBC.CONNECTION] Failed JDBC jdbc:h2:*********(redacted) on the operation: Couldn't connect to the database SQLSTATE: HV000"}
+{"run":"run-20261129-133412","dataset":"claim_events","stage":"read","rows":816,"note":"1 new file(s) of 3"}
+{"run":"run-20261129-133412","dataset":"claim_events","stage":"validated","valid":800,"quarantined":0,"dropped_by_transforms":16}
+{"run":"run-20261129-133412","dataset":"claim_events","stage":"written","table":"dev_silver.claim_events","mode":"merge","inserted":800,"updated":0,"target_rows":2400,"reconciled":true}
+run-20261129-133412 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+policies        FAILED            0       0        0        0       0   28.7  AnalysisException: [FAILED_JDBC.CONNECTION] Failed JDBC jdbc:h2:******
+claim_events    SUCCEEDED       816      16        0      800       0   43.7  1 new file(s) of 3
+payments        SKIPPED           0       0        0        0       0    0.0  upstream failed: policies
+policy_balance  SKIPPED           0       0        0        0       0    0.0  upstream failed: policies, payments
+[error] nonzero exit code returned from runner: 1
+[error] Total time: 111 s (0:01:51.0), completed Nov 29, 2026, 8:35:51 AM
+
+===== d3: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json run"  (exit 0)
+{"run":"run-20261129-133613","dataset":"policies","stage":"read","rows":153,"note":"POLICIES where UPDATED_AT > 2026-11-02 10:00:00"}
+{"run":"run-20261129-133613","dataset":"policies","stage":"validated","valid":153,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-133613","dataset":"policies","stage":"written","table":"dev_silver.policies","mode":"merge","inserted":50,"updated":103,"target_rows":2100,"reconciled":true}
+{"run":"run-20261129-133613","dataset":"claim_events","stage":"read","rows":0,"note":"no new files in data/landing/claim_events"}
+{"run":"run-20261129-133613","dataset":"payments","stage":"read","rows":3000,"note":"1 new file(s) of 3"}
+{"run":"run-20261129-133613","dataset":"payments","stage":"validated","valid":2987,"quarantined":13,"dropped_by_transforms":0}
+{"run":"run-20261129-133613","dataset":"payments","stage":"written","table":"dev_silver.payments","mode":"merge","inserted":2987,"updated":0,"target_rows":8968,"reconciled":true}
+{"run":"run-20261129-133613","dataset":"policy_balance","stage":"read","rows":4,"note":"query"}
+{"run":"run-20261129-133613","dataset":"policy_balance","stage":"validated","valid":4,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-133613","dataset":"policy_balance","stage":"written","table":"dev_gold.policy_balance","mode":"overwrite","inserted":4,"updated":0,"target_rows":4,"reconciled":true}
+run-20261129-133613 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+policies        SUCCEEDED       153       0        0       50     103   67.0  POLICIES where UPDATED_AT > 2026-11-02 10:00:00
+claim_events    NO NEW DATA       0       0        0        0       0    9.7  no new files in data/landing/claim_events
+payments        SUCCEEDED      3000       0       13     2987       0   28.9  1 new file(s) of 3
+policy_balance  SUCCEEDED         4       0        0        4       0   29.0  query
+
+===== reprocess: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json reprocess payments --from 2026-11-02"  (exit 0)
+reprocess payments: 2 file(s) removed from the manifest (from 2026-11-02)
+{"run":"run-20261129-133909","dataset":"payments","stage":"read","rows":6000,"note":"2 new file(s) of 3"}
+{"run":"run-20261129-133909","dataset":"payments","stage":"validated","valid":5980,"quarantined":20,"dropped_by_transforms":0}
+{"run":"run-20261129-133909","dataset":"payments","stage":"written","table":"dev_silver.payments","mode":"merge","inserted":0,"updated":0,"target_rows":8968,"reconciled":true}
+{"run":"run-20261129-133909","dataset":"policy_balance","stage":"read","rows":4,"note":"query"}
+{"run":"run-20261129-133909","dataset":"policy_balance","stage":"validated","valid":4,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-133909","dataset":"policy_balance","stage":"written","table":"dev_gold.policy_balance","mode":"overwrite","inserted":4,"updated":0,"target_rows":4,"reconciled":true}
+run-20261129-133909 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+payments        SUCCEEDED      6000       0       20        0       0   60.3  2 new file(s) of 3
+policy_balance  SUCCEEDED         4       0        0        4       0   33.7  query
+
+===== status: $ sbt "runMain fw.Main conf/env/dev.json conf/pipelines/insurance.json status"  (exit 0)
++-------------------+---------+---------+------------+--------------+
+|run_id             |policies |payments |claim_events|policy_balance|
++-------------------+---------+---------+------------+--------------+
+|run-20261129-132723|SUCCEEDED|SUCCEEDED|SUCCEEDED   |SUCCEEDED     |
+|run-20261129-133038|SUCCEEDED|SUCCEEDED|SUCCEEDED   |SUCCEEDED     |
+|run-20261129-133412|FAILED   |SKIPPED  |SUCCEEDED   |SKIPPED       |
+|run-20261129-133613|SUCCEEDED|SUCCEEDED|NO NEW DATA |SUCCEEDED     |
+|run-20261129-133909|NULL     |SUCCEEDED|NULL        |SUCCEEDED     |
++-------------------+---------+---------+------------+--------------+
+
+===== logs: $ ls logs; head -n 4 logs/<first run>.jsonl  (exit 0)
+run-20261129-132723.jsonl
+run-20261129-133038.jsonl
+run-20261129-133412.jsonl
+run-20261129-133613.jsonl
+run-20261129-133909.jsonl
+
+{"run":"run-20261129-132723","dataset":"policies","stage":"read","rows":2000,"note":"POLICIES where UPDATED_AT > (start)"}
+{"run":"run-20261129-132723","dataset":"policies","stage":"validated","valid":2000,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-132723","dataset":"policies","stage":"written","table":"dev_silver.policies","mode":"merge","inserted":2000,"updated":0,"target_rows":2000,"reconciled":true}
+{"run":"run-20261129-132723","dataset":"claim_events","stage":"read","rows":816,"note":"1 new file(s) of 1"}
+
+===== testenv: $ sbt "runMain fw.Main conf/env/test.json conf/pipelines/insurance.json run claim_events"  (exit 0)
+{"run":"run-20261129-134333","dataset":"claim_events","stage":"read","rows":2448,"note":"3 new file(s) of 3"}
+{"run":"run-20261129-134333","dataset":"claim_events","stage":"validated","valid":2400,"quarantined":0,"dropped_by_transforms":48}
+{"run":"run-20261129-134333","dataset":"claim_events","stage":"written","table":"test_silver.claim_events","mode":"merge","inserted":2400,"updated":0,"target_rows":2400,"reconciled":true}
+run-20261129-134333 (test) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+claim_events    SUCCEEDED      2448      48        0     2400       0   67.4  3 new file(s) of 3
+
+===== tables: $ sbt "runMain fw.demo.ShowTables"  (exit 0)
+dev_gold           policy_balance          4 rows
+dev_ops            fw_files                6 rows
+dev_ops            fw_runs                18 rows
+dev_ops            fw_watermarks           3 rows
+dev_quarantine     payments               52 rows
+dev_silver         claim_events        2,400 rows
+dev_silver         payments            8,968 rows
+dev_silver         policies            2,100 rows
+test_ops           fw_files                3 rows
+test_ops           fw_runs                 1 rows
+test_silver        claim_events        2,400 rows

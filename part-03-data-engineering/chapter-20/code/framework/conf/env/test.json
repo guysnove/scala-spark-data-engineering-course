@@ -1,0 +1,8 @@
+{
+  "name": "test",
+  "database_prefix": "test_",
+  "settings": {
+    "landing": "data/landing",
+    "jdbc_url": "jdbc:h2:./data/source/insurer"
+  }
+}

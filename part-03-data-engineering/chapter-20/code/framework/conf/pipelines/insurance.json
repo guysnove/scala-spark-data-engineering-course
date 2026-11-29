@@ -1,0 +1,67 @@
+{
+  "pipeline": "insurance",
+  "owner": "data-platform-team",
+  "datasets": [
+    {
+      "name": "policies",
+      "description": "Policies from the policy administration database; changed rows since the last run, upserted by policy_id.",
+      "source": { "type": "jdbc", "url": "${env:jdbc_url}", "table": "POLICIES", "watermark": "UPDATED_AT",
+                  "user": "${secret:DB_USER}", "password": "${secret:DB_PASSWORD}" },
+      "mapping": [
+        { "target": "policy_id",       "type": "string",        "expr": "POLICY_ID" },
+        { "target": "customer",        "type": "string",        "expr": "CUSTOMER" },
+        { "target": "product",         "type": "string",        "expr": "PRODUCT" },
+        { "target": "monthly_premium", "type": "decimal(10,2)", "expr": "MONTHLY_PREMIUM" },
+        { "target": "status",          "type": "string",        "expr": "STATUS" },
+        { "target": "updated_at",      "type": "timestamp",     "expr": "UPDATED_AT" }
+      ],
+      "rules": [ { "name": "premium_positive", "expr": "monthly_premium > 0", "severity": "error" } ],
+      "target": { "table": "silver.policies", "mode": "merge", "keys": ["policy_id"] }
+    },
+    {
+      "name": "payments",
+      "description": "Daily payment files from the payment provider; new files only; checked against known policies.",
+      "depends_on": ["policies"],
+      "source": { "type": "csv", "path": "${env:landing}/payments", "pattern": "payments_.*\\.csv" },
+      "mapping": [
+        { "target": "payment_id", "type": "string",        "expr": "trim(PAYMENT_ID)" },
+        { "target": "policy_id",  "type": "string",        "expr": "trim(POLICY_REF)" },
+        { "target": "amount",     "type": "decimal(12,2)", "expr": "AMOUNT" },
+        { "target": "paid_on",    "type": "date",          "expr": "try_to_date(PAID_ON, 'dd/MM/yyyy')" },
+        { "target": "method",     "type": "string",        "expr": "upper(METHOD)" }
+      ],
+      "transforms": [
+        { "type": "lookup", "table": "silver.policies", "on": "policy_id", "select": "product", "flag": "_policy_known" }
+      ],
+      "rules": [
+        { "name": "amount_positive", "expr": "amount > 0",           "severity": "error" },
+        { "name": "valid_date",      "expr": "paid_on IS NOT NULL",  "severity": "error" },
+        { "name": "policy_known",    "expr": "_policy_known",        "severity": "error" },
+        { "name": "large_payment",   "expr": "amount < 290",         "severity": "warn" }
+      ],
+      "target": { "table": "silver.payments", "mode": "merge", "keys": ["payment_id"] }
+    },
+    {
+      "name": "claim_events",
+      "description": "Claim events (JSON lines); delivered at least once, so duplicates are removed by event_id.",
+      "source": { "type": "json", "path": "${env:landing}/claim_events", "pattern": "events_.*\\.json" },
+      "mapping": [
+        { "target": "event_id",  "type": "string",        "expr": "event_id" },
+        { "target": "claim_id",  "type": "string",        "expr": "claim_id" },
+        { "target": "policy_id", "type": "string",        "expr": "policy_id" },
+        { "target": "type",      "type": "string",        "expr": "type" },
+        { "target": "amount",    "type": "decimal(12,2)", "expr": "amount" },
+        { "target": "at",        "type": "timestamp",     "expr": "at" }
+      ],
+      "transforms": [ { "type": "dedupe", "keys": "event_id", "order_by": "at DESC" } ],
+      "target": { "table": "silver.claim_events", "mode": "merge", "keys": ["event_id"] }
+    },
+    {
+      "name": "policy_balance",
+      "description": "Gold: premiums due this month vs payments received, per product.",
+      "depends_on": ["policies", "payments"],
+      "source": { "type": "sql", "query": "SELECT p.product, count(DISTINCT p.policy_id) AS policies, sum(p.monthly_premium) AS premium_due, coalesce(sum(pay.paid), 0) AS paid FROM ${db:silver}.policies p LEFT JOIN (SELECT policy_id, sum(amount) AS paid FROM ${db:silver}.payments GROUP BY policy_id) pay ON p.policy_id = pay.policy_id GROUP BY p.product" },
+      "target": { "table": "gold.policy_balance", "mode": "overwrite" }
+    }
+  ]
+}

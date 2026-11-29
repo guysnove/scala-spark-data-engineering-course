@@ -1,0 +1,78 @@
+# Real output captured 29 Nov 2026. The capture harness ran each command through a filter that removes Spark log noise; exit codes in brackets.
+
+===== s_masked: $ sbt "runMain fw.Main conf/env/dev.json ../solutions/conf/masked.json run"  (exit 0)
+{"run":"run-20261129-141610","dataset":"customers_masked","stage":"read","rows":2100,"note":"table"}
+{"run":"run-20261129-141610","dataset":"customers_masked","stage":"validated","valid":2100,"quarantined":0,"dropped_by_transforms":0}
+{"run":"run-20261129-141610","dataset":"customers_masked","stage":"written","table":"dev_gold.customers_masked","mode":"overwrite","inserted":2100,"updated":0,"target_rows":2100,"reconciled":true}
+run-20261129-141610 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+customers_masked SUCCEEDED      2100       0        0     2100       0   35.6  table
+
+===== s_agents: $ sbt "runMain fw.Main conf/env/dev.json ../solutions/conf/agents.json run"  (exit 0)
+{"run":"run-20261129-141714","dataset":"agents","stage":"read","rows":5,"note":"1 new file(s) of 1"}
+{"run":"run-20261129-141714","dataset":"agents","stage":"validated","valid":3,"quarantined":2,"dropped_by_transforms":0}
+{"run":"run-20261129-141714","dataset":"agents","stage":"written","table":"dev_silver.agents","mode":"merge","inserted":3,"updated":0,"target_rows":3,"reconciled":true}
+run-20261129-141714 (dev) summary
+dataset         status         read dropped quarant. inserted updated   secs  note
+agents          SUCCEEDED         5       0        2        3       0   37.0  1 new file(s) of 1
+
+===== s_logs: $ sbt "runMain solutions.LogReport"  (exit 0)
+57 log events from 10 runs
++----------------+---------+-----+
+|dataset         |stage    |count|
++----------------+---------+-----+
+|agents          |read     |2    |
+|agents          |validated|1    |
+|agents          |written  |1    |
+|claim_events    |read     |5    |
+|claim_events    |validated|4    |
+|claim_events    |written  |4    |
+|customers_masked|read     |2    |
+|customers_masked|validated|2    |
+|customers_masked|written  |2    |
+|payments        |read     |4    |
+|payments        |validated|4    |
+|payments        |written  |4    |
+|policies        |failed   |1    |
+|policies        |read     |3    |
+|policies        |validated|3    |
+|policies        |written  |3    |
+|policy_balance  |read     |4    |
+|policy_balance  |validated|4    |
+|policy_balance  |written  |4    |
++----------------+---------+-----+
+-- failures, as logged
++-------------------+--------+--------------------------------------------------------------------------------+
+|run                |dataset |error                                                                           |
++-------------------+--------+--------------------------------------------------------------------------------+
+|run-20261129-133412|policies|AnalysisException: [FAILED_JDBC.CONNECTION] Failed JDBC jdbc:h2:*********(redact|
++-------------------+--------+--------------------------------------------------------------------------------+
+
+===== s_quarantine: $ sbt "runMain solutions.QuarantineReport"  (exit 0)
+-- dev_quarantine.agents: 2 rows from 1 runs
++----------------+-----+
+|rule            |count|
++----------------+-----+
+|commission_range|2    |
++----------------+-----+
++------------------+------------------------------------------------------------------------------+
+|errors            |row                                                                           |
++------------------+------------------------------------------------------------------------------+
+|[commission_range]|{"agent_id":"A003","name":"Carla Diaz","region":"EAST","commission_pct":45.00}|
+|[commission_range]|{"agent_id":"A005","name":"Eva Brown","region":"NORTH"}                       |
++------------------+------------------------------------------------------------------------------+
+-- dev_quarantine.payments: 52 rows from 4 runs
++---------------+-----+
+|rule           |count|
++---------------+-----+
+|valid_date     |19   |
+|amount_positive|17   |
+|policy_known   |16   |
++---------------+-----+
++-----------------+-----------------------------------------------------------------------------------------------------------------------------------------+
+|errors           |row                                                                                                                                      |
++-----------------+-----------------------------------------------------------------------------------------------------------------------------------------+
+|[amount_positive]|{"policy_id":"P00862","payment_id":"PAY-20261102-00499","amount":-25.00,"paid_on":"2026-11-02","method":"DIRECT_DEBIT","product":"MOTOR"}|
+|[amount_positive]|{"policy_id":"P01168","payment_id":"PAY-20261102-00980","amount":-25.00,"paid_on":"2026-11-02","method":"TRANSFER","product":"TRAVEL"}   |
++-----------------+-----------------------------------------------------------------------------------------------------------------------------------------+
+only showing top 2 rows

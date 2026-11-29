@@ -1,0 +1,8 @@
+{
+  "name": "dev",
+  "database_prefix": "dev_",
+  "settings": {
+    "landing": "data/landing",
+    "jdbc_url": "jdbc:h2:./data/source/insurer"
+  }
+}

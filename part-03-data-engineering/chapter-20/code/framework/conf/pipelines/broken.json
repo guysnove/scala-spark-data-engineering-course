@@ -1,0 +1,16 @@
+{
+  "pipeline": "insurance-broken",
+  "owner": "data-platform-team",
+  "datasets": [
+    { "name": "policies", "depends_on": ["payments"],
+      "source": { "type": "oracle", "url": "${env:crm_url}", "table": "POLICIES" },
+      "mapping": [ { "target": "policy_id", "type": "strng", "expr": "POLICY_ID" },
+                   { "target": "premium", "type": "decimal(10,2)", "expr": "MONTHLY_PREMIUM *" } ],
+      "target": { "table": "silver.policies", "mode": "merge" } },
+    { "name": "payments", "depends_on": ["policies"],
+      "source": { "type": "csv", "path": "${env:landing}/payments" },
+      "transforms": [ { "type": "dedup", "keys": "payment_id" } ],
+      "rules": [ { "name": "amount_positive", "expr": "amount > 0", "severity": "fatal" } ],
+      "target": { "table": "payments", "mode": "upsert" } }
+  ]
+}

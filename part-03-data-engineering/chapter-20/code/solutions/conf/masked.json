@@ -1,0 +1,10 @@
+{
+  "pipeline": "insurance-masked",
+  "owner": "data-platform-team",
+  "datasets": [
+    { "name": "customers_masked", "description": "Policies for analysts: customer names replaced by a salted hash.",
+      "source": { "type": "delta", "table": "silver.policies" },
+      "transforms": [ { "type": "solutions.MaskPii", "columns": "customer" }, { "type": "drop", "columns": "_row_hash,_run_id,_loaded_at" } ],
+      "target": { "table": "gold.customers_masked", "mode": "overwrite" } }
+  ]
+}
