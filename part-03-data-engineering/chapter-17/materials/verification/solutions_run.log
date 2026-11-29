@@ -1,0 +1,82 @@
+===== s_addsqlstep: $ sbt "runMain solutions.AddSqlStep"  (exit 0)
+run-20261129-092312: 2 batch date(s), 7 steps each
+2026-11-01  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-01  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-01  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-01  silver_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-01  gold_category_daily      ALREADY DONE                              succeeded in an earlier run
+2026-11-01  gold_daily_store_sales   ALREADY DONE                              succeeded in an earlier run
+2026-11-01  gold_payer_mix           SUCCEEDED          0 ->       0    8.0 s  nothing changed upstream: no dates to recompute
+2026-11-02  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-02  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-02  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-02  silver_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-02  gold_category_daily      ALREADY DONE                              succeeded in an earlier run
+2026-11-02  gold_daily_store_sales   ALREADY DONE                              succeeded in an earlier run
+2026-11-02  gold_payer_mix           SUCCEEDED      6,119 ->       3   21.6 s  recomputed 2026-11-02
+run finished: all steps succeeded or were already done
++----------+---------+------------+---------+-----------+
+|event_date|payer    |transactions|revenue  |revenue_pct|
++----------+---------+------------+---------+-----------+
+|2026-11-02|CASH     |1517        |61522.05 |25.1       |
+|2026-11-02|INSURANCE|1510        |60554.82 |24.7       |
+|2026-11-02|PUBLIC   |3092        |123103.17|50.2       |
++----------+---------+------------+---------+-----------+
+
+===== s_latearrivals: $ sbt "runMain solutions.LateArrivals"  (exit 0)
++----------------+----------+----+---------+
+|arrived_in_batch|event_date|rows|days_late|
++----------------+----------+----+---------+
+|2026-11-06      |2026-11-03|150 |3        |
++----------------+----------+----+---------+
++----------+---------------------+
+|batch_date|gold_dates_recomputed|
++----------+---------------------+
+|2026-11-01|                     |
+|2026-11-02|2026-11-02           |
+|2026-11-03|2026-11-03           |
+|2026-11-04|2026-11-04           |
+|2026-11-05|2026-11-05           |
+|2026-11-06|2026-11-03,2026-11-06|
+|2026-11-07|2026-11-07           |
++----------+---------------------+
+
+===== s_reconcile: $ sbt "runMain solutions.Reconcile"  (exit 0)
++----------+-----------+-------------+----------------------+----------+----+
+|batch     |bronze_rows|distinct_txns|silver_rows_from_batch|duplicates|ok  |
++----------+-----------+-------------+----------------------+----------+----+
+|2026-11-01|6180       |6150         |6150                  |30        |true|
+|2026-11-02|6325       |6300         |6300                  |25        |true|
+|2026-11-03|6023       |6000         |6000                  |23        |true|
+|2026-11-04|6171       |6150         |6150                  |21        |true|
+|2026-11-05|6328       |6300         |6300                  |28        |true|
+|2026-11-06|6181       |6150         |6150                  |31        |true|
+|2026-11-07|6182       |6150         |6150                  |32        |true|
++----------+-----------+-------------+----------------------+----------+----+
++-----+--------------+----------+------------+
+|dates|dates_agreeing|gold_total|silver_total|
++-----+--------------+----------+------------+
+|7    |7             |1656916.43|1656916.43  |
++-----+--------------+----------+------------+
+
+===== s_missingfile: $ sbt "runMain solutions.MissingFile"  (exit 0)
+run-20261129-092925: 1 batch date(s), 6 steps each
+2026-11-08  bronze_dispensing        FAILED                                    FileNotFoundException: no file for 2026-11-08: data/landing/dispensing/dispensing_2026-11-08.csv
+2026-11-08  silver_products          SUCCEEDED         80 ->      80   40.5 s  
+2026-11-08  silver_stores            SUCCEEDED         20 ->      20   28.1 s  
+2026-11-08  silver_dispensing        BLOCKED                                   upstream failed: bronze_dispensing
+2026-11-08  gold_category_daily      BLOCKED                                   upstream failed: silver_dispensing
+2026-11-08  gold_daily_store_sales   BLOCKED                                   upstream failed: silver_dispensing
+run finished WITH FAILURES: fix the cause, then run the same command again
+run returned ok = false
++----------------------+---------+------------------------------------------------------------------------------------------------+
+|step                  |status   |message                                                                                         |
++----------------------+---------+------------------------------------------------------------------------------------------------+
+|bronze_dispensing     |FAILED   |FileNotFoundException: no file for 2026-11-08: data/landing/dispensing/dispensing_2026-11-08.csv|
+|silver_products       |SUCCEEDED|                                                                                                |
+|silver_stores         |SUCCEEDED|                                                                                                |
+|silver_dispensing     |BLOCKED  |upstream failed: bronze_dispensing                                                              |
+|gold_category_daily   |BLOCKED  |upstream failed: silver_dispensing                                                              |
+|gold_daily_store_sales|BLOCKED  |upstream failed: silver_dispensing                                                              |
++----------------------+---------+------------------------------------------------------------------------------------------------+
+

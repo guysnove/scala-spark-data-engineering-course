@@ -1,0 +1,29 @@
+{
+  "pipeline": "pharmacy-dispensing",
+  "owner": "data-platform-team",
+  "landing": "data/landing",
+  "steps": [
+    {"name": "gold_category_daily", "layer": "gold", "class": "etl.steps.GoldCategoryDaily", "target": "gold.category_daily",
+     "depends": ["silver_dispensing", "silver_products"],
+     "lineage": {"revenue": "sum(silver.dispensing.amount) WHERE status = 'OK', by event_date, silver.products.category, payer"},
+     "description": "items and revenue per day, product category and payer"},
+    {"name": "gold_daily_store_sales", "layer": "gold", "class": "etl.steps.GoldDailyStoreSales", "target": "gold.daily_store_sales",
+     "depends": ["silver_dispensing", "silver_stores"],
+     "lineage": {"revenue": "sum(silver.dispensing.amount) WHERE status = 'OK', by event_date, store_id"},
+     "description": "transactions, items and revenue per day and store"},
+    {"name": "silver_dispensing", "layer": "silver", "class": "etl.steps.SilverDispensing", "target": "silver.dispensing",
+     "depends": ["bronze_dispensing"],
+     "params": {"mapping": "conf/mappings/silver_dispensing.csv", "key": "txn_id"},
+     "description": "typed, cleaned, one row per transaction; upsert by txn_id"},
+    {"name": "bronze_dispensing", "layer": "bronze", "class": "etl.steps.BronzeDispensing", "target": "bronze.dispensing",
+     "depends": [],
+     "params": {"path": "dispensing/dispensing_${date}.csv"},
+     "description": "the day's file as delivered, plus audit columns"},
+    {"name": "silver_stores", "layer": "silver", "class": "etl.steps.SilverReference", "target": "silver.stores",
+     "depends": [], "params": {"path": "reference/stores.json", "format": "json", "key": "store_id"},
+     "description": "store reference data, full refresh"},
+    {"name": "silver_products", "layer": "silver", "class": "etl.steps.SilverReference", "target": "silver.products",
+     "depends": [], "params": {"path": "reference/products.csv", "format": "csv", "key": "product_id"},
+     "description": "product reference data, full refresh"}
+  ]
+}

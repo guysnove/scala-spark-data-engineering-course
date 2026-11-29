@@ -1,0 +1,284 @@
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 21 s, completed Nov 29, 2026, 3:41:37 AM
+
+===== make: $ sbt "runMain etl.MakeRaw"  (exit 0)
+dispensing_2026-11-01.csv     6,180 rows
+dispensing_2026-11-02.csv     6,325 rows
+dispensing_2026-11-03.csv     6,023 rows
+dispensing_2026-11-04.csv     6,171 rows
+dispensing_2026-11-05.csv     6,328 rows
+dispensing_2026-11-06.csv     6,181 rows
+dispensing_2026-11-07.csv     6,182 rows
+reference: 20 stores, 80 products; redelivery: dispensing_2026-11-04.csv (P007 price corrected)
+
+===== peek: $ head …dispensing_2026-11-01.csv; head …products.csv; grep P007 …-04.csv (landing and redelivery)  (exit 0)
+TXN_ID,STORE,ITEM,QTY,PRICE,DISPENSED,PAYER,STATUS
+T0100000,s16,P054,1,19.96,01/11/2026 11:29,N,ok
+T0100001,s10,P029,3,22.59,01/11/2026 08:35,N,ok
+T0100002,s06,P024,1,23.10,01/11/2026 16:22,C,ok
+
+product_id,name,category,list_price
+P001,Product 001,Dermatology,13.03
+P002,Product 002,Analgesic,28.3
+
+70
+T0400029,s04,P007,1,328.30,04/11/2026 16:19,N,ok
+T0400029,s04,P007,1,32.83,04/11/2026 16:19,N,ok
+
+===== etlelt: $ sbt "runMain etl.EtlVsElt"  (exit 0)
+ETL: read, transform, load curated               7.24 s
+ELT: load raw                                    1.20 s
+ELT: transform in SQL                            2.41 s
++--------------+----+---------+
+|approach      |rows|total    |
++--------------+----+---------+
+|ETL           |6150|234335.04|
+|ELT           |6150|234335.04|
+|ELT raw (kept)|6180|NULL     |
++--------------+----+---------+
+tables: etl_demo.sales | elt_demo.raw_dispensing, elt_demo.sales
+
+===== plan: $ sbt "runMain etl.Pipeline plan"  (exit 0)
+pipeline pharmacy-dispensing (owner data-platform-team): 6 steps, in the file in this order: gold_category_daily, gold_daily_store_sales, silver_dispensing, bronze_dispensing, silver_stores, silver_products
+level 0  (can run in parallel)
+   bronze_dispensing        bronze  -> bronze.dispensing        after: -
+   silver_products          silver  -> silver.products          after: -
+   silver_stores            silver  -> silver.stores            after: -
+level 1  (can run in parallel)
+   silver_dispensing        silver  -> silver.dispensing        after: bronze_dispensing
+level 2  (can run in parallel)
+   gold_category_daily      gold    -> gold.category_daily      after: silver_dispensing, silver_products
+   gold_daily_store_sales   gold    -> gold.daily_store_sales   after: silver_dispensing, silver_stores
+
+===== test: $ sbt test  (exit 0)
+PipelineSpec:
+- levels: every step comes after the steps it depends on
+- a dependency cycle is rejected
+- an unknown dependency is rejected
+- batch date ranges are inclusive
+Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+
+===== p_first: $ sbt "runMain etl.Pipeline run 2026-11-01"  (exit 0)
+run-20261129-084420: 1 batch date(s), 6 steps each
+2026-11-01  bronze_dispensing        SUCCEEDED      6,180 ->   6,180   15.8 s  dispensing_2026-11-01.csv
+2026-11-01  silver_products          SUCCEEDED         80 ->      80   28.6 s  
+2026-11-01  silver_stores            SUCCEEDED         20 ->      20   17.3 s  
+2026-11-01  silver_dispensing        SUCCEEDED      6,180 ->   6,150   36.2 s  inserted 6150, updated 0
+2026-11-01  gold_category_daily      SUCCEEDED      5,950 ->      18   20.9 s  recomputed 2026-11-01
+2026-11-01  gold_daily_store_sales   SUCCEEDED      5,950 ->      20   11.5 s  recomputed 2026-11-01
+run finished: all steps succeeded or were already done
+
+===== p_again: $ sbt "runMain etl.Pipeline run 2026-11-01"  (exit 0)
+run-20261129-084704: 1 batch date(s), 6 steps each
+2026-11-01  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-01  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-01  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-01  silver_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-01  gold_category_daily      ALREADY DONE                              succeeded in an earlier run
+2026-11-01  gold_daily_store_sales   ALREADY DONE                              succeeded in an earlier run
+run finished: all steps succeeded or were already done
+
+===== p_force: $ sbt "runMain etl.Pipeline run 2026-11-01 --force"  (exit 0)
+run-20261129-084859: 1 batch date(s), 6 steps each, --force
+2026-11-01  bronze_dispensing        SUCCEEDED      6,180 ->   6,180   35.8 s  dispensing_2026-11-01.csv
+2026-11-01  silver_products          SUCCEEDED         80 ->      80   26.2 s  
+2026-11-01  silver_stores            SUCCEEDED         20 ->      20   17.8 s  
+2026-11-01  silver_dispensing        SUCCEEDED      6,180 ->       0   35.2 s  inserted 0, updated 0
+2026-11-01  gold_category_daily      SUCCEEDED          0 ->       0   19.6 s  nothing changed upstream: no dates to recompute
+2026-11-01  gold_daily_store_sales   SUCCEEDED          0 ->       0    8.0 s  nothing changed upstream: no dates to recompute
+run finished: all steps succeeded or were already done
+
+===== p_backfill: $ FAIL_STEP=silver_dispensing@2026-11-03 sbt "runMain etl.Pipeline run 2026-11-02:2026-11-05"  (exit 0)
+run-20261129-085158: 4 batch date(s), 6 steps each
+2026-11-02  bronze_dispensing        SUCCEEDED      6,325 ->   6,325   58.0 s  dispensing_2026-11-02.csv
+2026-11-02  silver_products          SUCCEEDED         80 ->      80   36.6 s  
+2026-11-02  silver_stores            SUCCEEDED         20 ->      20   24.9 s  
+2026-11-02  silver_dispensing        SUCCEEDED      6,325 ->   6,300   38.7 s  inserted 6300, updated 0
+2026-11-02  gold_category_daily      SUCCEEDED      6,119 ->      18   29.9 s  recomputed 2026-11-02
+2026-11-02  gold_daily_store_sales   SUCCEEDED      6,119 ->      20   21.6 s  recomputed 2026-11-02
+2026-11-03  bronze_dispensing        SUCCEEDED      6,023 ->   6,023   11.6 s  dispensing_2026-11-03.csv
+2026-11-03  silver_products          SUCCEEDED         80 ->      80   17.4 s  
+2026-11-03  silver_stores            SUCCEEDED         20 ->      20   22.2 s  
+2026-11-03  silver_dispensing        FAILED                                    RuntimeException: injected failure (FAIL_STEP)
+2026-11-03  gold_category_daily      BLOCKED                                   upstream failed: silver_dispensing
+2026-11-03  gold_daily_store_sales   BLOCKED                                   upstream failed: silver_dispensing
+2026-11-04  bronze_dispensing        SUCCEEDED      6,171 ->   6,171   13.4 s  dispensing_2026-11-04.csv
+2026-11-04  silver_products          SUCCEEDED         80 ->      80   14.8 s  
+2026-11-04  silver_stores            SUCCEEDED         20 ->      20   15.2 s  
+2026-11-04  silver_dispensing        SUCCEEDED      6,171 ->   6,150   21.4 s  inserted 6150, updated 0
+2026-11-04  gold_category_daily      SUCCEEDED      5,965 ->      18   22.9 s  recomputed 2026-11-04
+2026-11-04  gold_daily_store_sales   SUCCEEDED      5,965 ->      20   18.1 s  recomputed 2026-11-04
+2026-11-05  bronze_dispensing        SUCCEEDED      6,328 ->   6,328    8.6 s  dispensing_2026-11-05.csv
+2026-11-05  silver_products          SUCCEEDED         80 ->      80   13.9 s  
+2026-11-05  silver_stores            SUCCEEDED         20 ->      20   13.5 s  
+2026-11-05  silver_dispensing        SUCCEEDED      6,328 ->   6,300   27.3 s  inserted 6300, updated 0
+2026-11-05  gold_category_daily      SUCCEEDED      6,093 ->      18   21.4 s  recomputed 2026-11-05
+2026-11-05  gold_daily_store_sales   SUCCEEDED      6,093 ->      20   17.4 s  recomputed 2026-11-05
+run finished WITH FAILURES: fix the cause, then run the same command again
+[error] nonzero exit code returned from runner: 1
+[error] Total time: 536 s (0:08:56.0), completed Nov 29, 2026, 4:00:32 AM
+
+===== p_resume: $ sbt "runMain etl.Pipeline run 2026-11-02:2026-11-05"  (exit 0)
+run-20261129-090101: 4 batch date(s), 6 steps each
+2026-11-02  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-02  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-02  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-02  silver_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-02  gold_category_daily      ALREADY DONE                              succeeded in an earlier run
+2026-11-02  gold_daily_store_sales   ALREADY DONE                              succeeded in an earlier run
+2026-11-03  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-03  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-03  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-03  silver_dispensing        SUCCEEDED      6,023 ->   6,000   35.6 s  inserted 6000, updated 0
+2026-11-03  gold_category_daily      SUCCEEDED      5,813 ->      18   31.5 s  recomputed 2026-11-03
+2026-11-03  gold_daily_store_sales   SUCCEEDED      5,813 ->      20   25.8 s  recomputed 2026-11-03
+2026-11-04  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-04  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-04  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-04  silver_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-04  gold_category_daily      ALREADY DONE                              succeeded in an earlier run
+2026-11-04  gold_daily_store_sales   ALREADY DONE                              succeeded in an earlier run
+2026-11-05  bronze_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-05  silver_products          ALREADY DONE                              succeeded in an earlier run
+2026-11-05  silver_stores            ALREADY DONE                              succeeded in an earlier run
+2026-11-05  silver_dispensing        ALREADY DONE                              succeeded in an earlier run
+2026-11-05  gold_category_daily      ALREADY DONE                              succeeded in an earlier run
+2026-11-05  gold_daily_store_sales   ALREADY DONE                              succeeded in an earlier run
+run finished: all steps succeeded or were already done
+
+===== p_late: $ sbt "runMain etl.Pipeline run 2026-11-06:2026-11-07"  (exit 0)
+run-20261129-090610: 2 batch date(s), 6 steps each
+2026-11-06  bronze_dispensing        SUCCEEDED      6,181 ->   6,181   49.7 s  dispensing_2026-11-06.csv
+2026-11-06  silver_products          SUCCEEDED         80 ->      80   33.4 s  
+2026-11-06  silver_stores            SUCCEEDED         20 ->      20   22.0 s  
+2026-11-06  silver_dispensing        SUCCEEDED      6,181 ->   6,150   37.2 s  inserted 6150, updated 0
+2026-11-06  gold_category_daily      SUCCEEDED     11,760 ->      36   36.8 s  recomputed 2026-11-03, 2026-11-06
+2026-11-06  gold_daily_store_sales   SUCCEEDED     11,760 ->      40   22.0 s  recomputed 2026-11-03, 2026-11-06
+2026-11-07  bronze_dispensing        SUCCEEDED      6,182 ->   6,182    9.4 s  dispensing_2026-11-07.csv
+2026-11-07  silver_products          SUCCEEDED         80 ->      80   16.5 s  
+2026-11-07  silver_stores            SUCCEEDED         20 ->      20   17.6 s  
+2026-11-07  silver_dispensing        SUCCEEDED      6,182 ->   6,150   23.8 s  inserted 6150, updated 0
+2026-11-07  gold_category_daily      SUCCEEDED      5,972 ->      18   23.9 s  recomputed 2026-11-07
+2026-11-07  gold_daily_store_sales   SUCCEEDED      5,972 ->      20   18.1 s  recomputed 2026-11-07
+run finished: all steps succeeded or were already done
+
+===== p_report1: $ sbt "runMain etl.Pipeline report"  (exit 0)
+-- rows per layer
++----------------------+-----+
+|table                 |rows |
++----------------------+-----+
+|bronze.dispensing     |43390|
+|silver.dispensing     |43200|
+|gold.daily_store_sales|140  |
+|gold.category_daily   |126  |
++----------------------+-----+
+-- revenue per day: gold vs recomputed from silver (they must agree)
++----------+------------+--------------+-----+
+|event_date|gold_revenue|silver_revenue|agree|
++----------+------------+--------------+-----+
+|2026-11-01|226796.71   |226796.71     |true |
+|2026-11-02|245180.04   |245180.04     |true |
+|2026-11-03|236121.34   |236121.34     |true |
+|2026-11-04|278904.10   |278904.10     |true |
+|2026-11-05|240395.32   |240395.32     |true |
+|2026-11-06|232230.45   |232230.45     |true |
+|2026-11-07|240131.62   |240131.62     |true |
++----------+------------+--------------+-----+
+
+===== p_redeliver: $ cp data/redelivery/dispensing_2026-11-04.csv data/landing/dispensing/   # the producer re-delivers 4 Nov; lines changed:  (exit 0)
+70
+
+===== p_reprocess: $ sbt "runMain etl.Pipeline run 2026-11-04 --force"  (exit 0)
+run-20261129-091350: 1 batch date(s), 6 steps each, --force
+2026-11-04  bronze_dispensing        SUCCEEDED      6,171 ->   6,171   38.1 s  dispensing_2026-11-04.csv
+2026-11-04  silver_products          SUCCEEDED         80 ->      80   26.7 s  
+2026-11-04  silver_stores            SUCCEEDED         20 ->      20   29.1 s  
+2026-11-04  silver_dispensing        SUCCEEDED      6,171 ->      70   35.0 s  inserted 0, updated 70
+2026-11-04  gold_category_daily      SUCCEEDED      5,965 ->      18   27.9 s  recomputed 2026-11-04
+2026-11-04  gold_daily_store_sales   SUCCEEDED      5,965 ->      20   20.0 s  recomputed 2026-11-04
+run finished: all steps succeeded or were already done
+
+===== p_report2: $ sbt "runMain etl.Pipeline report"  (exit 0)
+-- rows per layer
++----------------------+-----+
+|table                 |rows |
++----------------------+-----+
+|bronze.dispensing     |43390|
+|silver.dispensing     |43200|
+|gold.daily_store_sales|140  |
+|gold.category_daily   |126  |
++----------------------+-----+
+-- revenue per day: gold vs recomputed from silver (they must agree)
++----------+------------+--------------+-----+
+|event_date|gold_revenue|silver_revenue|agree|
++----------+------------+--------------+-----+
+|2026-11-01|226796.71   |226796.71     |true |
+|2026-11-02|245180.04   |245180.04     |true |
+|2026-11-03|236121.34   |236121.34     |true |
+|2026-11-04|236060.95   |236060.95     |true |
+|2026-11-05|240395.32   |240395.32     |true |
+|2026-11-06|232230.45   |232230.45     |true |
+|2026-11-07|240131.62   |240131.62     |true |
++----------+------------+--------------+-----+
+
+===== p_status: $ sbt "runMain etl.Pipeline status"  (exit 0)
+-- the latest status of every step for every batch date
++----------+---------+---------+----------+-------------+----+
+|batch_date|bronze   |silver   |gold_store|gold_category|runs|
++----------+---------+---------+----------+-------------+----+
+|2026-11-01|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |2   |
+|2026-11-02|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |1   |
+|2026-11-03|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |2   |
+|2026-11-04|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |2   |
+|2026-11-05|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |1   |
+|2026-11-06|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |1   |
+|2026-11-07|SUCCEEDED|SUCCEEDED|SUCCEEDED |SUCCEEDED    |1   |
++----------+---------+---------+----------+-------------+----+
+
+===== p_lineage: $ sbt "runMain etl.Pipeline lineage"  (exit 0)
+-- table lineage, from what each step actually read and wrote (ops.lineage)
++----------------------+---------------------------------------------+----------------------+
+|step                  |inputs                                       |output                |
++----------------------+---------------------------------------------+----------------------+
+|bronze_dispensing     |data/landing/dispensing/dispensing_<date>.csv|bronze.dispensing     |
+|gold_category_daily   |silver.dispensing, silver.products           |gold.category_daily   |
+|gold_daily_store_sales|silver.dispensing, silver.stores             |gold.daily_store_sales|
+|silver_dispensing     |bronze.dispensing                            |silver.dispensing     |
+|silver_products       |data/landing/reference/products.csv          |silver.products       |
+|silver_stores         |data/landing/reference/stores.json           |silver.stores         |
++----------------------+---------------------------------------------+----------------------+
+-- column lineage for gold.daily_store_sales.revenue, from the configuration and the mapping
+gold.daily_store_sales.revenue  =  sum(silver.dispensing.amount) WHERE status = 'OK', by event_date, store_id
+silver.dispensing.amount        =  try_cast(QTY AS INT) * try_cast(PRICE AS DECIMAL(10,2))   (decimal(12,2))
+bronze.dispensing.QTY, PRICE    =  columns of data/landing/dispensing/dispensing_${date}.csv, as text
+
+===== p_audit: $ sbt "runMain etl.AuditTour"  (exit 0)
+-- bronze: every row knows its file, batch and run
++--------+-----+-----+-----------+-------------------+-------------------------------------------------+
+|TXN_ID  |STORE|PRICE|_batch_date|_run_id            |_source                                          |
++--------+-----+-----+-----------+-------------------+-------------------------------------------------+
+|T0100000|s16  |19.96|2026-11-01 |run-20261129-084859|data/landing/dispensing/dispensing_2026-11-01.csv|
++--------+-----+-----+-----------+-------------------+-------------------------------------------------+
+-- silver: a late row (dispensed 3 Nov, arrived 6 Nov), and a P007 row rewritten by the reprocess of 4 Nov
++--------+----------+----------+----------+-----------+-------------------+
+|txn_id  |event_date|product_id|unit_price|_batch_date|_run_id            |
++--------+----------+----------+----------+-----------+-------------------+
+|T0690000|2026-11-03|P013      |26.40     |2026-11-06 |run-20261129-090610|
+|T0400029|2026-11-04|P007      |32.83     |2026-11-04 |run-20261129-091350|
++--------+----------+----------+----------+-----------+-------------------+
+-- gold.daily_store_sales: every write replaced named partitions only (Delta history, newest first)
++-------+----------------------+------------------------------------------+------------+
+|version|operation             |replaced                                  |rows_written|
++-------+----------------------+------------------------------------------+------------+
+|7      |WRITE                 |event_date IN ('2026-11-04')              |20          |
+|6      |WRITE                 |event_date IN ('2026-11-07')              |20          |
+|5      |WRITE                 |event_date IN ('2026-11-03', '2026-11-06')|40          |
+|4      |WRITE                 |event_date IN ('2026-11-03')              |20          |
+|3      |WRITE                 |event_date IN ('2026-11-05')              |20          |
+|2      |WRITE                 |event_date IN ('2026-11-04')              |20          |
+|1      |WRITE                 |event_date IN ('2026-11-02')              |20          |
+|0      |CREATE TABLE AS SELECT|(created)                                 |20          |
++-------+----------------------+------------------------------------------+------------+
+
