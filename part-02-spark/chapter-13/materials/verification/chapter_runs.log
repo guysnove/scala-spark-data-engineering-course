@@ -1,0 +1,740 @@
+===== compile: $ sbt compile
+[info] done compiling
+[success] Total time: 43 s, completed Nov 28, 2026, 10:30:46 PM
+
+===== make: $ sbt "runMain lake.MakeShop"
+history: customers 20,000, products 300, orders 1,000,000, order_lines 2,499,652
+changes: 2026-11-01 35,000 rows, 2026-11-02 40,500 rows, 2026-11-03 60,200 rows; erasure requests: 3
+
+===== peek: $ ls data/history; head data/changes/2026-11-01/…json; grep O1000005
+customers
+order_lines
+orders
+products
+
+{"order_id":"O1000001","customer_id":"C09279","status":"PLACED","amount":179.44,"channel":"APP","changed_at":"2026-11-01T06:00:01.000Z"}
+{"order_id":"O1000002","customer_id":"C05887","status":"PLACED","amount":134.05,"channel":"WEB","changed_at":"2026-11-01T06:00:02.000Z"}
+{"order_id":"O1000003","customer_id":"C11255","status":"PLACED","amount":297.81,"channel":"APP","changed_at":"2026-11-01T06:00:03.000Z"}
+…
+{"order_id":"O1000005","customer_id":"C07050","status":"PLACED","amount":261.56,"channel":"APP","changed_at":"2026-11-01T06:00:05.000Z"}
+{"order_id":"O1000005","status":"SHIPPED","changed_at":"2026-11-02T08:46:45.000Z"}
+{"order_id":"O1000005","status":"SHIPPED","changed_at":"2026-11-02T08:46:45.000Z"}
+{"order_id":"O1000005","status":"DELIVERED","changed_at":"2026-11-03T09:46:45.000Z"}
+
+===== sqlbasics: $ sbt "runMain lake.SqlBasics"
+-- 1. SELECT columns FROM a table, LIMIT the rows
++--------+-----------+-------------------+---------+------+
+|order_id|customer_id|order_ts           |status   |amount|
++--------+-----------+-------------------+---------+------+
+|O0472871|C13469     |2025-11-13 08:11:26|DELIVERED|94.73 |
+|O0877506|C14657     |2026-08-11 00:49:49|DELIVERED|173.90|
+|O0437832|C02227     |2025-10-20 21:37:11|DELIVERED|210.52|
+|O0468675|C00679     |2025-11-10 12:49:17|CANCELLED|285.26|
+|O0582726|C14688     |2026-01-25 19:58:25|DELIVERED|575.46|
++--------+-----------+-------------------+---------+------+
+-- 2. WHERE filters rows; ORDER BY sorts them
++--------+--------+-------+
+|order_id|status  |amount |
++--------+--------+-------+
+|O0338751|RETURNED|2171.16|
+|O0731620|RETURNED|2150.76|
+|O0698632|RETURNED|2107.73|
+|O0334054|RETURNED|2086.17|
+|O0620696|RETURNED|2032.41|
++--------+--------+-------+
+-- 3. Expressions and aliases; IN, BETWEEN, LIKE
++----------+-----------+--------+------+--------------+
+|product_id|name       |category|price |price_with_vat|
++----------+-----------+--------+------+--------------+
+|P018      |Product 18 |Books   |102.58|123.10        |
+|P174      |Product 174|Books   |107.84|129.41        |
++----------+-----------+--------+------+--------------+
+-- 4. DISTINCT, and counting
++-----------+
+|country    |
++-----------+
+|France     |
+|Germany    |
+|Ireland    |
+|Italy      |
+|Netherlands|
+|Poland     |
+|Spain      |
+|UK         |
++-----------+
++-------+---------------------+
+|orders |customers_who_ordered|
++-------+---------------------+
+|1000000|18000                |
++-------+---------------------+
+-- 5. NULL: = NULL is never true; use IS NULL
++-----------+-------+-------------+---------+
+|equals_null|is_null|null_plus_one|coalesced|
++-----------+-------+-------------+---------+
+|0          |3      |NULL         |default  |
++-----------+-------+-------------+---------+
+-- 6. What is a view? Just a name for a query
++-----------+
+|big_returns|
++-----------+
+|9601       |
++-----------+
++---------+-----------+-----------+
+|namespace|viewName   |isTemporary|
++---------+-----------+-----------+
+|         |big_returns|true       |
+|         |customers  |true       |
+|         |order_lines|true       |
+|         |orders     |true       |
+|         |products   |true       |
++---------+-----------+-----------+
+
+===== sqljoins: $ sbt "runMain lake.SqlJoins"
+-- 1. INNER JOIN: each order line with its product
++--------+-------+-----------+-----------+---+----------+----------+
+|order_id|line_no|name       |category   |qty|unit_price|line_total|
++--------+-------+-----------+-----------+---+----------+----------+
+|O0000004|1      |Product 268|Sports     |1  |111.89    |111.89    |
+|O0000004|3      |Product 269|Toys       |3  |188.96    |566.88    |
+|O0000004|4      |Product 186|Books      |1  |96.44     |96.44     |
+|O0000004|2      |Product 61 |Electronics|1  |86.20     |86.20     |
++--------+-------+-----------+-----------+---+----------+----------+
+-- 2. GROUP BY with aggregates, HAVING filters groups
++-------+------+------------+---------+
+|country|orders|revenue     |avg_order|
++-------+------+------------+---------+
+|UK     |265553|135058565.32|508.59   |
+|Germany|181912|92397035.51 |507.92   |
+|France |142578|72472721.54 |508.30   |
++-------+------+------------+---------+
+-- 3. LEFT JOIN + IS NULL: customers with no orders
++------------------------+
+|customers_without_orders|
++------------------------+
+|2000                    |
++------------------------+
+-- 4. Three tables: revenue by category and year
++-----------+----+-----------+
+|category   |year|revenue    |
++-----------+----+-----------+
+|Books      |2025|32387800.24|
+|Books      |2026|27052044.70|
+|Electronics|2025|34228104.52|
+|Electronics|2026|28589108.92|
+|Garden     |2025|37987616.24|
+|Garden     |2026|31531151.02|
+|Kitchen    |2025|32477275.85|
+|Kitchen    |2026|26946826.38|
+|Sports     |2025|29614248.65|
+|Sports     |2026|24657246.08|
+|Toys       |2025|27302184.92|
+|Toys       |2026|22897541.28|
++-----------+----+-----------+
+-- 5. ROLLUP: subtotals per channel and a grand total
++-------+---------+------+-----------+
+|channel|status   |orders|is_subtotal|
++-------+---------+------+-----------+
+|APP    |CANCELLED|20224 |0          |
+|APP    |RETURNED |20064 |0          |
+|APP    |NULL     |40288 |1          |
+|STORE  |CANCELLED|10027 |0          |
+|STORE  |RETURNED |10102 |0          |
+|STORE  |NULL     |20129 |1          |
+|WEB    |CANCELLED|19950 |0          |
+|WEB    |RETURNED |20010 |0          |
+|WEB    |NULL     |39960 |1          |
+|NULL   |NULL     |100377|1          |
++-------+---------+------+-----------+
+-- 6. PIVOT: one column per channel
++----+------------+------------+-----------+
+|year|WEB         |APP         |STORE      |
++----+------------+------------+-----------+
+|2025|111338495.40|110768240.12|55452420.40|
+|2026|92241256.78 |92745443.66 |46080310.28|
++----+------------+------------+-----------+
+
+===== sqlsubqueries: $ sbt "runMain lake.SqlSubqueries"
+-- 1. A scalar subquery: orders above the overall average
++-------------+-------+
+|above_average|average|
++-------------+-------+
+|452537       |508.63 |
++-------------+-------+
+-- 2. IN and NOT EXISTS
++-----------------------------------------+
+|business_customers_who_returned_something|
++-----------------------------------------+
+|3384                                     |
++-----------------------------------------+
++-------------+
+|never_ordered|
++-------------+
+|2000         |
++-------------+
+-- 3. A correlated subquery: each customer's largest order (first 3 customers)
++-----------+-------+-------------+
+|customer_id|country|largest_order|
++-----------+-------+-------------+
+|C00001     |Germany|1345.88      |
+|C00002     |France |1205.53      |
+|C00003     |France |1284.29      |
++-----------+-------+-------------+
+-- 4. CTEs: name each step, read top to bottom
++------+---------+---------+---------+
+|tier  |customers|avg_spent|min_spent|
++------+---------+---------+---------+
+|GOLD  |8306     |23024.95 |20001.34 |
+|SILVER|7890     |17761.30 |15001.16 |
+|BRONZE|1804     |13464.13 |7063.30  |
++------+---------+---------+---------+
+-- 5. A recursive CTE: a calendar from 28 Oct to 2 Nov 2026, including days with no orders
++----------+------+
+|day       |orders|
++----------+------+
+|2026-10-28|1495  |
+|2026-10-29|1495  |
+|2026-10-30|1494  |
+|2026-10-31|1467  |
+|2026-11-01|0     |
+|2026-11-02|0     |
++----------+------+
+
+===== sqlfunctions: $ sbt "runMain lake.SqlFunctions"
+-- 1. CASE, dates and strings
++--------+-------+-------+--------+------+---------+
+|order_id|month  |weekday|age_days|size  |code     |
++--------+-------+-------+--------+------+---------+
+|O0000001|2025-01|Wed    |669     |medium|app-00001|
+|O0500000|2025-12|Mon    |335     |small |app-00000|
+|O1000000|2026-10|Sat    |1       |medium|web-00000|
++--------+-------+-------+--------+------+---------+
+-- 2. Arrays with lambda functions: collect, then transform / filter / aggregate inside the array
++--------+------------------------------+------------------------------+---------+-----------------+
+|order_id|line_totals                   |discounted                    |big_lines|total            |
++--------+------------------------------+------------------------------+---------+-----------------+
+|O0000003|[19.47, 285.54, 127.59]       |[17.52, 256.99, 114.83]       |[285.54] |432.6            |
+|O0000004|[111.89, 566.88, 96.44, 86.20]|[100.70, 510.19, 86.80, 77.58]|[566.88] |861.4100000000001|
++--------+------------------------------+------------------------------+---------+-----------------+
+-- 3. Conditional aggregation with FILTER
++----+------+--------+------------+
+|year|orders|returned|returned_pct|
++----+------+--------+------------+
+|2025|545606|27322   |5.01        |
+|2026|454394|22854   |5.03        |
++----+------+--------+------------+
+-- 4. QUALIFY filters on a window function, without a subquery: the 2 largest orders per channel
++-------+--------+-------+
+|channel|order_id|amount |
++-------+--------+-------+
+|APP    |O0176610|2364.30|
+|APP    |O0187465|2279.67|
+|STORE  |O0740294|2182.44|
+|STORE  |O0542749|2091.13|
+|WEB    |O0829185|2243.88|
+|WEB    |O0378611|2218.20|
++-------+--------+-------+
+-- 5. SQL pipe syntax (Spark 4): each step reads top to bottom
++-------+------+------------+
+|channel|orders|revenue     |
++-------+------+------------+
+|WEB    |279912|142527251.99|
+|APP    |279303|142284093.22|
+|STORE  |139817|70859803.59 |
++-------+------+------------+
+-- 6. Parameters: values are passed separately, never glued into the SQL text
++-------+
+|matches|
++-------+
+|      0|
++-------+
++-------+
+|matches|
++-------+
+|    233|
++-------+
+
+===== sqlwindows: $ sbt "runMain lake.SqlWindows"
+-- 1. Ranking: top 3 countries by revenue in each year
++----+-------+-----------+---+
+|year|country|revenue    |rnk|
++----+-------+-----------+---+
+|2025|UK     |57368795.85|1  |
+|2025|Germany|39035241.04|2  |
+|2025|France |30701371.25|3  |
+|2026|UK     |47743635.35|1  |
+|2026|Germany|32805039.12|2  |
+|2026|France |25610144.24|3  |
++----+-------+-----------+---+
+-- 2. Monthly revenue: running total for the year, change from the previous month, share of the year
++----+-----+-----------+------------+-------------+-----------+
+|year|month|revenue    |ytd         |vs_prev_month|pct_of_year|
++----+-----+-----------+------------+-------------+-----------+
+|2025|1    |16422794.00|16422794.00 |NULL         |8.47       |
+|2025|2    |14836597.52|31259391.52 |-1586196.48  |7.65       |
+|2025|3    |16363862.80|47623254.32 |1527265.28   |8.44       |
+|2025|4    |16013306.49|63636560.81 |-350556.31   |8.25       |
+|2025|5    |16462056.71|80098617.52 |448750.22    |8.49       |
+|2025|6    |16036574.54|96135192.06 |-425482.17   |8.27       |
+|2025|7    |16481935.53|112617127.59|445360.99    |8.50       |
+|2025|8    |16560126.13|129177253.72|78190.60     |8.54       |
++----+-----+-----------+------------+-------------+-----------+
+only showing top 8 rows
+-- 3. NTILE: split customers into 4 groups by spend
++--------+---------+----------+--------+
+|quartile|customers|from_spent|to_spent|
++--------+---------+----------+--------+
+|1       |4500     |31239.79  |47368.50|
+|2       |4500     |28149.40  |31238.92|
+|3       |4500     |25172.32  |28148.96|
+|4       |4500     |13488.63  |25172.28|
++--------+---------+----------+--------+
+-- 4. A named WINDOW, reused
++--------+-----------+----------+-------+---------+------------------+
+|order_id|customer_id|day       |amount |nth_order|previous_order_day|
++--------+-----------+----------+-------+---------+------------------+
+|O0016966|C00001     |2025-01-12|363.73 |1        |NULL              |
+|O0050856|C00001     |2025-02-04|1137.93|2        |2025-01-12        |
+|O0067913|C00001     |2025-02-15|387.33 |3        |2025-02-04        |
+|O0089672|C00001     |2025-03-01|879.70 |4        |2025-02-15        |
+|O0095908|C00001     |2025-03-06|333.54 |5        |2025-03-01        |
++--------+-----------+----------+-------+---------+------------------+
+
+===== sqlvsdataframe: $ sbt "runMain lake.SqlVsDataFrame"
+optimized plans identical (ignoring column ids): true
+same answer: true
+-- mix them: a DataFrame becomes a view, SQL output is a DataFrame
++-------+-----------+---------+
+|country|    revenue|revenue_m|
++-------+-----------+---------+
+|     UK|47743635.35|    47.74|
+|Germany|32805039.12|    32.81|
+| France|25610144.24|    25.61|
++-------+-----------+---------+
+-- EXPLAIN FORMATTED: the physical plan, one numbered operator per step
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- HashAggregate (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Project (8)
+            +- BroadcastHashJoin Inner BuildRight (7)
+               :- Project (3)
+               :  +- Filter (2)
+               :     +- Scan parquet  (1)
+               +- BroadcastExchange (6)
+                  +- Filter (5)
+                     +- Scan parquet  (4)
+(1) Scan parquet 
+Output [4]: [customer_id#10, order_ts#11, status#12, amount#14]
+Batched: true
+Location: InMemoryFileIndex [file:/home/claude/course3/ws/ch13/spark-lakehouse/data/history/orders]
+PushedFilters: [IsNotNull(status), IsNotNull(order_ts), EqualTo(status,DELIVERED), GreaterThanOrEqual(order_ts,2026-01-01 00:00:00.0), IsNotNull(customer_id)]
+ReadSchema: struct<customer_id:string,order_ts:timestamp,status:string,amount:decimal(12,2)>
+(2) Filter
+Input [4]: [customer_id#10, order_ts#11, status#12, amount#14]
+Condition : ((((isnotnull(status#12) AND isnotnull(order_ts#11)) AND (status#12 = DELIVERED)) AND (order_ts#11 >= 2026-01-01 00:00:00)) AND isnotnull(customer_id#10))
+(3) Project
+Output [2]: [customer_id#10, amount#14]
+Input [4]: [customer_id#10, order_ts#11, status#12, amount#14]
+(4) Scan parquet 
+Output [2]: [customer_id#0, country#2]
+Batched: true
+Location: InMemoryFileIndex [file:/home/claude/course3/ws/ch13/spark-lakehouse/data/history/customers]
+PushedFilters: [IsNotNull(customer_id)]
+ReadSchema: struct<customer_id:string,country:string>
+(5) Filter
+Input [2]: [customer_id#0, country#2]
+Condition : isnotnull(customer_id#0)
+(6) BroadcastExchange
+Input [2]: [customer_id#0, country#2]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=621]
+(7) BroadcastHashJoin
+Left keys [1]: [customer_id#10]
+Right keys [1]: [customer_id#0]
+Join type: Inner
+Join condition: None
+(8) Project
+Output [2]: [amount#14, country#2]
+Input [4]: [customer_id#10, amount#14, customer_id#0, country#2]
+(9) HashAggregate
+Input [2]: [amount#14, country#2]
+Keys [1]: [country#2]
+Functions [1]: [partial_sum(amount#14)]
+Aggregate Attributes [2]: [sum#97, isEmpty#98]
+Results [3]: [country#2, sum#99, isEmpty#100]
+(10) Exchange
+Input [3]: [country#2, sum#99, isEmpty#100]
+Arguments: hashpartitioning(country#2, 8), ENSURE_REQUIREMENTS, [plan_id=626]
+(11) HashAggregate
+Input [3]: [country#2, sum#99, isEmpty#100]
+Keys [1]: [country#2]
+Functions [1]: [sum(amount#14)]
+Aggregate Attributes [1]: [sum(amount#14)#96]
+Results [2]: [country#2, sum(amount#14)#96 AS revenue#91]
+(12) AdaptiveSparkPlan
+Output [2]: [country#2, revenue#91]
+Arguments: isFinalPlan=false
+
+===== deltafirsttable: $ sbt "runMain lake.DeltaFirstTable"
+-- version 0: CREATE TABLE ... USING DELTA AS SELECT (the October 2026 orders)
+  _delta_log/00000000000000000000.json                                       2,795 bytes
+  part-00000-afe324f1-e856-42ec-9db3-f008f89592cb-c000.snappy.parquet      808,630 bytes
+  part-00001-97775b47-cce0-44e4-aade-546a83fa0a3c-c000.snappy.parquet      808,155 bytes
+-- the first commit, 00000000000000000000.json: one JSON action per line
+  [commitInfo] {"commitInfo":{"timestamp":1795923962021,"operation":"CREATE TABLE AS SELECT","operationParameters":{"partitionBy":"[]","clusterBy":"[]","description"...
+  [metaData] {"metaData":{"id":"529ede40-0337-4ad9-a7de-b8bac9bfa012","format":{"provider":"parquet","options":{}},"schemaString":"{\"type\":\"struct\",\"fields\":...
+  [protocol] {"protocol":{"minReaderVersion":1,"minWriterVersion":2}}
+  [add] {"add":{"path":"part-00000-afe324f1-e856-42ec-9db3-f008f89592cb-c000.snappy.parquet","partitionValues":{},"size":808630,"modificationTime":17959239610...
+  [add] {"add":{"path":"part-00001-97775b47-cce0-44e4-aade-546a83fa0a3c-c000.snappy.parquet","partitionValues":{},"size":808155,"modificationTime":17959239611...
+-- version 1: INSERT 3 rows
+-- version 2: DELETE the CANCELLED orders
+  _delta_log/00000000000000000000.json                                       2,795 bytes
+  _delta_log/00000000000000000001.json                                       1,867 bytes
+  _delta_log/00000000000000000002.json                                       2,586 bytes
+  part-00000-2c762353-77cf-4b5f-be66-786ce13ec13c-c000.snappy.parquet      770,041 bytes
+  part-00000-3e604eb7-b38f-4bcd-bb54-08105707b708-c000.snappy.parquet        2,146 bytes
+  part-00000-afe324f1-e856-42ec-9db3-f008f89592cb-c000.snappy.parquet      808,630 bytes
+  part-00001-6819e828-3e33-45d6-9ee0-9acd4b9f761f-c000.snappy.parquet        2,065 bytes
+  part-00001-97775b47-cce0-44e4-aade-546a83fa0a3c-c000.snappy.parquet      808,155 bytes
+  part-00001-af9d2011-b463-4615-b7bf-da9e3bc62a6f-c000.snappy.parquet      767,931 bytes
+-- 00000000000000000002.json (the DELETE): which files were removed and added
+  [commitInfo] {"commitInfo":{"timestamp":1795923986956,"operation":"DELETE","operationParameters":{"predicate":"[\"(status#452 = CANCELLED)\"]"},"readVersion":1,"is...
+  [remove] {"remove":{"path":"part-00000-afe324f1-e856-42ec-9db3-f008f89592cb-c000.snappy.parquet","deletionTimestamp":1795923986943,"dataChange":true,"extendedF...
+  [remove] {"remove":{"path":"part-00001-97775b47-cce0-44e4-aade-546a83fa0a3c-c000.snappy.parquet","deletionTimestamp":1795923986943,"dataChange":true,"extendedF...
+  [add] {"add":{"path":"part-00000-2c762353-77cf-4b5f-be66-786ce13ec13c-c000.snappy.parquet","partitionValues":{},"size":770041,"modificationTime":17959239869...
+  [add] {"add":{"path":"part-00001-af9d2011-b463-4615-b7bf-da9e3bc62a6f-c000.snappy.parquet","partitionValues":{},"size":767931,"modificationTime":17959239868...
+-- the log decides what the table is
+  read as Delta  : 44,063 rows
+  read the folder as plain Parquet: 90,374 rows (old and new files mixed!)
++------+--------+-----------+----------------+----------------+
+|format|numFiles|sizeInBytes|minReaderVersion|minWriterVersion|
++------+--------+-----------+----------------+----------------+
+|delta |4       |1542183    |1               |2               |
++------+--------+-----------+----------------+----------------+
++-------+----------------------+-----------+------------+-----------+-------------+
+|version|operation             |output_rows|deleted_rows|copied_rows|removed_files|
++-------+----------------------+-----------+------------+-----------+-------------+
+|2      |DELETE                |NULL       |2251        |44060      |2            |
+|1      |WRITE                 |3          |NULL        |NULL       |NULL         |
+|0      |CREATE TABLE AS SELECT|46311      |NULL        |NULL       |NULL         |
++-------+----------------------+-----------+------------+-----------+-------------+
+
+===== deltaacid: $ sbt "runMain lake.DeltaAcid"
+before: Parquet 1,000,000 rows, Delta 1,000,000 rows
+Parquet overwrite failed: true
+  after: cannot read: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet
+Delta overwrite failed:   true
+  after: 1,000,000 rows, still version 0
+-- two writers at the same time (optimistic concurrency)
+  UPDATE demo.orders_acid SET status = 'ON... -> committed
+  DELETE FROM demo.orders_acid WHERE statu... -> FAILED: ConcurrentAppendException: [DELTA_CONCURRENT_APPEND.WITHOUT_HINT] Transaction conflict detected. a concurrent UPDATE 
++-------+---------------------------------+
+|version|operation                        |
++-------+---------------------------------+
+|1      |UPDATE                           |
+|0      |CREATE OR REPLACE TABLE AS SELECT|
++-------+---------------------------------+
+
+===== deltaschema: $ sbt "runMain lake.DeltaSchema"
+1. append with an extra column loyalty_tier          REJECTED: [DELTA_METADATA_MISMATCH] A metadata mismatch was detected when writing to the Delta table.
+2. append with signup_date as text                   REJECTED: [CAST_INVALID_INPUT] The value 'yesterday' of the type "STRING" cannot be cast to "DATE" because it is malform
+3. same as 1, with mergeSchema = true                ok
++-----------+-------+------------+
+|customer_id|country|loyalty_tier|
++-----------+-------+------------+
+|     C00001|Germany|        NULL|
+|    NC10001|Ireland|        GOLD|
+|    NC10002|     UK|        GOLD|
++-----------+-------+------------+
+4. ALTER TABLE ADD CONSTRAINT (CHECK)                ok
+5. insert a row that breaks the CHECK                REJECTED: [DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint known_segment (segment IN ('CONSUMER', 'BUSINESS')) vi
+6. ALTER COLUMN customer_id SET NOT NULL             REJECTED: Cannot change nullable column to non-nullable: customer_id.; line 1 pos 0;
+7. insert a NULL customer_id                         ok
+8. CREATE TABLE with customer_id NOT NULL            ok
+9. insert a NULL customer_id there                   REJECTED: [DELTA_NOT_NULL_CONSTRAINT_VIOLATED] NOT NULL constraint violated for column: customer_id.
+10. ALTER TABLE ADD COLUMNS (email_opt_in)           ok
++------------+---------+-----------------+
+|col_name    |data_type|comment          |
++------------+---------+-----------------+
+|customer_id |string   |NULL             |
+|name        |string   |NULL             |
+|country     |string   |NULL             |
+|segment     |string   |NULL             |
+|signup_date |date     |NULL             |
+|loyalty_tier|string   |NULL             |
+|email_opt_in|boolean  |marketing consent|
++------------+---------+-----------------+
++-------+----------------------+
+|version|operation             |
++-------+----------------------+
+|4      |ADD COLUMNS           |
+|3      |WRITE                 |
+|2      |ADD CONSTRAINT        |
+|1      |WRITE                 |
+|0      |CREATE TABLE AS SELECT|
++-------+----------------------+
+
+===== deltadml: $ sbt "runMain lake.DeltaDml"
+start: 1000000 rows in 2 files
+-- UPDATE: old PLACED orders become CANCELLED
+UPDATE                                           8.95 s
+   numUpdatedRows=77379  numCopiedRows=922621  numRemovedFiles=2  numAddedFiles=2   files in table: 2
+-- DELETE: cancelled orders from January 2025
+DELETE                                           7.49 s
+   numDeletedRows=7149  numCopiedRows=992851  numRemovedFiles=2  numAddedFiles=2   files in table: 2
+-- MERGE: day 1's changes (latest change per order) into the table
++-----------------+----------------+----------------+-----------------+
+|num_affected_rows|num_updated_rows|num_deleted_rows|num_inserted_rows|
++-----------------+----------------+----------------+-----------------+
+|            35000|           15000|               0|            20000|
++-----------------+----------------+----------------+-----------------+
+MERGE                                           14.15 s
+   numSourceRows=35000  numTargetRowsInserted=20000  numTargetRowsUpdated=15000  numTargetRowsCopied=977851  numTargetFilesRemoved=2  numTargetFilesAdded=2   files in table: 2
+-- deletion vectors: mark rows as deleted instead of rewriting files
+DELETE with deletion vectors                    11.27 s
+   numDeletedRows=6310  numCopiedRows=0  numDeletionVectorsAdded=2  numRemovedFiles=0  numAddedFiles=0   files in table: 2
++---------+------+
+|   status|orders|
++---------+------+
+|CANCELLED|113412|
+|DELIVERED|688563|
+|   PLACED| 41339|
+| RETURNED| 49460|
+|  SHIPPED|113767|
++---------+------+
+
+===== deltahistory: $ sbt "runMain lake.DeltaHistory"
+-- DESCRIBE HISTORY: every change, who/what/when, with metrics
++-------+--------+----------------------+---------------------------------------------------------------------+--------+-------+-------+
+|version|time    |operation             |predicate                                                            |out_rows|updated|deleted|
++-------+--------+----------------------+---------------------------------------------------------------------+--------+-------+-------+
+|3      |03:53:52|WRITE                 |NULL                                                                 |1       |NULL   |NULL   |
+|2      |03:53:43|DELETE                |["(channel#1587 = STORE)"]                                           |NULL    |NULL   |9228   |
+|1      |03:53:26|UPDATE                |["((status#290 = SHIPPED) AND (order_ts#289 < 2026-10-15 00:00:00))"]|NULL    |2180   |NULL   |
+|0      |03:53:01|CREATE TABLE AS SELECT|NULL                                                                 |46311   |NULL   |NULL   |
++-------+--------+----------------------+---------------------------------------------------------------------+--------+-------+-------+
+-- VERSION AS OF and TIMESTAMP AS OF: read the table as it was
++-----------------------------------+------+------------+
+|as_of                              |orders|store_orders|
++-----------------------------------+------+------------+
+|now                                |37084 |0           |
+|version 0                          |46311 |9228        |
+|version 1                          |46311 |9228        |
+|timestamp 2026-11-29 03:53:29.02981|46311 |9228        |
++-----------------------------------+------+------------+
+-- what changed between version 0 and version 1? (EXCEPT)
++---------+-----+
+|   status|count|
++---------+-----+
+|DELIVERED| 2180|
++---------+-----+
+-- RESTORE the table to version 1, before the mistake
++------------------------+--------------------------+-----------------+------------------+------------------+-------------------+
+|table_size_after_restore|num_of_files_after_restore|num_removed_files|num_restored_files|removed_files_size|restored_files_size|
++------------------------+--------------------------+-----------------+------------------+------------------+-------------------+
+|1616282                 |2                         |3                |2                 |1306927           |1616282            |
++------------------------+--------------------------+-----------------+------------------+------------------+-------------------+
++------+------------+
+|orders|store_orders|
++------+------------+
+| 46311|        9228|
++------+------------+
++-------+----------------------+
+|version|operation             |
++-------+----------------------+
+|4      |RESTORE               |
+|3      |WRITE                 |
+|2      |DELETE                |
+|1      |UPDATE                |
+|0      |CREATE TABLE AS SELECT|
++-------+----------------------+
+
+===== deltamaintenance: $ sbt "runMain lake.DeltaMaintenance"
+30 small appends                                85.85 s
+table: 60 files, 39.7 MB
+_delta_log: 30 JSON commits; checkpoints: 00000000000000000010.checkpoint.parquet, 00000000000000000020.checkpoint.parquet, _last_checkpoint
+  query one customer                             3.47 s
+  query one customer                             1.87 s
+  files read: 60 of 60, 39.7 MB
+-- OPTIMIZE: compact small files into bigger ones
++---------------+-------------+
+|numFilesRemoved|numFilesAdded|
++---------------+-------------+
+|             60|            1|
++---------------+-------------+
+table: 1 files, 31.0 MB
+  query one customer                             1.79 s
+  files read: 1 of 1, 31.0 MB
+-- OPTIMIZE ZORDER BY customer_id: cluster rows so min/max statistics can skip files
++---------------+-------------+
+|numFilesRemoved|numFilesAdded|
++---------------+-------------+
+|              1|           14|
++---------------+-------------+
+table: 14 files, 35.7 MB
+  query one customer                             1.94 s
+  files read: 1 of 14, 2.6 MB
+-- VACUUM: delete files no longer referenced by the table, older than the retention period
+parquet files on disk: 75 (the table uses 14)
++----+
+|path|
++----+
++----+
+VACUUM RETAIN 0 HOURS -> REFUSED: [DELTA_VACUUM_RETENTION_PERIOD_TOO_SHORT] The specified VACUUM retention period is too low and may c
+Deleted 61 files and directories in a total of 1 directories.
+after VACUUM: parquet files on disk: 14
+count(*) as of version 5 -> 200234 rows (answered from the log's statistics, no files read)
+time travel to version 5 -> FAILS: [FAILED_READ_FILE.FILE_NOT_EXIST] Encountered error while reading file file:/home/claude/c
+
+===== p_init: $ sbt "runMain lake.ReportingPipeline init"
++---------+---------+-----------+
+|namespace|tableName|isTemporary|
++---------+---------+-----------+
+|   silver|customers|      false|
+|   silver|   orders|      false|
++---------+---------+-----------+
++---------+-------------+-----------+
+|namespace|    tableName|isTemporary|
++---------+-------------+-----------+
+|     gold|country_month|      false|
+|     gold|  daily_sales|      false|
+|     gold| order_status|      false|
++---------+-------------+-----------+
+silver.orders: 1,000,000 rows; silver.customers: 20,000 rows
+
+===== p_01: $ sbt "runMain lake.ReportingPipeline run 2026-11-01"
+1. bronze: 35,000 raw rows landed for 2026-11-01
+2. silver MERGE                                 25.16 s
+   raw 35,000 -> 35,000 orders after keeping the latest change (0 duplicates or superseded)
+   inserted 20,000, updated 15,000, ignored as older than what we hold 0
+4. gold rebuild                                 63.10 s
+5. checks: silver 1,020,000 orders, 1,020,000 distinct ids, gold total 1,020,000, missing amounts 0 -> OK
+
+===== p_02: $ sbt "runMain lake.ReportingPipeline run 2026-11-02"
+1. bronze: 40,500 raw rows landed for 2026-11-02
+2. silver MERGE                                 20.87 s
+   raw 40,500 -> 40,000 orders after keeping the latest change (500 duplicates or superseded)
+   inserted 20,000, updated 20,000, ignored as older than what we hold 0
+4. gold rebuild                                 53.22 s
+5. checks: silver 1,040,000 orders, 1,040,000 distinct ids, gold total 1,040,000, missing amounts 0 -> OK
+
+===== p_03: $ sbt "runMain lake.ReportingPipeline run 2026-11-03"
+new column(s) in today's file: coupon_code -> schema evolves
+1. bronze: 60,200 raw rows landed for 2026-11-03
+2. silver MERGE                                 22.05 s
+   raw 60,200 -> 60,200 orders after keeping the latest change (0 duplicates or superseded)
+   inserted 20,000, updated 40,000, ignored as older than what we hold 200
+3. erasure: 3 customer record(s) deleted; 172 order(s) unlinked. Old versions still hold them until VACUUM.
+4. gold rebuild                                 60.38 s
+5. checks: silver 1,060,000 orders, 1,060,000 distinct ids, gold total 1,060,000, missing amounts 0 -> OK
+
+===== p_rerun: $ sbt "runMain lake.ReportingPipeline run 2026-11-03"
+1. bronze: 60,200 raw rows landed for 2026-11-03
+2. silver MERGE                                 20.99 s
+   raw 60,200 -> 60,200 orders after keeping the latest change (0 duplicates or superseded)
+   inserted 0, updated 0, ignored as older than what we hold 60,200
+3. erasure: 0 customer record(s) deleted; 0 order(s) unlinked. Old versions still hold them until VACUUM.
+4. gold rebuild                                 38.56 s
+5. checks: silver 1,060,000 orders, 1,060,000 distinct ids, gold total 1,060,000, missing amounts 0 -> OK
+
+===== p_report: $ sbt "runMain lake.ReportingPipeline report"
+-- gold.order_status
++---------+------+------------+-------------------+
+|status   |orders|amount      |last_change        |
++---------+------+------------+-------------------+
+|CANCELLED|49492 |25241571.08 |2026-10-31 23:59:59|
+|DELIVERED|708563|353741487.01|2026-11-03 09:59:59|
+|PLACED   |118718|53612465.48 |2026-11-03 19:53:19|
+|RETURNED |49460 |25093523.82 |2026-10-31 23:59:59|
+|SHIPPED  |133767|61168790.55 |2026-11-03 08:59:59|
++---------+------+------------+-------------------+
+-- gold.daily_sales, last 4 days
++----------+-------+------+---------------------+-----------+
+|order_date|channel|orders|cancelled_or_returned|net_revenue|
++----------+-------+------+---------------------+-----------+
+|2026-10-31|APP    |571   |29                   |276466.79  |
+|2026-10-31|STORE  |289   |9                    |142781.84  |
+|2026-10-31|WEB    |607   |28                   |294590.41  |
+|2026-11-01|APP    |7939  |0                    |1363459.65 |
+|2026-11-01|STORE  |4029  |0                    |680559.51  |
+|2026-11-01|WEB    |8032  |0                    |1363661.61 |
+|2026-11-02|APP    |8016  |0                    |1375160.49 |
+|2026-11-02|STORE  |3947  |0                    |671214.38  |
+|2026-11-02|WEB    |8037  |0                    |1371687.76 |
+|2026-11-03|APP    |8000  |0                    |1370566.94 |
+|2026-11-03|STORE  |4049  |0                    |680855.54  |
+|2026-11-03|WEB    |7951  |0                    |1354505.42 |
++----------+-------+------+---------------------+-----------+
+-- gold.country_month, November 2026
++-----------+------+----------+-------------+
+|country    |orders|revenue   |rank_in_month|
++-----------+------+----------+-------------+
+|UK         |17715 |3018101.71|1            |
+|Germany    |12161 |2073625.17|2            |
+|France     |9621  |1633978.85|3            |
+|Italy      |5934  |1018335.07|4            |
+|Spain      |5768  |979697.86 |5            |
+|Netherlands|4026  |689244.01 |6            |
+|Ireland    |3014  |519150.25 |7            |
+|Poland     |1746  |296930.94 |8            |
+|UNKNOWN    |15    |2607.44   |9            |
++-----------+------+----------+-------------+
+-- silver.orders history
++-------+--------------+---------------------+--------+-------+-------+
+|version|operation     |userMetadata         |inserted|updated|written|
++-------+--------------+---------------------+--------+-------+-------+
+|0      |CREATE TABLE  |NULL                 |NULL    |NULL   |NULL   |
+|1      |ADD CONSTRAINT|NULL                 |NULL    |NULL   |NULL   |
+|2      |WRITE         |NULL                 |NULL    |NULL   |1000000|
+|3      |MERGE         |daily load 2026-11-01|20000   |15000  |35000  |
+|4      |MERGE         |daily load 2026-11-02|20000   |20000  |40000  |
+|5      |MERGE         |daily load 2026-11-03|20000   |40000  |60000  |
+|6      |MERGE         |erasure 2026-11-03   |0       |172    |172    |
++-------+--------------+---------------------+--------+-------+-------+
+-- time travel: status counts after each daily load
++-------+------+-------+---------+---------+--------+
+|version|PLACED|SHIPPED|DELIVERED|CANCELLED|RETURNED|
++-------+------+-------+---------+---------+--------+
+|3      |118718|113767 |688563   |49492    |49460   |
+|4      |118718|133767 |688563   |49492    |49460   |
+|5      |118718|133767 |708563   |49492    |49460   |
++-------+------+-------+---------+---------+--------+
+-- coupons arrived on day 3 (schema evolution)
++-----------+------+
+|coupon_code|orders|
++-----------+------+
+|       NULL| 58000|
+|  WELCOME10|  2000|
++-----------+------+
+
+===== p_tree: $ find spark-warehouse -maxdepth 2 -type d; ls …/silver.db/orders/_delta_log
+spark-warehouse
+spark-warehouse/bronze.db
+spark-warehouse/bronze.db/order_changes
+spark-warehouse/demo.db
+spark-warehouse/demo.db/consents
+spark-warehouse/demo.db/customers_schema
+spark-warehouse/demo.db/events
+spark-warehouse/demo.db/orders_acid
+spark-warehouse/demo.db/orders_dml
+spark-warehouse/demo.db/orders_first
+spark-warehouse/demo.db/orders_guarded
+spark-warehouse/demo.db/orders_quarantine
+spark-warehouse/demo.db/orders_tt
+spark-warehouse/gold.db
+spark-warehouse/gold.db/country_month
+spark-warehouse/gold.db/daily_sales
+spark-warehouse/gold.db/order_status
+spark-warehouse/silver.db
+spark-warehouse/silver.db/customers
+spark-warehouse/silver.db/orders
+
+00000000000000000000.json
+00000000000000000001.json
+00000000000000000002.json
+00000000000000000003.json
+00000000000000000004.json
+00000000000000000005.json
+00000000000000000006.json
+_staged_commits
+

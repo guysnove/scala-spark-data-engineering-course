@@ -23,12 +23,10 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 7 | Professional Scala Engineering (Major Project 1) | done (106 scenes) | done (all real; GitHub steps documented) | done (4 guided, 3 independent, 8 quiz) | done 2026-11-28 | stills + frames checked; 27 chapter markers | 56.5 min |
 | 8 | Distributed Computing and Apache Spark Fundamentals | done (74 scenes) | done (Spark 4.2.1 local mode, Spark UI; clusters documented) | done (4 guided, 3 independent, 8 quiz) | rendered 46.1 min, 20 markers, 0 decode errors | frames checked | delivered |
 | 9 | Apache Spark Architecture and Internals | done (98 scenes) | done (real Spark 4.2.1 standalone cluster: master, 2 workers, History Server; multi-machine/YARN/K8s documented) | done (4 guided, 3 independent, 8 quiz) | rendered 71.5 min, 25 markers, 0 decode errors | frames checked | delivered |
-| 10 | RDDs, DataFrames and Datasets | done (80 scenes) | done (all real, local[2]; compile error in VS Code; Storage tab) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~55 min |
+| 10 | RDDs, DataFrames and Datasets | done (80 scenes) | done (all real, local[2]; compile error in VS Code; Storage tab) | done (4 guided, 3 independent, 8 quiz) | rendered 55.1 min, 19 markers, 0 decode errors | frames checked | delivered |
 | 11 | Reading, Writing and Managing Data | done (73 scenes) | done (all real, local[2]; H2 over JDBC; cloud storage documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~49 min |
-| 10 | | | | | | | |
-| 11 | | | | | | | |
 | 12 | Advanced Spark Transformations, Joins and Window Functions | done (61 scenes) | done (Spark 4.2.1, ANSI on; 3 unit tests pass; synthetic claims) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~41 min |
-| 13 | | | | | | | |
+| 13 | Spark SQL, Delta Lake and Lakehouse Foundations | done (100 scenes) | done (Spark 4.2.1 + Delta Lake 4.4.1, Hive metastore; cloud storage and other table formats documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~61 min |
 | 14 | | | | | | | |
 | 15 | | | | | | | |
 | 16 | | | | | | | |

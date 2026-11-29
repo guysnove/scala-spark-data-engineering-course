@@ -1,0 +1,49 @@
+===== s_topproductssql: $ sbt "runMain solutions.TopProductsSql"
++-----------+----------+-----------+----------+---+
+|category   |product_id|name       |revenue   |rnk|
++-----------+----------+-----------+----------+---+
+|Books      |P168      |Product 168|1016237.76|1  |
+|Books      |P054      |Product 54 |971728.70 |2  |
+|Electronics|P295      |Product 295|1107441.72|1  |
+|Electronics|P277      |Product 277|1067743.35|2  |
+|Garden     |P080      |Product 80 |1111787.91|1  |
+|Garden     |P122      |Product 122|1065705.26|2  |
+|Kitchen    |P165      |Product 165|1109443.86|1  |
+|Kitchen    |P267      |Product 267|1052469.24|2  |
+|Sports     |P136      |Product 136|1047483.36|1  |
+|Sports     |P208      |Product 208|1015450.32|2  |
+|Toys       |P137      |Product 137|1086509.62|1  |
+|Toys       |P095      |Product 95 |1053661.96|2  |
++-----------+----------+-----------+----------+---+
+same answer: true
+same physical operators: true
+
+===== s_statustransitions: $ sbt "runMain solutions.StatusTransitions"
+first daily load: version 3
++------+---------+------+
+|   was|      now|orders|
++------+---------+------+
+|PLACED|DELIVERED| 20000|
++------+---------+------+
++------------------+
+|orders_added_since|
++------------------+
+|             40000|
++------------------+
+
+===== s_eraseandvacuum: $ sbt "runMain solutions.EraseAndVacuum"
+before: 1 row for C01234
+after DELETE: now 0, but VERSION AS OF 0 still has 1
+Deleted 1 files and directories in a total of 1 directories.
+after VACUUM, VERSION AS OF 0 -> cannot be read: [FAILED_READ_FILE.FILE_NOT_EXIST] Encountered error while re
+
+===== s_guardedmerge: $ sbt "runMain solutions.GuardedMerge"
+MERGE the whole batch -> REJECTED: [DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint positive_amount (amount 
+rows added: 0 (all or nothing)
++-----------------+----------------+----------------+-----------------+
+|num_affected_rows|num_updated_rows|num_deleted_rows|num_inserted_rows|
++-----------------+----------------+----------------+-----------------+
+|              997|               0|               0|              997|
++-----------------+----------------+----------------+-----------------+
+rows added: 997; quarantined: 3
+
