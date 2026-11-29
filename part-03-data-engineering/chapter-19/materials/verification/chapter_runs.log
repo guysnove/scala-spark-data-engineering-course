@@ -1,0 +1,215 @@
+===== build: $ bin/build.sh  (exit 0)
+classpath: 221 entries
+
+===== make: $ bin/run-job.sh orch.MakeFeed  (exit 0)
+data/landing: claims_2026-11-01.csv to claims_2026-11-05.csv (5,000 rows each; 2026-11-03 has 6% invalid amounts); data/later: 06 and 07
+
+===== peek: $ ls data/landing data/later; head -n 3 …claims_2026-11-01.csv  (exit 0)
+data/landing:
+claims_2026-11-01.csv
+claims_2026-11-02.csv
+claims_2026-11-03.csv
+claims_2026-11-04.csv
+claims_2026-11-05.csv
+
+data/later:
+claims_2026-11-06.csv
+claims_2026-11-07.csv
+
+claim_id,member_id,provider_id,service_date,amount,status
+CL0100000,M01551,P0136,2026-11-01,1407.22,PENDING
+CL0100001,M00356,P0010,2026-11-01,439.89,PAID
+
+===== j_ingest: $ bin/run-job.sh orch.Ingest 2026-11-01; echo "exit code: $?"  (exit 0)
+[ingest 2026-11-01] SUCCEEDED in 12.9 s: 5000 rows loaded into bronze.claims
+exit code: 0
+
+===== j_fail: $ bin/run-job.sh orch.Reconcile 2026-11-01; echo "exit code: $?"  (exit 0)
+[reconcile 2026-11-01] FAILED in 2.3 s: ExtendedAnalysisException: [TABLE_OR_VIEW_NOT_FOUND] The table or view `silver`.`claims` cannot be found. Verify the spelling and correctness of the schema and catalog.
+exit code: 1
+
+===== a_init: $ airflow db migrate; airflow connections create-default-connections; airflow pools set spark_jobs 1 '…'; airflow version  (exit 0)
+Pool spark_jobs created
+3.3.2
+
+===== a_health: $ curl localhost:8080/api/v2/monitor/health  (exit 0)
+    "metadatabase": {
+        "status": "healthy"
+    "scheduler": {
+        "status": "healthy",
+    "triggerer": {
+        "status": "healthy",
+    "dag_processor": {
+        "status": "healthy",
+
+===== a_list: $ airflow dags list-import-errors; airflow dags list; airflow tasks list claims_daily  (exit 0)
+No data found
+claims_daily | paused: False | claims_daily.py
+decide
+done
+ingest
+quarantine
+reconcile
+report
+transform
+validate
+wait_for_file
+
+===== a_unpause: $ airflow dags unpause claims_daily 2>/dev/null | tail -n 2  (exit 0)
+claims_daily | True
+
+===== a_s1: $ python tools/status.py; cat ../claims-jobs/data/alerts.log  (exit 0)
+logical date      run type   state    wait_for_ ingest    validate  decide    transform quarantin reconcile report    done     
+2026-11-29T06:00  scheduled  failed   FAILED    upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai
+
+{"dag": "claims_daily", "task": "wait_for_file", "logical_date": "2026-11-29", "try": 1, "run_id": "scheduled__2026-11-29T06:00:00+00:00", "error": "Sensor has timed out; run duration of 97.592707 seconds exceeds the specified timeout of 90.0."}
+
+===== a_trigger: $ airflow dags trigger claims_daily --logical-date 2026-11-02T06:00:00+00:00  (exit 0)
+conf    dag_id        dag_run_id                                data_interval_start               da
+{}      claims_daily  manual__2026-11-29T12:22:38.259731+00:00  2026-11-29 12:22:38.259731+00:00  20
+
+===== a_s2: $ python tools/status.py  (exit 0)
+logical date      run type   state    wait_for_ ingest    validate  decide    transform quarantin reconcile report    done     
+2026-11-02T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-29T06:00  scheduled  failed   FAILED    upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai
+
+===== a_backfill: $ airflow backfill create --dag-id claims_daily --from-date 2026-11-03 --to-date 2026-11-06T06:00:00 --max-active-runs 1  (exit 0)
+2026-11-29T12:26:21.529056Z [info     ] creating dag run               [airflow.serialization.definitions.dag] loc=dag.py:615 logical_date=DateTime(2026, 11, 5, 6, 0, 0, tzinfo=Timezone('UTC')) partition_key=None run_after=DateTime(2026, 11, 5, 6, 0, 0, tzinfo=Timezone('UTC')) run_id=backfill__2026-11-05T06:00:00+00:00
+2026-11-29T12:26:21.535867Z [info     ] Created backfill Dag run.      [airflow.models.backfill] backfill_id=1 dag_id=claims_daily loc=backfill.py:803 logical_date=DateTime(2026, 11, 5, 6, 0, 0, tzinfo=Timezone('UTC'))
+2026-11-29T12:26:21.536716Z [info     ] creating dag run               [airflow.serialization.definitions.dag] loc=dag.py:615 logical_date=DateTime(2026, 11, 6, 6, 0, 0, tzinfo=Timezone('UTC')) partition_key=None run_after=DateTime(2026, 11, 6, 6, 0, 0, tzinfo=Timezone('UTC')) run_id=backfill__2026-11-06T06:00:00+00:00
+2026-11-29T12:26:21.542829Z [info     ] Created backfill Dag run.      [airflow.models.backfill] backfill_id=1 dag_id=claims_daily loc=backfill.py:803 logical_date=DateTime(2026, 11, 6, 6, 0, 0, tzinfo=Timezone('UTC'))
+
+===== a_s3: $ python tools/status.py  (exit 0)
+logical date      run type   state    wait_for_ ingest    validate  decide    transform quarantin reconcile report    done     
+2026-11-02T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-03T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-04T06:00  backfill   success  ok        ok        ok        ok        skipped   ok        skipped   skipped   ok       
+2026-11-05T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-06T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-29T06:00  scheduled  failed   FAILED    upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai
+
+===== a_retrylog: $ ls …/run_id=backfill__2026-11-05…/task_id=reconcile/; grep … attempt=1.log attempt=2.log  (exit 0)
+attempt=1.log
+attempt=2.log
+[reconcile 2026-11-04] FAILED in 0.0 s: IOException: simulated transient error: metastore busy (try again)
+[reconcile 2026-11-04] SUCCEEDED in 48.1 s: bronze 5000 = silver 5000 + rejected 0 + duplicates 0; gold 5000 claims, 3952056.78 = silver 3952056.78
+
+===== a_trigger7: $ airflow dags trigger claims_daily --logical-date 2026-11-07T06:00:00+00:00  (exit 0)
+conf    dag_id        dag_run_id                                data_interval_start               da
+{}      claims_daily  manual__2026-11-29T12:41:44.801147+00:00  2026-11-29 12:41:44.801147+00:00  20
+
+===== a_deliver: $ cp data/later/claims_2026-11-06.csv data/landing/   # the file arrives  (exit 0)
+claims_2026-11-05.csv
+claims_2026-11-06.csv
+
+===== a_sensorlog: $ grep 'Poking for file' …/run_id=manual__…(logical date 2026-11-07)…/task_id=wait_for_file/*.log   (oldest first)  (exit 0)
+Poking for file data/landing/claims_2026-11-06.csv
+Rescheduling task, marking task as UP_FOR_RESCHEDULE
+Poking for file data/landing/claims_2026-11-06.csv
+Rescheduling task, marking task as UP_FOR_RESCHEDULE
+Poking for file data/landing/claims_2026-11-06.csv
+Rescheduling task, marking task as UP_FOR_RESCHEDULE
+Poking for file data/landing/claims_2026-11-06.csv
+Rescheduling task, marking task as UP_FOR_RESCHEDULE
+Poking for file data/landing/claims_2026-11-06.csv
+Rescheduling task, marking task as UP_FOR_RESCHEDULE
+Poking for file data/landing/claims_2026-11-06.csv
+Success criteria met. Exiting.
+Poking for file data/landing/claims_2026-11-06.csv
+
+===== a_trigger8: $ airflow dags trigger claims_daily --logical-date 2026-11-08T06:00:00+00:00  (exit 0)
+conf    dag_id        dag_run_id                                data_interval_start               da
+{}      claims_daily  manual__2026-11-29T12:46:46.170079+00:00  2026-11-29 12:46:46.170079+00:00  20
+
+===== a_trigger_slow: $ airflow dags trigger claims_daily --logical-date 2026-11-02T07:00:00+00:00 --conf '{"transform_sleep": 200}'  (exit 0)
+conf                        dag_id        dag_run_id                                data_interval_st
+{'transform_sleep': '200'}  claims_daily  manual__2026-11-29T12:48:47.453434+00:00  2026-11-29 12:48
+
+===== a_s4: $ python tools/status.py; tail -n 2 ../claims-jobs/data/alerts.log  (exit 0)
+logical date      run type   state    wait_for_ ingest    validate  decide    transform quarantin reconcile report    done     
+2026-11-02T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-02T07:00  manual     failed   ok        ok        ok        ok        FAILED    skipped   upstr_fai upstr_fai upstr_fai
+2026-11-03T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-04T06:00  backfill   success  ok        ok        ok        ok        skipped   ok        skipped   skipped   ok       
+2026-11-05T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-06T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-07T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-08T06:00  manual     failed   FAILED    upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai
+2026-11-29T06:00  scheduled  failed   FAILED    upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai
+
+{"dag": "claims_daily", "task": "wait_for_file", "logical_date": "2026-11-08", "try": 1, "run_id": "manual__2026-11-29T12:46:46.170079+00:00", "error": "Sensor has timed out; run duration of 98.183851 seconds exceeds the specified timeout of 90.0."}
+{"dag": "claims_daily", "task": "transform", "logical_date": "2026-11-02", "try": 1, "run_id": "manual__2026-11-29T12:48:47.453434+00:00", "error": "Timeout, PID: 12278"}
+
+===== a_deliver7: $ cp data/later/claims_2026-11-07.csv data/landing/   # the late file arrives  (exit 0)
+
+
+===== a_clear: $ airflow tasks clear claims_daily -s 2026-11-08 -e 2026-11-08T23:59:59 -y  (exit 0)
+
+
+===== a_s5: $ python tools/status.py  (exit 0)
+logical date      run type   state    wait_for_ ingest    validate  decide    transform quarantin reconcile report    done     
+2026-11-02T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-02T07:00  manual     failed   ok        ok        ok        ok        FAILED    skipped   upstr_fai upstr_fai upstr_fai
+2026-11-03T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-04T06:00  backfill   success  ok        ok        ok        ok        skipped   ok        skipped   skipped   ok       
+2026-11-05T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-06T06:00  backfill   success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-07T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-08T06:00  manual     success  ok        ok        ok        ok        ok        skipped   ok        ok        ok       
+2026-11-29T06:00  scheduled  failed   FAILED    upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai upstr_fai
+
+===== a_jobruns: $ bin/run-job.sh orch.JobRuns  (exit 0)
++----------+----------+-------+---------+-------+----------------------------------------+
+|date      |job       |attempt|status   |seconds|airflow_run_id                          |
++----------+----------+-------+---------+-------+----------------------------------------+
+|2026-11-01|ingest    |1      |SUCCEEDED|8.3    |manual__2026-11-29T12:22:38.259731+00:00|
+|2026-11-01|validate  |1      |SUCCEEDED|24.8   |manual__2026-11-29T12:22:38.259731+00:00|
+|2026-11-01|transform |1      |SUCCEEDED|33.4   |manual__2026-11-29T12:22:38.259731+00:00|
+|2026-11-01|reconcile |1      |SUCCEEDED|41.3   |manual__2026-11-29T12:22:38.259731+00:00|
+|2026-11-01|report    |1      |SUCCEEDED|20.7   |manual__2026-11-29T12:22:38.259731+00:00|
+|2026-11-02|ingest    |1      |SUCCEEDED|22.7   |backfill__2026-11-03T06:00:00+00:00     |
+|2026-11-02|validate  |1      |SUCCEEDED|25.9   |backfill__2026-11-03T06:00:00+00:00     |
+|2026-11-02|transform |1      |SUCCEEDED|48.0   |backfill__2026-11-03T06:00:00+00:00     |
+|2026-11-02|reconcile |1      |SUCCEEDED|47.4   |backfill__2026-11-03T06:00:00+00:00     |
+|2026-11-02|report    |1      |SUCCEEDED|23.9   |backfill__2026-11-03T06:00:00+00:00     |
+|2026-11-03|ingest    |1      |SUCCEEDED|21.4   |backfill__2026-11-04T06:00:00+00:00     |
+|2026-11-03|validate  |1      |SUCCEEDED|25.5   |backfill__2026-11-04T06:00:00+00:00     |
+|2026-11-03|quarantine|1      |SUCCEEDED|16.2   |backfill__2026-11-04T06:00:00+00:00     |
+|2026-11-04|ingest    |1      |SUCCEEDED|21.4   |backfill__2026-11-05T06:00:00+00:00     |
+|2026-11-04|validate  |1      |SUCCEEDED|25.6   |backfill__2026-11-05T06:00:00+00:00     |
+|2026-11-04|transform |1      |SUCCEEDED|46.4   |backfill__2026-11-05T06:00:00+00:00     |
+|2026-11-04|reconcile |1      |FAILED   |0.0    |backfill__2026-11-05T06:00:00+00:00     |
+|2026-11-04|reconcile |2      |SUCCEEDED|48.1   |backfill__2026-11-05T06:00:00+00:00     |
+|2026-11-04|report    |1      |SUCCEEDED|23.7   |backfill__2026-11-05T06:00:00+00:00     |
+|2026-11-05|ingest    |1      |SUCCEEDED|26.0   |backfill__2026-11-06T06:00:00+00:00     |
+|2026-11-05|validate  |1      |SUCCEEDED|28.3   |backfill__2026-11-06T06:00:00+00:00     |
+|2026-11-05|transform |1      |SUCCEEDED|47.3   |backfill__2026-11-06T06:00:00+00:00     |
+|2026-11-05|reconcile |1      |SUCCEEDED|44.4   |backfill__2026-11-06T06:00:00+00:00     |
+|2026-11-05|report    |1      |SUCCEEDED|22.3   |backfill__2026-11-06T06:00:00+00:00     |
+|2026-11-06|ingest    |1      |SUCCEEDED|22.2   |manual__2026-11-29T12:41:44.801147+00:00|
+|2026-11-06|validate  |1      |SUCCEEDED|25.0   |manual__2026-11-29T12:41:44.801147+00:00|
+|2026-11-06|transform |1      |SUCCEEDED|47.1   |manual__2026-11-29T12:41:44.801147+00:00|
+|2026-11-06|reconcile |1      |SUCCEEDED|43.7   |manual__2026-11-29T12:41:44.801147+00:00|
+|2026-11-06|report    |1      |SUCCEEDED|22.2   |manual__2026-11-29T12:41:44.801147+00:00|
+|2026-11-01|ingest    |1      |SUCCEEDED|23.9   |manual__2026-11-29T12:48:47.453434+00:00|
+|2026-11-01|validate  |1      |SUCCEEDED|26.8   |manual__2026-11-29T12:48:47.453434+00:00|
+|2026-11-07|ingest    |1      |SUCCEEDED|19.5   |manual__2026-11-29T12:46:46.170079+00:00|
+|2026-11-07|validate  |1      |SUCCEEDED|23.7   |manual__2026-11-29T12:46:46.170079+00:00|
+|2026-11-07|transform |1      |SUCCEEDED|43.9   |manual__2026-11-29T12:46:46.170079+00:00|
+|2026-11-07|reconcile |1      |SUCCEEDED|46.6   |manual__2026-11-29T12:46:46.170079+00:00|
+|2026-11-07|report    |1      |SUCCEEDED|20.4   |manual__2026-11-29T12:46:46.170079+00:00|
++----------+----------+-------+---------+-------+----------------------------------------+
+
+===== a_reports: $ ls reports; cat reports/claims_2026-11-05.csv  (exit 0)
+claims_2026-11-01.csv
+claims_2026-11-02.csv
+claims_2026-11-04.csv
+claims_2026-11-05.csv
+claims_2026-11-06.csv
+claims_2026-11-07.csv
+
+load_date,status,claims,amount
+2026-11-05,DENIED,1229,978259.01
+2026-11-05,PAID,2510,2030315.52
+2026-11-05,PENDING,1257,970168.76
+

@@ -1,0 +1,50 @@
+===== s_integrity: $ python tests/test_dag_integrity.py  (exit 0)
+2026-11-29T12:57:59.401120Z [info     ] Filling up the DagBag from /home/claude/course3/ws/ch19/airflow/tests/../dags [airflow.dag_processing.dagbag.DagBag] loc=dagbag.py:460
+PASSED test_no_import_errors
+PASSED test_shape
+PASSED test_every_task_has_a_timeout_and_a_retry_policy
+PASSED test_schedule_and_concurrency
+1 DAG(s), 9 tasks; import errors: 0
+
+===== s_pools: $ airflow pools list  (exit 0)
+pool         | slots | description                                  | include_deferred | team_name
+=============+=======+==============================================+==================+==========
+default_pool | 128   | Default pool                                 | False            | None     
+spark_jobs   | 1     | one Spark job at a time (embedded metastore) | False            | None
+
+===== s_jobstats: $ bin/run-job.sh solutions.JobStats  (exit 0)
+-- per job: runs, failures, retries, and time
++----------+----+------+----------------+-----+-----+
+|job       |runs|failed|retried_attempts|avg_s|max_s|
++----------+----+------+----------------+-----+-----+
+|transform |6   |0     |0               |44.4 |48.0 |
+|reconcile |7   |1     |1               |38.8 |48.1 |
+|validate  |8   |0     |0               |25.7 |28.3 |
+|report    |6   |0     |0               |22.2 |23.9 |
+|ingest    |8   |0     |0               |20.7 |26.0 |
+|quarantine|1   |0     |0               |16.2 |16.2 |
++----------+----+------+----------------+-----+-----+
+-- per file date: total job time, and the last status of each stage
++----------+-----------+-----------+--------+
+|date      |job_seconds|last_status|job_runs|
++----------+-----------+-----------+--------+
+|2026-11-01|179.0      |SUCCEEDED  |7       |
+|2026-11-02|168.0      |SUCCEEDED  |5       |
+|2026-11-03|63.0       |SUCCEEDED  |3       |
+|2026-11-04|165.0      |SUCCEEDED  |6       |
+|2026-11-05|168.0      |SUCCEEDED  |5       |
+|2026-11-06|160.0      |SUCCEEDED  |5       |
+|2026-11-07|154.0      |SUCCEEDED  |5       |
++----------+-----------+-----------+--------+
+
+===== s_dbxweekly: $ python3 ../databricks/check_job.py ../databricks/solutions/claims_weekly.job.json  (exit 0)
+claims_weekly: 2 tasks, order weekly_summary -> notify; trigger: table update; max_concurrent_runs 1
+  weekly_summary  spark_jar_task   after -  retries 1  timeout 600  
+  notify          notebook_task    after ['weekly_summary']  retries 0  timeout -  run_if ALL_DONE
+structure OK (not run: no Databricks workspace is used in this course)
+
+===== s_weekly: $ python -c "…DagBag('solutions')…"   # does the weekly DAG parse, and what triggers it?  (exit 0)
+2026-11-29T12:58:34.554547Z [info     ] Filling up the DagBag from solutions [airflow.dag_processing.dagbag.DagBag] loc=dagbag.py:460
+import errors: 0
+claims_weekly | schedule: AssetTriggeredTimetable | tasks: ['weekly_summary']
+

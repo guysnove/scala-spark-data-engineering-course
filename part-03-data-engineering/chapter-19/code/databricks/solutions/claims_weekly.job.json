@@ -1,0 +1,12 @@
+{
+  "_comment": "Independent C (documented, not run): the weekly summary as a Databricks job, triggered when the reports table is updated instead of on a clock. Placeholders in angle brackets.",
+  "name": "claims_weekly",
+  "trigger": { "pause_status": "PAUSED", "table_update": { "table_names": ["<catalog>.gold.daily_summary"], "condition": "ANY_UPDATED", "min_time_between_triggers_seconds": 3600 } },
+  "max_concurrent_runs": 1,
+  "job_clusters": [ { "job_cluster_key": "etl", "new_cluster": { "spark_version": "<runtime-with-Spark-4>", "node_type_id": "<node-type>", "num_workers": 1 } } ],
+  "tasks": [
+    { "task_key": "weekly_summary", "job_cluster_key": "etl", "spark_jar_task": { "main_class_name": "orch.WeeklySummary", "parameters": ["{{job.trigger.time.iso_date}}"] }, "libraries": [ { "jar": "<volume-path>/claims-jobs.jar" } ], "max_retries": 1, "timeout_seconds": 600 },
+    { "task_key": "notify", "depends_on": [ { "task_key": "weekly_summary" } ], "run_if": "ALL_DONE", "notebook_task": { "notebook_path": "<workspace-path>/notify_team" } }
+  ],
+  "email_notifications": { "on_failure": [ "data-oncall@example.com" ] }
+}

@@ -1,0 +1,3 @@
+{"dag": "claims_daily", "task": "wait_for_file", "logical_date": "2026-11-29", "try": 1, "run_id": "scheduled__2026-11-29T06:00:00+00:00", "error": "Sensor has timed out; run duration of 97.592707 seconds exceeds the specified timeout of 90.0."}
+{"dag": "claims_daily", "task": "wait_for_file", "logical_date": "2026-11-08", "try": 1, "run_id": "manual__2026-11-29T12:46:46.170079+00:00", "error": "Sensor has timed out; run duration of 98.183851 seconds exceeds the specified timeout of 90.0."}
+{"dag": "claims_daily", "task": "transform", "logical_date": "2026-11-02", "try": 1, "run_id": "manual__2026-11-29T12:48:47.453434+00:00", "error": "Timeout, PID: 12278"}

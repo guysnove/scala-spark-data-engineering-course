@@ -1,0 +1,143 @@
+{
+  "_comment": "Chapter 19: the same workflow as a Databricks job (Jobs API 2.1 shape). Documented, not run: no Databricks workspace is used in this course. Paths and IDs are placeholders. The condition task reads a task value 'quality'; a JAR task cannot set task values itself, so in practice a small notebook or Python task would publish it. It is shown to illustrate conditional tasks.",
+  "name": "claims_daily",
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "UTC",
+    "pause_status": "PAUSED"
+  },
+  "max_concurrent_runs": 1,
+  "parameters": [
+    {
+      "name": "file_date",
+      "default": "{{job.trigger.time.iso_date}}"
+    }
+  ],
+  "job_clusters": [
+    {
+      "job_cluster_key": "etl",
+      "new_cluster": {
+        "spark_version": "<runtime-with-Spark-4>",
+        "node_type_id": "<node-type>",
+        "num_workers": 2
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "ingest",
+      "job_cluster_key": "etl",
+      "spark_jar_task": {
+        "main_class_name": "orch.Ingest",
+        "parameters": [
+          "{{job.parameters.file_date}}"
+        ]
+      },
+      "libraries": [
+        {
+          "jar": "<volume-path>/claims-jobs.jar"
+        }
+      ],
+      "max_retries": 1,
+      "min_retry_interval_millis": 15000,
+      "timeout_seconds": 300
+    },
+    {
+      "task_key": "validate",
+      "depends_on": [
+        {
+          "task_key": "ingest"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_jar_task": {
+        "main_class_name": "orch.Validate",
+        "parameters": [
+          "{{job.parameters.file_date}}"
+        ]
+      }
+    },
+    {
+      "task_key": "quality_ok",
+      "depends_on": [
+        {
+          "task_key": "validate"
+        }
+      ],
+      "condition_task": {
+        "op": "NOT_EQUAL",
+        "left": "{{tasks.validate.values.quality}}",
+        "right": "FAIL"
+      }
+    },
+    {
+      "task_key": "transform",
+      "depends_on": [
+        {
+          "task_key": "quality_ok",
+          "outcome": "true"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_jar_task": {
+        "main_class_name": "orch.Transform",
+        "parameters": [
+          "{{job.parameters.file_date}}"
+        ]
+      },
+      "timeout_seconds": 150
+    },
+    {
+      "task_key": "quarantine",
+      "depends_on": [
+        {
+          "task_key": "quality_ok",
+          "outcome": "false"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_jar_task": {
+        "main_class_name": "orch.Quarantine",
+        "parameters": [
+          "{{job.parameters.file_date}}"
+        ]
+      }
+    },
+    {
+      "task_key": "reconcile",
+      "depends_on": [
+        {
+          "task_key": "transform"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_jar_task": {
+        "main_class_name": "orch.Reconcile",
+        "parameters": [
+          "{{job.parameters.file_date}}"
+        ]
+      },
+      "max_retries": 2
+    },
+    {
+      "task_key": "report",
+      "depends_on": [
+        {
+          "task_key": "reconcile"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_jar_task": {
+        "main_class_name": "orch.Report",
+        "parameters": [
+          "{{job.parameters.file_date}}"
+        ]
+      }
+    }
+  ],
+  "email_notifications": {
+    "on_failure": [
+      "data-oncall@example.com"
+    ]
+  }
+}
