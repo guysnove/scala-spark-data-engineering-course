@@ -1,0 +1,86 @@
+===== s_topprocedurecategories: $ sbt "runMain solutions.TopProcedureCategories"
++---------+----------+----------+---+
+|region   |category  |paid      |rnk|
++---------+----------+----------+---+
+|Central  |Laboratory|3992468.17|1  |
+|Central  |Surgery   |3356443.09|2  |
+|Coast    |Laboratory|4088635.33|1  |
+|Coast    |Surgery   |3453578.12|2  |
+|East     |Laboratory|3942434.05|1  |
+|East     |Surgery   |3400944.32|2  |
+|Highlands|Laboratory|4016922.90|1  |
+|Highlands|Surgery   |3423126.38|2  |
+|North    |Laboratory|4132613.30|1  |
+|North    |Surgery   |3581811.43|2  |
+|South    |Laboratory|3934791.29|1  |
+|South    |Surgery   |3402790.46|2  |
+|Valley   |Laboratory|3855438.06|1  |
+|Valley   |Surgery   |3229998.93|2  |
+|West     |Laboratory|3858534.48|1  |
+|West     |Surgery   |3323598.52|2  |
++---------+----------+----------+---+
+
+===== s_paymentlag: $ sbt "runMain solutions.PaymentLag"
++----------------+-----------+----------------------+---------------+---------------+
+|specialty       |paid_claims|avg_days_to_adjudicate|avg_days_to_pay|p90_days_to_pay|
++----------------+-----------+----------------------+---------------+---------------+
+|Orthopaedics    |38386      |14.0                  |22.1           |33             |
+|Paediatrics     |33014      |14.1                  |22.1           |33             |
+|Cardiology      |31242      |14.0                  |22.0           |33             |
+|Dermatology     |33751      |14.0                  |22.0           |33             |
+|General practice|36520      |14.0                  |22.0           |33             |
+|Physiotherapy   |41971      |14.0                  |22.0           |33             |
+|Radiology       |30411      |14.0                  |22.0           |33             |
+|Pharmacy        |30831      |14.0                  |22.0           |33             |
++----------------+-----------+----------------------+---------------+---------------+
+-- claims not paid yet, by status and age on 31 Oct 2026 (days since submission)
++-------+--------+------+
+|status |age_band|claims|
++-------+--------+------+
+|DENIED |0-7     |438   |
+|DENIED |15-30   |350   |
+|DENIED |30+     |14080 |
+|DENIED |8-14    |156   |
+|PENDING|0-7     |7181  |
+|PENDING|15-30   |309   |
+|PENDING|8-14    |1360  |
++-------+--------+------+
+
+===== s_rollingpmpm: $ sbt "runMain solutions.RollingPmpm"
++------+---------+-------+---------------+
+|region|month_key|pmpm   |pmpm_rolling_3m|
++------+---------+-------+---------------+
+|North |202601   |2039.96|2039.96        |
+|North |202602   |2006.55|2023.30        |
+|North |202603   |2120.86|2055.70        |
+|North |202604   |2075.37|2067.53        |
+|North |202605   |2076.64|2090.98        |
+|North |202606   |2115.12|2089.09        |
+|North |202607   |2216.39|2136.07        |
+|North |202608   |2084.79|2138.76        |
+|North |202609   |1974.64|2092.10        |
+|North |202610   |634.36 |1564.50        |
++------+---------+-------+---------------+
+
+===== s_preventiverate: $ sbt "runMain solutions.PreventiveRate"
++----+---------+----------------+---------------------+----+
+|year|region   |enrolled_members|with_preventive_claim|pct |
++----+---------+----------------+---------------------+----+
+|2025|South    |1020            |932                  |91.4|
+|2025|Valley   |994             |909                  |91.4|
+|2025|East     |1035            |943                  |91.1|
+|2025|North    |1079            |974                  |90.3|
+|2025|Coast    |1049            |940                  |89.6|
+|2025|West     |998             |894                  |89.6|
+|2025|Central  |1065            |947                  |88.9|
+|2025|Highlands|1085            |964                  |88.8|
+|2026|East     |1035            |899                  |86.9|
+|2026|South    |1039            |900                  |86.6|
+|2026|Coast    |1050            |907                  |86.4|
+|2026|North    |1082            |929                  |85.9|
+|2026|Central  |1062            |912                  |85.9|
+|2026|Valley   |989             |849                  |85.8|
+|2026|Highlands|1075            |919                  |85.5|
+|2026|West     |1013            |864                  |85.3|
++----+---------+----------------+---------------------+----+
+

@@ -1,0 +1,429 @@
+===== compile: $ sbt compile
+[info] done compiling
+[success] Total time: 19 s, completed Nov 29, 2026, 12:12:49 AM
+
+===== make: $ sbt "runMain dw.MakeSource"
+source: members 8,000, member_changes 2,328, providers 400, provider_updates 24, diagnoses 40, procedures 60, claims 300,000, claim_lines 901,115
+extract: 2,037 flat rows
+
+===== peek: $ ls data/source; head …claims, …claim_lines, …member_changes
+claim_lines
+claims
+diagnoses
+member_changes
+members
+procedures
+provider_updates
+providers
+
+claim_id,member_id,provider_id,service_date,diagnosis_code,submitted_date,status,adjudicated_date,paid_date
+C0000001,M00801,P0076,2025-02-23,DX-RES-05,2025-03-02,PAID,2025-03-09,2025-03-11
+C0000002,M04350,P0292,2026-05-21,DX-OTH-05,2026-06-08,PAID,2026-06-13,2026-06-21
+
+claim_id,line_no,procedure_code,units,billed,allowed,paid
+C0000001,1,PR-010,3,603.37,464.13,371.30
+C0000001,2,PR-018,1,610.94,469.95,375.96
+
+member_id,effective_date,new_plan,new_region
+M00002,2026-05-26,BRONZE,
+M00004,2026-06-21,SILVER,
+M00005,2026-03-03,SILVER,
+
+===== normalization: $ sbt "runMain dw.Normalization"
+-- 1. The flat extract: one row per claim line, with everything copied onto it
++--------+-------+---------+-----------+---------+------+-------------+----------------+-----------------------+--------------+------+
+|claim_id|line_no|member_id|name       |region   |plan  |provider_name|specialty       |diagnosis              |procedure_code|paid  |
++--------+-------+---------+-----------+---------+------+-------------+----------------+-----------------------+--------------+------+
+|C0000001|1      |M00801   |Member 801 |Highlands|SILVER|Clinic 76    |Orthopaedics    |Respiratory condition 5|PR-010        |371.30|
+|C0000001|2      |M00801   |Member 801 |Highlands|SILVER|Clinic 76    |Orthopaedics    |Respiratory condition 5|PR-018        |375.96|
+|C0000002|1      |M04350   |Member 4350|Coast    |BRONZE|Clinic 292   |General practice|Other condition 5      |PR-012        |275.18|
+|C0000002|2      |M04350   |Member 4350|coast    |BRONZE|Clinic 292   |General practice|Other condition 5      |PR-022        |864.10|
++--------+-------+---------+-----------+---------+------+-------------+----------------+-----------------------+--------------+------+
+-- 2. Redundancy: how many times is each fact stored?
++----+-------+---------+----------------------+
+|rows|members|providers|copies_per_member_fact|
++----+-------+---------+----------------------+
+|2037|671    |331      |3.0                   |
++----+-------+---------+----------------------+
+-- 3. An update anomaly: one member, two different regions
++---------+--------------+----+
+|member_id|regions       |rows|
++---------+--------------+----+
+|M04350   |[Coast, coast]|2   |
++---------+--------------+----+
+-- 4. Decompose: each fact in exactly one place (3NF)
++-----------+----+
+|table_name |rows|
++-----------+----+
+|n_members  |671 |
+|n_providers|331 |
+|n_diagnoses|40  |
+|n_claims   |700 |
+|n_lines    |2037|
++-----------+----+
++---------+-----------+------+------+
+|member_id|name       |region|plan  |
++---------+-----------+------+------+
+|M04350   |Member 4350|Coast |BRONZE|
++---------+-----------+------+------+
+-- 5. Denormalise again, on purpose, for reading: one join, the same rows back
++----+---------+
+|rows|paid     |
++----+---------+
+|2037|817962.61|
++----+---------+
++----+---------+
+|rows|paid     |
++----+---------+
+|2037|817962.61|
++----+---------+
+
+===== keys: $ sbt "runMain dw.Keys"
+-- 1. Primary keys: must be unique and not null. Check them.
++-----------+------+-------------+---------+
+|t          |rows  |distinct_keys|null_keys|
++-----------+------+-------------+---------+
+|members    |8000  |8000         |0        |
+|claims     |300000|300000       |0        |
+|claim_lines|901115|901115       |0        |
++-----------+------+-------------+---------+
+-- 2. Foreign keys: every reference must point to an existing row (orphans = 0)
++---------------------+-------+
+|fk                   |orphans|
++---------------------+-------+
+|claims -> members    |0      |
+|claims -> providers  |0      |
+|claims -> diagnoses  |0      |
+|claim_lines -> claims|0      |
++---------------------+-------+
+-- 3. Can the table enforce them?
+ADD PRIMARY KEY -> NOT SUPPORTED: [UNSUPPORTED_FEATURE.TABLE_OPERATION] The feature is not supported: Table `spark_catalog`.`demo`.`k_
+-- 4. Surrogate keys: an IDENTITY column numbers new rows
++---------+---------+------+
+|member_sk|member_id|region|
++---------+---------+------+
+|1        |M00001   |Coast |
+|2        |M00002   |Coast |
+|3        |M00003   |North |
+|4        |M00001   |Coast |
++---------+---------+------+
+-- the IDENTITY column doesn't stop duplicate business keys: that's the pipeline's job
++---------+--------+
+|member_id|versions|
++---------+--------+
+|M00001   |2       |
++---------+--------+
+-- 5. Another option: a hash key, the same on every run and computable anywhere
++---------+--------------------+
+|member_id|member_hk           |
++---------+--------------------+
+|M00001   |-9130315262925387995|
+|M00002   |-4652919156856583733|
+|M00003   |6013013425836879022 |
++---------+--------------------+
+
+===== advancedsql: $ sbt "runMain dw.AdvancedSql"
+-- 1. GROUPING SETS: several groupings in one pass
++-------+-------+------+------------+
+|network|status |claims|paid        |
++-------+-------+------+------------+
+|IN     |DENIED |11335 |0.00        |
+|IN     |PAID   |208464|263644398.41|
+|IN     |PENDING|6712  |0.00        |
+|IN     |NULL   |226511|263644398.41|
+|OUT    |DENIED |3689  |0.00        |
+|OUT    |PAID   |67662 |85857329.80 |
+|OUT    |PENDING|2138  |0.00        |
+|OUT    |NULL   |73489 |85857329.80 |
+|NULL   |NULL   |300000|349501728.21|
++-------+-------+------+------------+
+-- 2. Set operations: members who saw Cardiology in 2025 AND in 2026; 2025 only
++----------+---------+--------+
+|both_years|only_2025|any_year|
++----------+---------+--------+
+|6158      |1030     |7870    |
++----------+---------+--------+
+-- 3. Percentiles: paid per claim by specialty
++----------------+------+-------+-------+-------+
+|specialty       |claims|median |p90    |max    |
++----------------+------+-------+-------+-------+
+|Radiology       |30411 |1177.94|2355.95|5597.78|
+|Paediatrics     |33014 |1173.84|2361.26|5033.94|
+|Physiotherapy   |41971 |1171.67|2360.35|4670.67|
+|Pharmacy        |30831 |1171.24|2343.07|4857.96|
+|Orthopaedics    |38386 |1170.70|2345.68|4902.75|
+|Cardiology      |31242 |1170.66|2345.37|4574.13|
+|General practice|36520 |1164.37|2337.14|5165.86|
+|Dermatology     |33751 |1161.77|2344.28|5205.80|
++----------------+------+-------+-------+-------+
+-- 4. Gaps and islands: each member's longest run of consecutive months with a claim
++-----------+-------+
+|longest_run|members|
++-----------+-------+
+|22         |99     |
+|21         |45     |
+|20         |56     |
+|19         |62     |
+|18         |111    |
+|17         |152    |
++-----------+-------+
+-- 5. Correlated EXISTS: members who changed plan and had claims both before and after the change
++---------------------------------+
+|members_with_claims_on_both_sides|
++---------------------------------+
+|1634                             |
++---------------------------------+
+
+===== scddemo: $ sbt "runMain dw.ScdDemo"
+-- start: one current version per member
++---------+---------+--------+------+------+--------------+------------+----------+
+|member_sk|member_id|name    |region|plan  |effective_from|effective_to|is_current|
++---------+---------+--------+------+------+--------------+------------+----------+
+|1        |M1       |Member 1|North |BRONZE|2025-01-01    |9999-12-31  |true      |
+|2        |M2       |Membr 2 |South |SILVER|2025-01-01    |9999-12-31  |true      |
+|3        |M3       |Member 3|East  |GOLD  |2025-01-01    |9999-12-31  |true      |
++---------+---------+--------+------+------+--------------+------------+----------+
+type 1 (fix a typo in the name): 1 row(s) overwritten
+type 2 (plan changes): 1 version(s) closed, 1 added   <- M3 'changed' to the plan it already had: ignored
+-- after: M1 has two versions; M2's name fixed in place; M3 unchanged
++---------+---------+--------+------+------+--------------+------------+----------+
+|member_sk|member_id|name    |region|plan  |effective_from|effective_to|is_current|
++---------+---------+--------+------+------+--------------+------------+----------+
+|1        |M1       |Member 1|North |BRONZE|2025-01-01    |2025-06-30  |false     |
+|4        |M1       |Member 1|North |GOLD  |2025-07-01    |9999-12-31  |true      |
+|2        |M2       |Member 2|South |SILVER|2025-01-01    |9999-12-31  |true      |
+|3        |M3       |Member 3|East  |GOLD  |2025-01-01    |9999-12-31  |true      |
++---------+---------+--------+------+------+--------------+------------+----------+
+the same changes again: 0 closed, 0 added (idempotent)
+-- as-of lookup: which version was current on 2025-03-10 and on 2025-08-20?
++---------+----------+---------+------+
+|member_id|day       |member_sk|plan  |
++---------+----------+---------+------+
+|M1       |2025-03-10|1        |BRONZE|
+|M1       |2025-08-20|4        |GOLD  |
++---------+----------+---------+------+
+
+===== p_dims: $ sbt "runMain dw.ClaimsWarehouse dims"
+dw.dim_date            1,095 rows
+dw.dim_diagnosis          40 rows
+dw.dim_procedure          60 rows
+dw.dim_member          8,000 rows
+dw.dim_provider          400 rows
+
+===== p_scd: $ sbt "runMain dw.ClaimsWarehouse scd"
+dim_member, type 2: 2,328 change rows -> 1,739 versions closed, 1,739 added (the rest changed nothing)
+dim_provider, type 1 (name corrections): 8 rows overwritten
+dim_provider, type 2 (network): 16 change rows -> 6 versions closed, 6 added
+-- the checks every type 2 dimension must pass
++------------+--------+----+------------+--------+
+|dim         |versions|keys|current_rows|overlaps|
++------------+--------+----+------------+--------+
+|dim_member  |9739    |8000|8000        |0       |
+|dim_provider|406     |400 |400         |0       |
++------------+--------+----+------------+--------+
+-- one member's history
++---------+---------+------+------+--------------+------------+----------+
+|member_sk|member_id|region|plan  |effective_from|effective_to|is_current|
++---------+---------+------+------+--------------+------------+----------+
+|46       |M00046   |East  |SILVER|2025-01-01    |2026-09-06  |false     |
+|8010     |M00046   |North |SILVER|2026-09-07    |9999-12-31  |true      |
++---------+---------+------+------+--------------+------------+----------+
+
+===== p_facts: $ sbt "runMain dw.ClaimsWarehouse facts"
+fact_claim_line                                 88.36 s
+fact_claim_lifecycle                            28.27 s
+fact_member_month                               22.40 s
+-- checks: grain, keys, and totals must reconcile with the source
++------------+----------+--------------+------------+------------+------------+-----------------+
+|source_lines|fact_lines|distinct_grain|missing_keys|source_paid |fact_paid   |member_month_paid|
++------------+----------+--------------+------------+------------+------------+-----------------+
+|901115      |901115    |901115        |0           |349501728.21|349501728.21|349501728.21     |
++------------+----------+--------------+------------+------------+------------+-----------------+
++--------------+-------------+---------------------+
+|lifecycle_rows|member_months|months_without_claims|
++--------------+-------------+---------------------+
+|300000        |176000       |31839                |
++--------------+-------------+---------------------+
+
+===== p_marts: $ sbt "runMain dw.ClaimsWarehouse marts"
+mart_finance.pmpm_by_plan        66 rows
+mart_quality.utilisation         64 rows
+mart_finance.payment_speed        4 rows
+
+===== p_report: $ sbt "runMain dw.ClaimsWarehouse report"
+-- PMPM by plan, last 4 months
++---------+------+-------------+----------+-------+
+|month_key|plan  |member_months|paid      |pmpm   |
++---------+------+-------------+----------+-------+
+|202607   |BRONZE|2643         |5557374.11|2102.68|
+|202607   |GOLD  |1535         |3287737.68|2141.85|
+|202607   |SILVER|3822         |7848314.40|2053.46|
+|202608   |BRONZE|2635         |5511561.67|2091.67|
+|202608   |GOLD  |1543         |3285848.53|2129.52|
+|202608   |SILVER|3822         |7961431.08|2083.05|
+|202609   |BRONZE|2639         |5237964.65|1984.83|
+|202609   |GOLD  |1557         |3058129.80|1964.12|
+|202609   |SILVER|3804         |7580005.65|1992.64|
+|202610   |BRONZE|2641         |1855357.42|702.52 |
+|202610   |GOLD  |1576         |1022113.30|648.55 |
+|202610   |SILVER|3783         |2511018.23|663.76 |
++---------+------+-------------+----------+-------+
+-- utilisation: the 6 highest region x category rates
++---------+-----------+------+-------------+------------------+
+|region   |category   |claims|member_months|claims_per_1000_mm|
++---------+-----------+------+-------------+------------------+
+|North    |Metabolic  |5011  |22728        |220.5             |
+|Valley   |Metabolic  |4610  |20941        |220.1             |
+|Highlands|Metabolic  |4965  |22653        |219.2             |
+|Coast    |Metabolic  |4886  |22297        |219.1             |
+|West     |Preventive |4634  |21150        |219.1             |
+|Valley   |Respiratory|4564  |20941        |217.9             |
++---------+-----------+------+-------------+------------------+
+-- payment speed by network
++-------+----+-----------+---------------+------------------+
+|network|year|paid_claims|avg_days_to_pay|pct_within_30_days|
++-------+----+-----------+---------------+------------------+
+|IN     |2025|117313     |22.0           |82.2              |
+|IN     |2026|93021      |22.1           |82.2              |
+|OUT    |2025|38011      |22.0           |82.4              |
+|OUT    |2026|27781      |22.0           |82.6              |
++-------+----+-----------+---------------+------------------+
+-- historical tracking: 2025 paid by plan AS IT WAS (type 2 key) vs by TODAY's plan (current row)
++------+--------------+-------------------+-----------+
+|plan  |paid_as_it_was|paid_by_todays_plan|difference |
++------+--------------+-------------------+-----------+
+|BRONZE|65973539.57   |65293458.65        |-680080.92 |
+|GOLD  |33336614.48   |38439701.81        |5103087.33 |
+|SILVER|97304269.69   |92881263.28        |-4423006.41|
++------+--------------+-------------------+-----------+
+
+===== performance: $ sbt "runMain dw.Performance"
+-- 1. One question, three places: total paid and members for GOLD in June 2026
+source (normalised; plan logic by hand)          6.05 s
+source (normalised; plan logic by hand), 2nd run   2.68 s
+source (normalised; plan logic by hand), 3rd run   2.42 s
+   -> 1227, 3059502.89
+star schema                                     41.51 s
+star schema, 2nd run                             3.94 s
+star schema, 3rd run                             3.68 s
+   -> 1227, 3059502.89
+data mart (pre-aggregated)                       8.45 s
+data mart (pre-aggregated), 2nd run              1.02 s
+data mart (pre-aggregated), 3rd run              0.90 s
+   -> 3042394.98
+   (the source query treats a plan change correctly only because each member changes at most once: the star encodes it once, for everyone)
+-- 2. The star's joins: small dimensions are broadcast
+   BroadcastHashJoin, BroadcastHashJoin
+-- 3. Star vs snowflake: specialty as its own table
+star                                             2.60 s
+   joins: BroadcastHashJoin
+snowflake                                        3.40 s
+   joins: BroadcastHashJoin, BroadcastHashJoin
+   same answer: true
+-- 4. Clustering the fact table by date for data skipping
+   before: files read 2 of 2, 10.7 MB
++---------------+-------------+
+|numFilesRemoved|numFilesAdded|
++---------------+-------------+
+|              2|           10|
++---------------+-------------+
+   after:  files read 2 of 10, 2.3 MB
+
+===== patterns: $ sbt "runMain dw.Patterns"
+-- 1. Role-playing dimension: dim_date plays three roles (service, submitted, paid) for each claim
++------------+---------+-----------+---------------+
+|service_year|paid_year|paid_claims|avg_days_to_pay|
++------------+---------+-----------+---------------+
+|2025        |2025     |141497     |21.8           |
+|2025        |2026     |13827      |24.2           |
+|2026        |2026     |120802     |22.0           |
++------------+---------+-----------+---------------+
++-------------+----------------------------+
+|service_month|claims_paid_in_the_next_year|
++-------------+----------------------------+
+|November     |2108                        |
+|December     |11719                       |
++-------------+----------------------------+
+-- 2. Junk dimension: low-cardinality flags combined into one small table
++----------+-------+-------+---------------+
+|profile_sk|status |network|weekend_service|
++----------+-------+-------+---------------+
+|1         |DENIED |IN     |false          |
+|2         |DENIED |IN     |true           |
+|3         |DENIED |OUT    |false          |
+|4         |DENIED |OUT    |true           |
+|5         |PAID   |IN     |false          |
+|6         |PAID   |IN     |true           |
+|7         |PAID   |OUT    |false          |
+|8         |PAID   |OUT    |true           |
+|9         |PENDING|IN     |false          |
+|10        |PENDING|IN     |true           |
+|11        |PENDING|OUT    |false          |
+|12        |PENDING|OUT    |true           |
++----------+-------+-------+---------------+
+   3 flags on 300,000 claims become one small key: 12 rows instead of 3 extra columns on every fact row
+-- 3. A late-arriving fact: a claim for 15 March arrives after the member changed plan in the spring
++---------+---------+------+------+--------------+------------+----------+
+|member_sk|member_id|plan  |region|effective_from|effective_to|is_current|
++---------+---------+------+------+--------------+------------+----------+
+|81       |M00081   |SILVER|Valley|2025-01-01    |2026-05-02  |false     |
+|8019     |M00081   |GOLD  |Valley|2026-05-03    |9999-12-31  |true      |
++---------+---------+------+------+--------------+------------+----------+
++--------+------------+---------+--------------------+----------+
+|claim_id|service_date|member_sk|plan_on_service_date|plan_today|
++--------+------------+---------+--------------------+----------+
+|CLATE01 |2026-03-15  |81       |SILVER              |GOLD      |
++--------+------------+---------+--------------------+----------+
+   the as-of join finds the version that was valid on the service date, however late the claim arrives
+-- 4. CUBE: subtotals for every combination of plan and network, in one query
++------+-------+-------------+-----+
+|plan  |network|paid_millions|level|
++------+-------+-------------+-----+
+|BRONZE|IN     |89.03        |0    |
+|BRONZE|OUT    |27.73        |0    |
+|GOLD  |IN     |47.55        |0    |
+|GOLD  |OUT    |14.97        |0    |
+|SILVER|IN     |129.42       |0    |
+|SILVER|OUT    |40.8         |0    |
+|BRONZE|NULL   |116.76       |1    |
+|GOLD  |NULL   |62.52        |1    |
+|SILVER|NULL   |170.22       |1    |
+|NULL  |IN     |266.0        |2    |
+|NULL  |OUT    |83.5         |2    |
+|NULL  |NULL   |349.5        |3    |
++------+-------+-------------+-----+
+
+===== analyst: $ sbt "runMain dw.AnalystQueries"
+-- 1. PMPM by age band in 2026 (a derived attribute, computed from the dimension)
++--------+-------------+-------+
+|age_band|member_months|pmpm   |
++--------+-------------+-------+
+|under 30|10251        |2051.67|
+|30-49   |21717        |2056.54|
+|50-64   |16353        |2035.40|
+|65+     |23679        |2049.09|
++--------+-------------+-------+
+-- 2. Claims per quarter for one diagnosis category, with the change from the previous quarter
++----+-------+------+------+
+|year|quarter|claims|change|
++----+-------+------+------+
+|2025|1      |4969  |NULL  |
+|2025|2      |5093  |124   |
+|2025|3      |5204  |111   |
+|2025|4      |5219  |15    |
+|2026|1      |5125  |-94   |
+|2026|2      |5096  |-29   |
+|2026|3      |5180  |84    |
+|2026|4      |1745  |-3435 |
++----+-------+------+------+
+-- 3. Providers with the highest paid amount per claim, among those with at least 700 paid claims
++-----------+----------+------------+------+--------------+
+|provider_id|name      |specialty   |claims|paid_per_claim|
++-----------+----------+------------+------+--------------+
+|P0119      |Clinic 119|Orthopaedics|705   |1347.13       |
+|P0064      |Clinic 64 |Cardiology  |749   |1339.26       |
+|P0106      |Clinic 106|Radiology   |700   |1330.54       |
+|P0161      |Clinic 161|Radiology   |738   |1320.75       |
+|P0054      |Clinic 54 |Paediatrics |740   |1313.07       |
++-----------+----------+------------+------+--------------+
+
