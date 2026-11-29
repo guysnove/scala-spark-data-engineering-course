@@ -1,0 +1,57 @@
+===== s_topproviders: $ sbt "runMain solutions.TopProviders"
++----------------+----+-----------+------------+---------+
+|specialty       |rank|provider_id|name        |paid     |
++----------------+----+-----------+------------+---------+
+|Cardiology      |1   |P0011      |Provider 11 |545800.00|
+|Cardiology      |2   |P0221      |Provider 221|545600.00|
+|Cardiology      |3   |P0131      |Provider 131|545400.00|
+|General practice|1   |P0125      |Provider 125|545920.00|
+|General practice|2   |P0080      |Provider 80 |545820.00|
+|General practice|3   |P0035      |Provider 35 |545720.00|
+|Pharmacy        |1   |P0263      |Provider 263|545960.00|
+|Pharmacy        |2   |P0218      |Provider 218|545860.00|
+|Pharmacy        |3   |P0173      |Provider 173|545760.00|
+|Physiotherapy   |1   |P0194      |Provider 194|545940.00|
+|Physiotherapy   |2   |P0149      |Provider 149|545840.00|
+|Physiotherapy   |3   |P0104      |Provider 104|545740.00|
+|Radiology       |1   |P0032      |Provider 32 |545980.00|
+|Radiology       |2   |P0287      |Provider 287|545880.00|
+|Radiology       |3   |P0242      |Provider 242|545780.00|
++----------------+----+-----------+------------+---------+
+
+===== s_bigchanges: $ sbt "runMain solutions.BigChanges"
+versions with a change over 50%: 4,639
++---------+-------+--------+-------+----------+
+| claim_id|version|previous| amount|change_pct|
++---------+-------+--------+-------+----------+
+|C00000097|      2|  198.93|-117.00|    -158.8|
+|C00000388|      2|  243.22|-408.00|    -267.7|
+|C00000485|      2|  424.65|-505.00|    -218.9|
+|C00000485|      3| -505.00| 429.65|     185.1|
+|C00000679|      2|  287.51|-199.00|    -169.2|
++---------+-------+--------+-------+----------+
+only showing top 5 rows
+
+===== s_membermonthly: $ sbt "runMain solutions.MemberMonthly"
++---------+-----+--------+-------------+-----------------+
+|member_id|month|   total|running_total|vs_previous_month|
++---------+-----+--------+-------------+-----------------+
+|  M000008|    1|10967.60|     10967.60|             NULL|
+|  M000008|    4| 9527.53|     20495.13|         -1440.07|
+|  M000008|    8|11067.60|     31562.73|          1540.07|
++---------+-----+--------+-------------+-----------------+
+
+===== s_statusnormalize: $ sbt "runMain solutions.StatusNormalize"
+same result: true
++------+------+
+| group| count|
++------+------+
+|CLOSED|150000|
+|  OPEN|756000|
++------+------+
+
+UDF                                              0.81 s
+built-in                                         0.50 s
+UDF                                              0.76 s
+built-in                                         0.40 s
+
