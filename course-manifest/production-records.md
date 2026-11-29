@@ -24,6 +24,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 8 | Distributed Computing and Apache Spark Fundamentals | done (74 scenes) | done (Spark 4.2.1 local mode, Spark UI; clusters documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~46 min |
 | 9 | Apache Spark Architecture and Internals | done (98 scenes) | done (real Spark 4.2.1 standalone cluster: master, 2 workers, History Server; multi-machine/YARN/K8s documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~73 min |
 | 10 | RDDs, DataFrames and Datasets | done (80 scenes) | done (all real, local[2]; compile error in VS Code; Storage tab) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~55 min |
+| 11 | Reading, Writing and Managing Data | done (73 scenes) | done (all real, local[2]; H2 over JDBC; cloud storage documented) | done (4 guided, 3 independent, 8 quiz) | queued | stills checked | est. ~49 min |
 | 10 | | | | | | | |
 | 11 | | | | | | | |
 | 12 | | | | | | | |

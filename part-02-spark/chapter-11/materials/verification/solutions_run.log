@@ -1,0 +1,29 @@
+===== s_jdbctolake: $ sbt "runMain solutions.JdbcToLake"
+read 250 products in 4 partitions
+CATEGORY=Books     4 file(s), 50 rows
+CATEGORY=Food      4 file(s), 50 rows
+CATEGORY=Garden    4 file(s), 50 rows
+CATEGORY=Kitchen   4 file(s), 50 rows
+CATEGORY=Toys      4 file(s), 50 rows
+
+===== s_emailcheck: $ sbt "runMain solutions.EmailCheck"
+read 301, unreadable 1, missing email 12, ok 288
++-----------+-----------+-------------+
+|customer_id|       name|      _reason|
++-----------+-----------+-------------+
+|       C025|Customer 25|missing email|
+|       C050|Customer 50|missing email|
+|       C075|Customer 75|missing email|
++-----------+-----------+-------------+
+only showing top 3 rows
+
+===== s_jsoncodecs: $ sbt "runMain solutions.JsonCodecs"
+codec          size  partitions when read
+none       279.8 MB  3
+gzip        35.7 MB  1
+bzip2       13.3 MB  2
+
+===== s_onefileperpartition: $ sbt "runMain solutions.OneFilePerPartition"
+out/by-month-plain            144 files in 24 month folders
+out/by-month-repartitioned     24 files in 24 month folders
+

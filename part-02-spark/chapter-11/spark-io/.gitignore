@@ -1,0 +1,13 @@
+target/
+project/target/
+project/project/
+data/
+out/
+spark-warehouse/
+.bsp/
+.metals/
+.bloop/
+.vscode/
+sources/
+lake/
+quarantine/

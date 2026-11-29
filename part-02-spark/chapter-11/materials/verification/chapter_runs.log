@@ -1,0 +1,436 @@
+===== compile: $ sbt compile
+[info] done compiling
+[success] Total time: 20 s, completed Nov 28, 2026, 7:33:15 PM
+
+===== make: $ sbt "runMain io.MakeSources"
+sources: 3 order CSV files, customers.json, app.log, H2 table products (250 rows); data/sales: 3,000,000 rows (Parquet)
+
+===== src_tree: $ find sources -type f; du -sh data/sales
+sources/customers/customers.json
+sources/events/app.log
+sources/orders/orders-2026-11-01.csv
+sources/orders/orders-2026-11-02.csv
+sources/orders/orders-2026-11-03.csv
+sources/shop.mv.db
+
+21M	data/sales
+
+===== src_orders: $ head -n 4 …orders-2026-11-01.csv; tail -n 3 …
+order_id,order_date,customer_id,product_id,quantity,unit_price,packing
+O10001,2026-11-01,C008,P014,2,1.37,"Standard"
+O10002,2026-11-01,C015,P027,3,1.74,"Standard"
+O10003,2026-11-01,C022,P040,4,2.11,"Gift, wrapped"
+...
+O1BAD1,2026-11-01,C001,P001,abc,9.99,"Standard"
+O1BAD2,2026-11-01,C002,P002,1
+O1NULL,2026-11-01,C003,P003,NA,4.50,"Standard"
+
+===== src_json: $ head -n 2 customers.json; tail -n 1 customers.json
+{"customer_id":"C001","name":"Customer 1","email":"customer1@example.com","address":{"city":"Bristol","postcode":"AB11 1XY"},"tags":[],"since":"2011-02-15"}
+{"customer_id":"C002","name":"Customer 2","email":"customer2@example.com","address":{"city":"Glasgow","postcode":"AB12 2XY"},"tags":["newsletter"],"since":"2012-03-15"}
+...
+{"customer_id":"C999","name":"Broken record","address":{"city":"Leeds
+
+===== src_log: $ head -n 3 sources/events/app.log
+2026-11-02 01:01:00 INFO  checkout user=C002 ms=37
+2026-11-03 02:02:00 INFO  checkout user=C003 ms=54
+2026-11-01 03:03:00 WARN  checkout user=C004 ms=71
+
+===== readcsv: $ sbt "runMain io.ReadCsv"
+inferred: order_id:string, order_date:string, customer_id:string, product_id:string, quantity:string, unit_price:double, packing:string
+explicit: order_id:string, order_date:date, customer_id:string, product_id:string, quantity:int, unit_price:decimal(8,2), packing:string
++--------+----------+-----------+----------+--------+----------+-------------+
+|order_id|order_date|customer_id|product_id|quantity|unit_price|packing      |
++--------+----------+-----------+----------+--------+----------+-------------+
+|O10003  |2026-11-01|C022       |P040      |4       |2.11      |Gift, wrapped|
+|O1BAD1  |2026-11-01|C001       |P001      |NULL    |9.99      |Standard     |
+|O1BAD2  |2026-11-01|C002       |P002      |1       |NULL      |NULL         |
+|O1NULL  |2026-11-01|C003       |P003      |NULL    |4.50      |Standard     |
+|O2BAD1  |NULL      |C004       |P004      |2       |3.00      |Standard     |
++--------+----------+-----------+----------+--------+----------+-------------+
+
+PERMISSIVE:    3004 rows, of which corrupt: 3
++--------+--------+----------+-----------------------------------------------+
+|order_id|quantity|order_date|_corrupt_record                                |
++--------+--------+----------+-----------------------------------------------+
+|O1BAD1  |NULL    |2026-11-01|O1BAD1,2026-11-01,C001,P001,abc,9.99,"Standard"|
+|O1BAD2  |1       |2026-11-01|O1BAD2,2026-11-01,C002,P002,1                  |
+|O2BAD1  |2       |NULL      |O2BAD1,2026-11-32,C004,P004,2,3.00,"Standard"  |
++--------+--------+----------+-----------------------------------------------+
+
+DROPMALFORMED: count() = 3004  (count() needs no columns, so Spark doesn't even parse them!)
+DROPMALFORMED: after cache(), count() = 3001  (now every column is parsed, and bad lines dropped)
+
+FAILFAST:      the job failed. Root cause: NumberFormatException: For input string: "abc"
+               [MALFORMED_RECORD_IN_PARSING.WITHOUT_SUGGESTION] Malformed records are detected in record parsing: [O1BAD1,207
+
+===== readjson: $ sbt "runMain io.ReadJson"
+root
+ |-- _corrupt_record: string (nullable = true)
+ |-- address: struct (nullable = true)
+ |    |-- city: string (nullable = true)
+ |    |-- postcode: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- email: string (nullable = true)
+ |-- name: string (nullable = true)
+ |-- since: string (nullable = true)
+ |-- tags: array (nullable = true)
+ |    |-- element: string (containsNull = true)
+
+rows: 301, corrupt: 1
++-----------+-------+--------------------+------+
+|customer_id|   city|               email|n_tags|
++-----------+-------+--------------------+------+
+|       C001|Bristol|customer1@example...|     0|
+|       C002|Glasgow|customer2@example...|     1|
+|       C003|Cardiff|customer3@example...|     0|
+|       C004|Belfast|customer4@example...|     2|
++-----------+-------+--------------------+------+
+only showing top 4 rows
++----------+-----+
+|       tag|count|
++----------+-----+
+|newsletter|  150|
+|       vip|   75|
++----------+-----+
+
+customers with no email (null): 12
++-------+-----+
+|   city|count|
++-------+-----+
+|Belfast|   60|
+|Bristol|   60|
+|Cardiff|   60|
+|Glasgow|   60|
+|  Leeds|   60|
++-------+-----+
+
+===== readtext: $ sbt "runMain io.ReadText"
+root
+ |-- value: string (nullable = true)
+
++--------------------------------------------------+
+|value                                             |
++--------------------------------------------------+
+|2026-11-02 01:01:00 INFO  checkout user=C002 ms=37|
+|2026-11-03 02:02:00 INFO  checkout user=C003 ms=54|
+|2026-11-01 03:03:00 WARN  checkout user=C004 ms=71|
++--------------------------------------------------+
+only showing top 3 rows
++-------------------+-----+----+---+
+|                 ts|level|user| ms|
++-------------------+-----+----+---+
+|2026-11-02 01:01:00| INFO|C002| 37|
+|2026-11-03 02:02:00| INFO|C003| 54|
+|2026-11-01 03:03:00| WARN|C004| 71|
++-------------------+-----+----+---+
+only showing top 3 rows
++-----+------+------+
+|level|events|avg_ms|
++-----+------+------+
+|ERROR|   400| 467.5|
+| INFO|  1200| 467.3|
+| WARN|   400| 466.3|
++-----+------+------+
+
+===== jdbc: $ sbt "runMain io.Jdbc"
+root
+ |-- PRODUCT_ID: string (nullable = true)
+ |-- ID: integer (nullable = true)
+ |-- NAME: string (nullable = true)
+ |-- CATEGORY: string (nullable = true)
+ |-- LIST_PRICE: decimal(8,2) (nullable = true)
+
+products: 250 rows in 1 partition(s)
+partitioned read: 4 partitions, rows per partition: 63, 62, 62, 63
+*(1) Scan JDBCRelation(products) [numPartitions=1] [PRODUCT_ID#0,LIST_PRICE#4] PushedFilters: [*IsNotNull(CATEGORY), *IsNotNull(LIST_PRICE), *EqualTo(CATEGORY,Toys), *GreaterThan(LIST_PRICE,5..., ReadSchema: struct<PRODUCT_ID:string,LIST_PRICE:decimal(8,2)>
+toys over 50: 20
++--------+---+---------------+
+|CATEGORY|  N|      AVG_PRICE|
++--------+---+---------------+
+|   Books| 50|44.690000000000|
+|    Food| 50|42.090000000000|
+|  Garden| 50|41.690000000000|
+| Kitchen| 50|42.690000000000|
+|    Toys| 50|43.690000000000|
++--------+---+---------------+
+
+category_summary in the database: 5 rows
+
+===== savemodes: $ sbt "runMain io.SaveModes"
+start:          O1,O2
+errorifexists:  AnalysisException: [PATH_ALREADY_EXISTS] Path file:/home/claude/course3/ws/ch11/spark-io/out/savemodes alread
+append:         O1,O2,O3
+append again:   O1,O2,O3,O3   <- appended twice: duplicates!
+ignore:         O1,O2,O3,O3   (folder exists: nothing written)
+overwrite:      O3   (everything replaced)
+
+===== partitioned: $ sbt "runMain io.Partitioned"
+write, not partitioned                         9.23 s
+write, partitionBy(year, month)               18.96 s
+folders: year=2025, year=2026; inside year=2026: month=1, month=10, month=11, month=12, ...
+files: flat 2, partitioned 24
+flat: sum(quantity) for March 2026             0.31 s
+   PartitionFilters: []
+   files read: 2   bytes read: 20.1 MB   rows output by scan: 3,000,000
+partitioned: sum(quantity) for March 2026      0.21 s
+   PartitionFilters: [(year IS NOT NULL), (month IS NOT NULL), (year = 2026), (month = 3)]
+   files read: 1   bytes read: 0.7 MB   rows output by scan: 132,856
+
+===== smallfiles: $ sbt "runMain io.SmallFiles"
+write as 2,000 files (repartition(2000))      93.30 s
+write as 4 files (repartition(4))              8.80 s
+out/small    2000 files,     53.9 MB, average 27 KB per file
+   read + sum(quantity)                        5.67 s
+out/normal      4 files,     33.6 MB, average 8,604 KB per file
+   read + sum(quantity)                        0.37 s
+compact: read 2,000 files, write 4            10.05 s
+compacted: 4 files
+maxRecordsPerFile = 1,000,000: 4 files
+
+===== compression: $ sbt "runMain io.Compression"
+format + codec                size   write    read
+parquet none               52.1 MB    7.9s    3.9s
+parquet snappy             20.0 MB    3.6s    1.8s
+parquet gzip                9.3 MB    3.8s    1.7s
+parquet zstd                3.6 MB    2.9s    1.5s
+csv none                  111.0 MB    8.1s    6.6s
+csv gzip                   23.9 MB    9.1s    4.9s
+one gzip CSV file  -> 1 partition(s) when read
+one plain CSV file -> 2 partition(s) when read
+
+===== formats: $ sbt "runMain io.Formats"
+write csv                                     11.94 s
+write json                                     5.19 s
+write parquet                                  4.48 s
+write orc                                      4.91 s
+write avro                                     3.95 s
+
+format          size  files  count all  sum(quantity)
+csv         111.0 MB      2     11.43s          2.80s
+json        279.8 MB      2     11.06s          2.50s
+parquet      20.0 MB      2      6.01s          0.27s
+orc           2.7 MB      2      5.61s          0.34s
+avro         48.9 MB      2      6.31s          0.94s
+
+===== ls_part: $ find out/partitioned -maxdepth 2 -type d; ls out/partitioned/year=2026/month=3
+out/partitioned
+out/partitioned/year=2025
+out/partitioned/year=2025/month=1
+out/partitioned/year=2025/month=10
+out/partitioned/year=2025/month=11
+out/partitioned/year=2025/month=12
+out/partitioned/year=2025/month=2
+out/partitioned/year=2025/month=3
+…
+part-00091-a7305f01-fc39-4857-89bf-75d4038f7a65.c000.snappy.parquet
+
+===== ingest1: $ sbt "runMain io.Ingest 2026-11-28"
+source     format   read   good   bad  lake files
+orders     csv      3004   3000     4  1
+customers  json      301    300     1  1
+products   jdbc      250    250     0  1
+events     text     2000   2000     0  1
+
+quarantined orders:
++--------+----------------+-----------------------------------------------+
+|order_id|_reason         |_raw_line                                      |
++--------+----------------+-----------------------------------------------+
+|O1BAD1  |unreadable line |O1BAD1,2026-11-01,C001,P001,abc,9.99,"Standard"|
+|O1BAD2  |unreadable line |O1BAD2,2026-11-01,C002,P002,1                  |
+|O1NULL  |missing quantity|NULL                                           |
+|O2BAD1  |unreadable line |O2BAD1,2026-11-32,C004,P004,2,3.00,"Standard"  |
++--------+----------------+-----------------------------------------------+
+
+lake/orders, read back:
++------------+-----+
+|_ingest_date|count|
++------------+-----+
+|  2026-11-28| 3000|
++------------+-----+
+
+===== ingest2: $ sbt "runMain io.Ingest 2026-11-28"
+source     format   read   good   bad  lake files
+orders     csv      3004   3000     4  1
+customers  json      301    300     1  1
+products   jdbc      250    250     0  1
+events     text     2000   2000     0  1
+
+quarantined orders:
++--------+----------------+-----------------------------------------------+
+|order_id|_reason         |_raw_line                                      |
++--------+----------------+-----------------------------------------------+
+|O1BAD1  |unreadable line |O1BAD1,2026-11-01,C001,P001,abc,9.99,"Standard"|
+|O1BAD2  |unreadable line |O1BAD2,2026-11-01,C002,P002,1                  |
+|O1NULL  |missing quantity|NULL                                           |
+|O2BAD1  |unreadable line |O2BAD1,2026-11-32,C004,P004,2,3.00,"Standard"  |
++--------+----------------+-----------------------------------------------+
+
+lake/orders, read back:
++------------+-----+
+|_ingest_date|count|
++------------+-----+
+|  2026-11-28| 3000|
++------------+-----+
+
+===== ingest3: $ sbt "runMain io.Ingest 2026-11-29"
+source     format   read   good   bad  lake files
+orders     csv      3004   3000     4  2
+customers  json      301    300     1  2
+products   jdbc      250    250     0  2
+events     text     2000   2000     0  2
+
+quarantined orders:
++--------+----------------+-----------------------------------------------+
+|order_id|_reason         |_raw_line                                      |
++--------+----------------+-----------------------------------------------+
+|O1BAD1  |unreadable line |O1BAD1,2026-11-01,C001,P001,abc,9.99,"Standard"|
+|O1BAD2  |unreadable line |O1BAD2,2026-11-01,C002,P002,1                  |
+|O1NULL  |missing quantity|NULL                                           |
+|O2BAD1  |unreadable line |O2BAD1,2026-11-32,C004,P004,2,3.00,"Standard"  |
++--------+----------------+-----------------------------------------------+
+
+lake/orders, read back:
++------------+-----+
+|_ingest_date|count|
++------------+-----+
+|  2026-11-28| 3000|
+|  2026-11-29| 3000|
++------------+-----+
+
+===== lake_tree: $ find lake quarantine -type f
+lake/customers/_ingest_date=2026-11-28/part-00000-97220936-ca9c-4fc8-96d4-315652898e0a.c000.snappy.parquet
+lake/customers/_ingest_date=2026-11-29/part-00000-cbad9ffe-5b51-4684-813c-ec3e05ce9a0c.c000.snappy.parquet
+lake/events/_ingest_date=2026-11-28/part-00000-096608a3-d6d2-4131-afbd-09df1fd34cdf.c000.snappy.parquet
+lake/events/_ingest_date=2026-11-29/part-00000-a6f1e707-05c7-4e12-8343-afef169e5241.c000.snappy.parquet
+lake/orders/_ingest_date=2026-11-28/part-00000-66723258-4924-4644-9570-4565f0046fd3.c000.snappy.parquet
+lake/orders/_ingest_date=2026-11-29/part-00000-5d2a7c12-249a-42dc-972b-3cee00e62110.c000.snappy.parquet
+lake/products/_ingest_date=2026-11-28/part-00000-a65a58ee-64f0-416d-824b-3d0a2de886b6.c000.snappy.parquet
+lake/products/_ingest_date=2026-11-29/part-00000-69fac58a-b879-422e-8245-54bb60d3a9ec.c000.snappy.parquet
+quarantine/customers/_ingest_date=2026-11-28/part-00000-ec35212c-ab8d-4fb6-9bae-641f91d1edeb.c000.json
+quarantine/customers/_ingest_date=2026-11-29/part-00000-55e62a5d-ca83-453d-8999-8413f96df1e5.c000.json
+quarantine/orders/_ingest_date=2026-11-28/part-00000-baed5df0-4006-4bb2-b5ac-58abbe319caa.c000.json
+quarantine/orders/_ingest_date=2026-11-29/part-00000-62d00907-a454-4bf3-8ce2-d75ebae672d3.c000.json
+
+===== quar_json: $ cat quarantine/orders/_ingest_date=2026-11-29/*.json | head -n 2
+{"order_id":"O1BAD1","order_date":"2026-11-01","customer_id":"C001","product_id":"P001","unit_price":9.99,"packing":"Standard","_corrupt_record":"O1BAD1,2026-11-01,C001,P001,abc,9.99,\"Standard\"","_source":"csv:sources/orders","_reason":"unreadable line"}
+{"order_id":"O1BAD2","order_date":"2026-11-01","customer_id":"C002","product_id":"P002","quantity":1,"_corrupt_record":"O1BAD2,2026-11-01,C002,P002,1","_source":"csv:sources/orders","_reason":"unreadable line"}
+
+===== parquetinside: $ sbt "runMain io.ParquetInside"
+file: part-00000-d0b554d1-...  13 MB, 3000000 rows
+schema (stored in the footer):
+message spark_schema {
+  optional binary id (STRING);
+  optional int32 date (DATE);
+  optional binary store (STRING);
+  optional binary product (STRING);
+  optional int32 quantity;
+  optional double price;
+}
+created by: parquet-mr version 1.17.0 (build fac0c746532e133beb928a7f6a7e57b510b477a1)
+row group 0:   810,100 rows  store min ST01  max ST11  id=3,469KB date=51KB store=1KB product=47KB quantity=1KB price=201KB
+row group 1:   810,100 rows  store min ST11  max ST22  id=3,452KB date=53KB store=1KB product=48KB quantity=1KB price=210KB
+row group 2:   810,100 rows  store min ST22  max ST33  id=3,452KB date=53KB store=1KB product=48KB quantity=1KB price=211KB
+row group 3:   569,700 rows  store min ST33  max ST40  id=2,406KB date=33KB store=1KB product=34KB quantity=1KB price=160KB
+
+===== schemaevolution: $ sbt "runMain io.SchemaEvolution"
+without mergeSchema (Spark takes the schema from one file):
++--------+--------+---+
+|order_id|quantity|day|
++--------+--------+---+
+|      O1|      10|  1|
+|      O2|      20|  1|
+|      O3|      30|  2|
++--------+--------+---+
+
+with mergeSchema:
++--------+--------+--------+---+
+|order_id|quantity|currency|day|
++--------+--------+--------+---+
+|      O1|      10|    NULL|  1|
+|      O2|      20|    NULL|  1|
+|      O3|      30|     EUR|  2|
++--------+--------+--------+---+
+
+Initial schema:
+"STRUCT<order_id: STRING, quantity: INT NOT NULL, currency: STRING>"
+Schema that cannot be merged with the initial schema:
+"STRUCT<order_id: STRING, quantity: STRING>". SQLSTATE: 42KD9
+Initial schema:
+"STRUCT<order_id: STRING, quantity: INT NOT NULL, currency: STRING>"
+Schema that cannot be merged with the initial schema:
+"STRUCT<order_id: STRING, quantity: STRING>". SQLSTATE: 42KD9
+
+incompatible: SparkException:
+  [CANNOT_MERGE_SCHEMAS] Failed merging schemas:
+  Initial schema:
+  "STRUCT<order_id: STRING, quantity: INT NOT NULL, currency: STRING>"
+  Schema that cannot be merged with the initial schema:
+  "STRUCT<order_id: STRING, quantity: STRING>". SQLSTATE: 42KD9
+
+===== nullvalues: $ sbt "runMain io.NullValues"
++--------+--------+-----+
+|order_id|quantity| city|
++--------+--------+-----+
+|      O1|       5|Leeds|
+|      O2|    NULL|Leeds|
+|      O3|       2| NULL|
+|      O4|    NULL| NULL|
++--------+--------+-----+
+
++--------+-------+-------+-----------+------------+-------------+
+|order_id|qty > 3|qty + 1|city = null|city IS NULL|city <=> null|
++--------+-------+-------+-----------+------------+-------------+
+|      O1|   true|      6|       NULL|       false|        false|
+|      O2|   NULL|   NULL|       NULL|       false|        false|
+|      O3|  false|      3|       NULL|        true|         true|
+|      O4|   NULL|   NULL|       NULL|        true|         true|
++--------+-------+-------+-----------+------------+-------------+
+
+count(*) = 4, count(quantity) = 2, sum = 7, avg = 3.5
+filter(quantity > 3 OR quantity <= 3): 2 rows (not 4!)
++--------+--------+-------+
+|order_id|quantity|   city|
++--------+--------+-------+
+|      O1|       5|  Leeds|
+|      O2|       0|  Leeds|
+|      O3|       2|unknown|
+|      O4|       0|unknown|
++--------+--------+-------+
+
+na.drop(): 1 rows;  na.drop("all", Seq("quantity", "city")): 3 rows
+written as CSV with nullValue = NA:
+  order_id,quantity,city
+  O1,5,Leeds
+  O2,NA,Leeds
+  O3,2,NA
+  O4,NA,NA
+
+===== anatomy: $ sbt "runMain io.WriteAnatomy"
+out/anatomy/csv, every file (ls -a):
+      8 bytes  ._SUCCESS.crc
+     12 bytes  .part-00000-9bc1b8bd-88ae-4bf0-841d-c75fa1e86a19-c000.csv.gz.crc
+     12 bytes  .part-00001-9bc1b8bd-88ae-4bf0-841d-c75fa1e86a19-c000.csv.gz.crc
+     12 bytes  .part-00002-9bc1b8bd-88ae-4bf0-841d-c75fa1e86a19-c000.csv.gz.crc
+      0 bytes  _SUCCESS
+     62 bytes  part-00000-9bc1b8bd-88ae-4bf0-841d-c75fa1e86a19-c000.csv.gz
+     62 bytes  part-00001-9bc1b8bd-88ae-4bf0-841d-c75fa1e86a19-c000.csv.gz
+     61 bytes  part-00002-9bc1b8bd-88ae-4bf0-841d-c75fa1e86a19-c000.csv.gz
+
+the schema stored inside part-00001-eed6e...avro:
+{
+  "type" : "record",
+  "name" : "topLevelRecord",
+  "fields" : [ {
+    "name" : "order_id",
+    "type" : [ "string", "null" ]
+  }, {
+    "name" : "order_date",
+    "type" : [ "string", "null" ]
+  }, {
+    "name" : "amount",
+    "type" : "double"
+  } ]
+}
+first record: {"order_id": "O3", "order_date": "2026-11-02", "amount": 7.25}
+
