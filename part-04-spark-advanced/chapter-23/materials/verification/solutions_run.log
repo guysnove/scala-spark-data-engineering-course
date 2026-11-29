@@ -1,0 +1,42 @@
+# Real output captured 29 Nov 2026 (Kafka 4.4.0 single-node KRaft broker; Spark 4.2.1 local[2]). Log noise filtered. In order of capture; 'console', 'consumers' and 'groups' were re-captured after the project runs (see README).
+
+===== s_late: $ sbt "runMain solutions.LateReport"  (exit 0)
+-- how far behind the latest event time each event arrived (seconds)
++------+------+-----+---+
+|events|median|  p99|max|
++------+------+-----+---+
+| 15681|   0.0|497.0|599|
++------+------+-----+---+
+-- the latest arrivals
++---------+----------+---------------------+---------------------+--------+
+|txn_id   |account_id|event_time           |max_seen             |behind_s|
++---------+----------+---------------------+---------------------+--------+
+|T2-001672|A0002     |2026-11-29 10:01:08.2|2026-11-29 10:11:07.1|599     |
+|T4-001824|A0010     |2026-11-29 10:14:43.4|2026-11-29 10:24:42.3|599     |
+|T4-002546|A0181     |2026-11-29 10:15:55.6|2026-11-29 10:25:54.5|599     |
+|T1-000999|A0099     |2026-11-29 09:51:41.9|2026-11-29 10:01:39.8|598     |
+|T2-004730|A0008     |2026-11-29 10:06:14  |2026-11-29 10:16:12.9|598     |
++---------+----------+---------------------+---------------------+--------+
+only showing top 5 rows
+442 of 15,681 valid events arrived more than a minute behind; 0 more than the 10-minute watermark delay
+
+===== s_kafka: $ sbt "runMain solutions.QuarantineToKafka"  (exit 0)
+read 16,000 events from transactions; published 319 invalid ones to transactions_invalid
+
+===== s_invalid: $ bin/kafka.sh console-consumer --topic transactions_invalid --from-beginning --max-messages 3 --formatter-property print.key=true  (exit 0)
+invalid amount	{"reason":"invalid amount","raw":"{\"txn_id\":\"T1-000218\",\"account_id\":\"A0045\",\"merchant\":\"CAFE-39\",\"category\":\"food\",\"a
+malformed	{"reason":"malformed","raw":"{\"txn_id\":\"T1-000041\",\"account_id\":\"A0099\",\"amount\":","partition":2,"offset":13}
+missing account	{"reason":"missing account","raw":"{\"txn_id\":\"T1-000383\",\"account_id\":null,\"merchant\":\"GROCER-32\",\"category\":\"food\",\"am
+Processed a total of 3 messages
+
+===== s_sliding: $ sbt "runMain solutions.Sliding"  (exit 0)
+batch 0: 485 (window, account) rows updated; busiest: 09:55-10:05 A0046 n=20 | 10:00-10:10 A0046 n=20 | 09:55-10:05 A0193 n=18
+batch 1: 642 (window, account) rows updated; busiest: 10:00-10:10 A0046 n=34 | 10:00-10:10 A0110 n=31 | 10:00-10:10 A0098 n=30
+batch 2: 473 (window, account) rows updated; busiest: 10:00-10:10 A0110 n=43 | 10:00-10:10 A0046 n=40 | 10:00-10:10 A0074 n=39
+batch 3: 498 (window, account) rows updated; busiest: 10:05-10:15 A0004 n=39 | 10:05-10:15 A0145 n=39 | 10:00-10:10 A0060 n=38
+batch 4: 653 (window, account) rows updated; busiest: 10:05-10:15 A0027 n=49 | 10:05-10:15 A0004 n=44 | 10:05-10:15 A0107 n=44
+batch 5: 497 (window, account) rows updated; busiest: 10:05-10:15 A0032 n=44 | 10:05-10:15 A0145 n=44 | 10:10-10:20 A0032 n=42
+batch 6: 492 (window, account) rows updated; busiest: 10:10-10:20 A0145 n=42 | 10:10-10:20 A0103 n=40 | 10:10-10:20 A0017 n=38
+batch 7: 658 (window, account) rows updated; busiest: 10:15-10:25 A0123 n=43 | 10:15-10:25 A0180 n=43 | 10:10-10:20 A0107 n=42
+batch 8: 28 (window, account) rows updated; busiest: 10:20-10:30 A0110 n=33 | 10:20-10:30 A0123 n=27 | 10:20-10:30 A0124 n=24
+batch 9: 0 (window, account) rows updated; busiest:

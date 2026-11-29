@@ -1,0 +1,342 @@
+# Real output captured 29 Nov 2026 (Kafka 4.4.0 single-node KRaft broker; Spark 4.2.1 local[2]). Log noise filtered. In order of capture; 'console', 'consumers' and 'groups' were re-captured after the project runs (see README).
+
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 24 s, completed Nov 29, 2026, 12:47:01 PM
+
+===== start: $ bin/start-kafka.sh; tail -n 1 logs/broker.log  (exit 0)
+Formatting metadata directory data/kafka-logs with metadata.version 4.4-IV2.
+Kafka broker started (pid 10219), listening on localhost:9092
+12:47:28 INFO BrokerServer: [BrokerServer id=1] Transition from STARTING to STARTED
+
+===== create: $ bin/kafka.sh topics --create --topic transactions --partitions 3 --replication-factor 1  (exit 0)
+Created topic transactions.
+
+===== describe: $ bin/kafka.sh topics --describe --topic transactions  (exit 0)
+Topic: transactions TopicId: _MXekkVDSQe756ipXDQkIw PartitionCount: 3 ReplicationFactor: 1 Configs: min.insync.replicas=1,segment.bytes=67108864
+ Topic: transactions Partition: 0 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+ Topic: transactions Partition: 1 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+ Topic: transactions Partition: 2 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr:
+
+===== produce1: $ sbt "runMain stream.Producer 5000 1 2026-11-29T10:00:00Z"  (exit 0)
+sent key=A0186  -> partition 2, offset     0: {"txn_id":"T1-000001","account_id":"A0186","merchant":"BOOKS-34","category":"ret...
+sent key=A0179  -> partition 1, offset     0: {"txn_id":"T1-000002","account_id":"A0179","merchant":"BOOKS-12","category":"ret...
+sent key=A0193  -> partition 2, offset     1: {"txn_id":"T1-000003","account_id":"A0193","merchant":"GROCER-10","category":"fo...
+sent key=A0075  -> partition 2, offset     2: {"txn_id":"T1-000004","account_id":"A0075","merchant":"CAFE-5","category":"food"...
+sent 5,000 events in 1.7 s; per partition: 0=1540, 1=1752, 2=1708
+
+===== offsets: $ bin/kafka.sh get-offsets --topic transactions  (exit 0)
+transactions:0:1540
+transactions:1:1752
+transactions:2:1708
+
+===== console: $ bin/kafka.sh console-consumer --topic transactions --from-beginning --max-messages 3 --formatter-property print.partition=true --formatter-property print.offset=true --formatter-property print.key=true  (exit 0)
+Partition:0	Offset:0	A0001	{"txn_id":"T1-000005","account_id":"A0001","merchant":"BOOKS-25","category":"retail","amount":227.89,"currency":"EUR","coun
+Partition:0	Offset:1	A0016	{"txn_id":"T1-000006","account_id":"A0016","merchant":"AIRLINE-20","category":"travel","amount":215.77,"currency":"EUR","co
+Partition:0	Offset:2	A0159	{"txn_id":"T1-000008","account_id":"A0159","merchant":"FUEL-36","category":"transport","amount":37.00,"currency":"EUR","cou
+Processed a total of 3 messages
+
+===== consumers: $ sbt "runMain stream.Consumers fraud-checks 1000"  (exit 0)
+consumer-2: first record from partition 2, offset     0, key A0186
+consumer-1: first record from partition 1, offset     0, key A0179
+consumer-2: assigned partitions 2; read 500
+consumer-1: assigned partitions 0, 1; read 500
+
+===== groups: $ bin/kafka.sh consumer-groups --describe --group fraud-checks  (exit 0)
+Consumer group 'fraud-checks' has no active members.
+GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG CONSUMER-ID
+fraud-checks transactions 1 500 4624 4124 -
+fraud-checks transactions 2 500 4429 3929 -
+
+===== first: $ sbt "runMain stream.FirstStream"  (exit 0)
+isStreaming: true
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++---------+------+---------+----------+------+--------+---------------------+
+|partition|offset|txn_id   |account_id|amount|currency|event_time           |
++---------+------+---------+----------+------+--------+---------------------+
+|1        |0     |T1-000002|A0179     |204.17|USD     |2026-11-29 10:00:00.2|
+|1        |1     |T1-000007|A0101     |137.76|EUR     |2026-11-29 10:00:00.7|
++---------+------+---------+----------+------+--------+---------------------+
+only showing top 2 rows
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++---------+------+---------+----------+------+--------+---------------------+
+|partition|offset|txn_id   |account_id|amount|currency|event_time           |
++---------+------+---------+----------+------+--------+---------------------+
+|1        |350   |T1-001057|A0156     |267.66|GBP     |2026-11-29 10:01:45.7|
+|1        |351   |T1-001060|A0124     |76.91 |EUR     |2026-11-29 10:01:46  |
++---------+------+---------+----------+------+--------+---------------------+
+only showing top 2 rows
+-------------------------------------------
+Batch: 2
+-------------------------------------------
++---------+------+---------+----------+------+--------+---------------------+
+|partition|offset|txn_id   |account_id|amount|currency|event_time           |
++---------+------+---------+----------+------+--------+---------------------+
+|1        |700   |T1-002074|A0116     |85.52 |USD     |2026-11-29 10:03:27.4|
+|1        |701   |T1-002076|A0095     |50.79 |EUR     |2026-11-29 10:03:27.6|
++---------+------+---------+----------+------+--------+---------------------+
+only showing top 2 rows
+-------------------------------------------
+Batch: 3
+-------------------------------------------
++---------+------+---------+----------+------+--------+---------------------+
+|partition|offset|txn_id   |account_id|amount|currency|event_time           |
++---------+------+---------+----------+------+--------+---------------------+
+|1        |1050  |T1-003035|A0004     |271.37|EUR     |2026-11-29 10:05:03.5|
+|1        |1051  |T1-003039|A0010     |260.73|EUR     |2026-11-29 10:05:03.9|
++---------+------+---------+----------+------+--------+---------------------+
+only showing top 2 rows
+-------------------------------------------
+Batch: 4
+-------------------------------------------
++---------+------+---------+----------+------+--------+---------------------+
+|partition|offset|txn_id   |account_id|amount|currency|event_time           |
++---------+------+---------+----------+------+--------+---------------------+
+|1        |1400  |T1-003939|A0034     |37.31 |EUR     |2026-11-29 10:06:33.9|
+|1        |1401  |T1-003940|A0056     |118.97|EUR     |2026-11-29 10:06:34  |
++---------+------+---------+----------+------+--------+---------------------+
+only showing top 2 rows
+-------------------------------------------
+Batch: 5
+-------------------------------------------
++---------+------+---------+----------+------+--------+---------------------+
+|partition|offset|txn_id   |account_id|amount|currency|event_time           |
++---------+------+---------+----------+------+--------+---------------------+
+|1        |1749  |T1-004991|A0056     |186.35|EUR     |2026-11-29 10:08:19.1|
+|1        |1750  |T1-004995|A0083     |94.50 |EUR     |2026-11-29 10:08:19.5|
++---------+------+---------+----------+------+--------+---------------------+
+only showing top 2 rows
+-- what each micro-batch did: rows, and the offsets it read (from -> to, per partition)
+batch 0:    999 rows  null -> {"transactions":{"0":308,"1":350,"2":341}}
+batch 1:    998 rows  {"transactions":{"0":308,"1":350,"2":341}} -> {"transactions":{"0":615,"1":700,"2":682}}
+batch 2:    999 rows  {"transactions":{"0":615,"1":700,"2":682}} -> {"transactions":{"0":923,"1":1050,"2":1023}}
+batch 3:    998 rows  {"transactions":{"0":923,"1":1050,"2":1023}} -> {"transactions":{"0":1230,"1":1400,"2":1364}}
+batch 4:    998 rows  {"transactions":{"0":1230,"1":1400,"2":1364}} -> {"transactions":{"0":1538,"1":1749,"2":1705}}
+batch 5:      8 rows  {"transactions":{"0":1538,"1":1749,"2":1705}} -> {"transactions":{"0":1540,"1":1752,"2":1708}}
+
+===== modes: $ sbt "runMain stream.Modes"  (exit 0)
+-- add: events 10:01 and 10:03 (window 10:00)
+  append   emitted: (nothing)
+  update   emitted: 10:00 food n=2 total=30
+  complete emitted: 10:00 food n=2 total=30
+  watermark now: 2026-11-29 09:53
+-- add: event 10:07, and a late 10:02 (within 10 min)
+  append   emitted: (nothing)
+  update   emitted: 10:00 food n=3 total=31 | 10:05 food n=1 total=5
+  complete emitted: 10:00 food n=3 total=31 | 10:05 food n=1 total=5
+  watermark now: 2026-11-29 09:57
+-- add: event 10:21: watermark moves to 10:11, closing window 10:00
+  append   emitted: 10:00 food n=3 total=31 | 10:05 food n=1 total=5
+  update   emitted: 10:20 food n=1 total=7
+  complete emitted: 10:00 food n=3 total=31 | 10:05 food n=1 total=5 | 10:20 food n=1 total=7
+  watermark now: 2026-11-29 10:11
+-- add: a very late 10:04, 17 minutes behind the latest event
+  append   emitted: (nothing)
+  update   emitted: (nothing)
+  complete emitted: 10:00 food n=4 total=131 | 10:05 food n=1 total=5 | 10:20 food n=1 total=7
+  watermark now: 2026-11-29 10:11
+
+===== p1: $ sbt "runMain stream.Pipeline available-now"  (exit 0)
+started  valid (run 81373101)
+started  quarantine (run 693cd0e4)
+started  by_category (run 428b7340)
+progress valid       batch  0:  1,999 rows, 18,127 ms, watermark -
+progress quarantine  batch  0:  1,999 rows, 17,979 ms, watermark -
+progress quarantine  batch  1:  1,999 rows,  3,521 ms, watermark -
+progress by_category batch  0:  1,999 rows, 22,438 ms, watermark 1970-01-01 00:00:00 state rows 15
+progress valid       batch  1:  1,999 rows,  6,016 ms, watermark -
+progress quarantine  batch  2:  1,002 rows,  4,169 ms, watermark -
+stopped  f29e24da
+progress by_category batch  1:  1,999 rows,  3,970 ms, watermark 2026-11-29 09:53:27 state rows 20
+progress valid       batch  2:  1,002 rows,  3,714 ms, watermark -
+stopped  888e07f9
+progress by_category batch  2:  1,002 rows,  2,699 ms, watermark 2026-11-29 09:56:49 state rows 15
+progress by_category batch  3:      0 rows,  1,260 ms, watermark 2026-11-29 09:58:20 state rows 15
+stopped  946fdbb5
+
+===== v1: $ sbt "runMain stream.Verify"  (exit 0)
+on the topic: 5,000   valid: 4,885   quarantined: 115   valid + quarantined = 5,000   RECONCILED
+duplicate txn_ids in valid: 0
++----------------+-----+
+|reason          |count|
++----------------+-----+
+|invalid amount  |35   |
+|malformed       |31   |
+|missing account |28   |
+|unknown currency|21   |
++----------------+-----+
+by_category: 5 closed windows, 41 transactions in them (of 4,885 valid; windows still open stay in state until the watermark passes)
++-------------------+-------------------+---------+------------+-------+
+|window_start       |window_end         |category |transactions|spend  |
++-------------------+-------------------+---------+------------+-------+
+|2026-11-29 09:50:00|2026-11-29 09:55:00|food     |13          |2370.48|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|health   |9           |1621.78|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|retail   |5           |728.71 |
+|2026-11-29 09:50:00|2026-11-29 09:55:00|transport|8           |1247.67|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|travel   |6           |752.39 |
++-------------------+-------------------+---------+------------+-------+
+
+===== produce2: $ sbt "runMain stream.Producer 5000 2 2026-11-29T10:08:20Z"  (exit 0)
+sent key=A0109  -> partition 2, offset  1708: {"txn_id":"T2-000001","account_id":"A0109","merchant":"GROCER-6","category":"foo...
+sent key=A0048  -> partition 2, offset  1709: {"txn_id":"T2-000002","account_id":"A0048","merchant":"GROCER-14","category":"fo...
+sent key=A0068  -> partition 1, offset  1752: {"txn_id":"T2-000003","account_id":"A0068","merchant":"PHARMACY-49","category":"...
+sent key=A0057  -> partition 0, offset  1540: {"txn_id":"T2-000004","account_id":"A0057","merchant":"GROCER-29","category":"fo...
+sent 5,000 events in 1.7 s; per partition: 0=1526, 1=1786, 2=1688
+
+===== crash: $ sbt "runMain stream.Pipeline crash 2"  (runner exit 1, reported by sbt)
+started  valid (run 9a013686)
+started  quarantine (run 368746d4)
+started  by_category (run 856d3c04)
+progress quarantine  batch  3:  1,999 rows, 14,441 ms, watermark -
+progress valid       batch  3:  1,999 rows, 14,640 ms, watermark -
+progress quarantine  batch  4:  1,999 rows,  2,409 ms, watermark -
+progress by_category batch  4:  1,999 rows, 18,832 ms, watermark 2026-11-29 09:58:20 state rows 20
+progress valid       batch  4:  1,999 rows,  4,843 ms, watermark -
+!! simulated crash after 2 micro-batches of 'valid' (JVM halted, no clean shutdown)
+[error] nonzero exit code returned from runner: 1
+[error] Total time: 39 s, completed Nov 29, 2026, 12:53:49 PM
+
+===== ckpt: $ ls checkpoints/*/offsets checkpoints/*/commits; tail -n 1 checkpoints/quarantine/offsets/<latest>  (exit 0)
+-- valid:
+0 1 2 3 4 (offsets)
+0 1 2 3 4 (commits)
+-- quarantine:
+0 1 2 3 4 5 (offsets)
+0 1 2 3 4 (commits)
+-- checkpoints/quarantine/offsets/5:
+{"transactions":{"0":3066,"1":3538,"2":3396}}
+
+===== recover: $ sbt "runMain stream.Pipeline available-now"  (exit 0)
+started  valid (run c6f4827f)
+started  quarantine (run 186ad8f3)
+started  by_category (run 01668c4e)
+progress valid       batch  5:  1,002 rows, 12,098 ms, watermark -
+stopped  888e07f9
+progress quarantine  batch  5:  1,002 rows, 14,126 ms, watermark -
+stopped  f29e24da
+progress by_category batch  5:  1,999 rows, 16,855 ms, watermark 2026-11-29 10:01:42 state rows 20
+progress by_category batch  6:  1,002 rows,  2,725 ms, watermark 2026-11-29 10:05:03 state rows 15
+progress by_category batch  7:      0 rows,  1,349 ms, watermark 2026-11-29 10:06:40 state rows 15
+stopped  946fdbb5
+
+===== v2: $ sbt "runMain stream.Verify"  (exit 0)
+on the topic: 10,000   valid: 9,810   quarantined: 190   valid + quarantined = 10,000   RECONCILED
+duplicate txn_ids in valid: 0
++----------------+-----+
+|reason          |count|
++----------------+-----+
+|invalid amount  |53   |
+|malformed       |51   |
+|missing account |47   |
+|unknown currency|39   |
++----------------+-----+
+by_category: 15 closed windows, 3,033 transactions in them (of 9,810 valid; windows still open stay in state until the watermark passes)
++-------------------+-------------------+---------+------------+-------+
+|window_start       |window_end         |category |transactions|spend  |
++-------------------+-------------------+---------+------------+-------+
+|2026-11-29 09:50:00|2026-11-29 09:55:00|food     |13          |2370.48|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|health   |9           |1621.78|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|retail   |5           |728.71 |
+|2026-11-29 09:50:00|2026-11-29 09:55:00|transport|8           |1247.67|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|travel   |6           |752.39 |
+|2026-11-29 09:55:00|2026-11-29 10:00:00|food     |28          |4755.29|
++-------------------+-------------------+---------+------------+-------+
+only showing top 6 rows
+
+===== live: $ sbt "runMain stream.Pipeline run 110" &      # the pipeline, running, with a 5-second trigger
+sbt "runMain stream.Producer 3000 4 … 50"   # 50 events a second, for a minute  (exit -15)
+# note: The wait loop in the capture matched its own command line; it was stopped by hand after the pipeline finished, and the pipeline's log (/tmp/live.log) was appended here.
+started  valid (run b66b98ea)
+started  quarantine (run 6390bce0)
+started  by_category (run 475d5745)
+progress valid       batch  8:    105 rows, 12,561 ms, watermark -
+progress quarantine  batch  8:    105 rows, 12,553 ms, watermark -
+progress by_category batch 11:    106 rows, 18,199 ms, watermark 2026-11-29 10:11:40 state rows 15
+progress valid       batch  9:    632 rows,  5,879 ms, watermark -
+progress quarantine  batch  9:    633 rows,  6,326 ms, watermark -
+progress valid       batch 10:    293 rows,  3,007 ms, watermark -
+progress by_category batch 12:    912 rows,  4,238 ms, watermark 2026-11-29 10:11:50 state rows 15
+progress quarantine  batch 10:    316 rows,  3,670 ms, watermark -
+progress valid       batch 11:    151 rows,  1,433 ms, watermark -
+progress quarantine  batch 11:    182 rows,  1,210 ms, watermark -
+progress by_category batch 13:    213 rows,  2,158 ms, watermark 2026-11-29 10:13:21 state rows 15
+progress quarantine  batch 12:    119 rows,  1,181 ms, watermark -
+progress valid       batch 12:    174 rows,  1,797 ms, watermark -
+progress by_category batch 14:    124 rows,  2,497 ms, watermark 2026-11-29 10:13:43 state rows 15
+progress valid       batch 13:    250 rows,  3,928 ms, watermark -
+progress quarantine  batch 13:    250 rows,  4,486 ms, watermark -
+progress by_category batch 15:    250 rows,  5,225 ms, watermark 2026-11-29 10:13:55 state rows 15
+progress valid       batch 14:    250 rows,  1,051 ms, watermark -
+progress quarantine  batch 14:    249 rows,  1,410 ms, watermark -
+progress by_category batch 16:    262 rows,  1,627 ms, watermark 2026-11-29 10:14:20 state rows 15
+progress valid       batch 15:    253 rows,  1,442 ms, watermark -
+progress quarantine  batch 15:    255 rows,  1,522 ms, watermark -
+progress by_category batch 17:    241 rows,  2,280 ms, watermark 2026-11-29 10:14:46 state rows 20
+progress valid       batch 16:    247 rows,  1,120 ms, watermark -
+progress quarantine  batch 16:    246 rows,  1,906 ms, watermark -
+progress by_category batch 18:    247 rows,  2,656 ms, watermark 2026-11-29 10:15:10 state rows 15
+progress quarantine  batch 17:    250 rows,    936 ms, watermark -
+progress by_category batch 19:    250 rows,  1,686 ms, watermark 2026-11-29 10:15:35 state rows 15
+progress valid       batch 17:    250 rows,  1,924 ms, watermark -
+progress valid       batch 18:    250 rows,  1,447 ms, watermark -
+progress quarantine  batch 18:    250 rows,  1,706 ms, watermark -
+progress by_category batch 20:    250 rows,  2,183 ms, watermark 2026-11-29 10:16:00 state rows 15
+progress valid       batch 19:    145 rows,  2,116 ms, watermark -
+progress quarantine  batch 19:    145 rows,  2,658 ms, watermark -
+progress by_category batch 21:    145 rows,  3,935 ms, watermark 2026-11-29 10:16:25 state rows 15
+progress by_category batch 22:      0 rows,  1,225 ms, watermark 2026-11-29 10:16:40 state rows 15
+stopped  888e07f9
+stopped  f29e24da
+stopped  946fdbb5
+sent 3,000 events in 60.0 s; per partition: 0=891, 1=1092, 2=1017
+
+===== v3: $ sbt "runMain stream.Verify"  (exit 0)
+on the topic: 16,000   valid: 15,681   quarantined: 319   valid + quarantined = 16,000   RECONCILED
+duplicate txn_ids in valid: 0
++----------------+-----+
+|reason          |count|
++----------------+-----+
+|invalid amount  |85   |
+|malformed       |84   |
+|missing account |82   |
+|unknown currency|68   |
++----------------+-----+
+by_category: 25 closed windows, 8,977 transactions in them (of 15,681 valid; windows still open stay in state until the watermark passes)
++-------------------+-------------------+---------+------------+-------+
+|window_start       |window_end         |category |transactions|spend  |
++-------------------+-------------------+---------+------------+-------+
+|2026-11-29 09:50:00|2026-11-29 09:55:00|food     |13          |2370.48|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|health   |9           |1621.78|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|retail   |5           |728.71 |
+|2026-11-29 09:50:00|2026-11-29 09:55:00|transport|8           |1247.67|
+|2026-11-29 09:50:00|2026-11-29 09:55:00|travel   |6           |752.39 |
+|2026-11-29 09:55:00|2026-11-29 10:00:00|food     |28          |4755.29|
++-------------------+-------------------+---------+------------+-------+
+only showing top 6 rows
+
+===== groups2: $ bin/kafka.sh consumer-groups --list  (exit 0)
+fraud-checks
+
+===== stop: $ bin/stop-kafka.sh  (exit 0)
+Kafka broker stopped
+
+===== start2: $ bin/start-kafka.sh  (exit 0)
+Kafka broker started (pid 25047), listening on localhost:9092
+
+===== delgroup: $ bin/kafka.sh consumer-groups --delete --group fraud-checks >/dev/null 2>&1; true  (exit 0)
+
+
+===== deltopic: $ bin/kafka.sh topics --delete --topic transactions_invalid >/dev/null 2>&1; sleep 3; true  (exit 0)
+
