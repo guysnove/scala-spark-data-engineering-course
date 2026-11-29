@@ -1,0 +1,167 @@
+{
+  "name": "claims",
+  "version": "1.1.0",
+  "description": "Healthcare claims, one row per claim, delivered daily as JSON lines by the claims platform. v1.1 adds an optional claim_type.",
+  "owner": "claims-platform-team",
+  "consumers": [
+    "finance-reporting",
+    "care-quality"
+  ],
+  "primary_key": [
+    "claim_id"
+  ],
+  "fields": [
+    {
+      "name": "claim_id",
+      "type": "string",
+      "required": true,
+      "pattern": "^CL[0-9]{7}$"
+    },
+    {
+      "name": "member_id",
+      "type": "string",
+      "required": true,
+      "pattern": "^M[0-9]{5}$",
+      "references": "members.member_id"
+    },
+    {
+      "name": "provider_id",
+      "type": "string",
+      "required": true,
+      "references": "providers.provider_id"
+    },
+    {
+      "name": "service_date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "received_at",
+      "type": "timestamp",
+      "required": true
+    },
+    {
+      "name": "diagnosis_code",
+      "type": "string",
+      "required": true,
+      "pattern": "^DX-[A-Z]{3}-[0-9]{2}$",
+      "references": "diagnoses.diagnosis_code"
+    },
+    {
+      "name": "billed",
+      "type": "decimal(12,2)",
+      "required": true,
+      "min": 0
+    },
+    {
+      "name": "allowed",
+      "type": "decimal(12,2)",
+      "required": true,
+      "min": 0
+    },
+    {
+      "name": "paid",
+      "type": "decimal(12,2)",
+      "required": true,
+      "min": 0
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "allowed": [
+        "PAID",
+        "DENIED",
+        "PENDING"
+      ]
+    },
+    {
+      "name": "claim_type",
+      "type": "string",
+      "required": false,
+      "allowed": [
+        "PROFESSIONAL",
+        "INSTITUTIONAL"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "name": "paid_le_allowed",
+      "dimension": "accuracy",
+      "severity": "error",
+      "expr": "paid <= allowed"
+    },
+    {
+      "name": "allowed_le_billed",
+      "dimension": "accuracy",
+      "severity": "error",
+      "expr": "allowed <= billed"
+    },
+    {
+      "name": "denied_pays_nothing",
+      "dimension": "consistency",
+      "severity": "error",
+      "expr": "status <> 'DENIED' OR paid = 0"
+    },
+    {
+      "name": "service_not_after_batch",
+      "dimension": "validity",
+      "severity": "error",
+      "expr": "service_date <= DATE'${batch_date}'"
+    },
+    {
+      "name": "received_after_service",
+      "dimension": "consistency",
+      "severity": "warn",
+      "expr": "received_at >= CAST(service_date AS TIMESTAMP)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "member_id_complete",
+      "dimension": "completeness",
+      "metric": "non_null_rate(member_id)",
+      "warn_below": 0.999,
+      "fail_below": 0.99
+    },
+    {
+      "name": "claim_id_unique",
+      "dimension": "uniqueness",
+      "metric": "duplicate_rate(claim_id)",
+      "warn_above": 0.0,
+      "fail_above": 0.005
+    },
+    {
+      "name": "provider_known",
+      "dimension": "integrity",
+      "metric": "orphan_rate(provider_id)",
+      "warn_above": 0.0,
+      "fail_above": 0.01
+    },
+    {
+      "name": "volume",
+      "dimension": "completeness",
+      "metric": "row_count",
+      "fail_below": 15000,
+      "fail_above": 30000
+    },
+    {
+      "name": "fresh",
+      "dimension": "timeliness",
+      "metric": "hours_since_latest(received_at)",
+      "fail_above": 72
+    },
+    {
+      "name": "valid_rate",
+      "dimension": "overall",
+      "metric": "valid_rate",
+      "warn_below": 0.995,
+      "fail_below": 0.97
+    }
+  ],
+  "sla": {
+    "delivery": "daily by 06:00 UTC",
+    "freshness_hours": 72
+  }
+}

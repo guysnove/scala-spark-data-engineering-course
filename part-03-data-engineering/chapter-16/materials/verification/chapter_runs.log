@@ -1,0 +1,224 @@
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 23 s, completed Nov 29, 2026, 2:49:44 AM
+
+===== make: $ sbt "runMain dq.MakeClaims"  (exit 0)
+reference: members 5,000, providers 300, diagnosis codes 40
+batch 2026-11-01: 20,032 claims; batch 2026-11-02: 20,348 claims; batch 2026-11-03: 20,000 claims
+
+===== peek: $ head data/incoming/claims_2026-11-01/…json; head …claims_2026-11-03/…json  (exit 0)
+{"claim_id":"CL0100000","member_id":"M04984","provider_id":"P0128","service_date":"2026-10-25","received_at":"2026-10-27 00:00:00","diagnosis_code":"DX-RES-04","billed":1780.79,"allowed":1424.63,"paid":1282.17,"status":"PAID"}
+{"claim_id":"CL0100001","member_id":"M00020","provider_id":"P0014","service_date":"2026-10-22","received_at":"2026-10-24 00:00:00","diagnosis_code":"DX-RES-03","billed":283.7,"allowed":226.96,"paid":0.0,"status":"DENIED"}
+
+{"claim_id":"CL0300000","patient_id":"M03938","provider_id":"P0068","service_date":"2026-11-01","received_at":"2026-11-03 00:00:00","diagnosis_code":"DX-RES-01","billed":"612.33 EUR","allowed":489.86,"paid":0.0,"status":"DENIED"}
+
+===== profile: $ sbt "runMain dq.Profile"  (exit 0)
+rows: 20,348
++--------------+-----+--------+--------+-------------------+-------------------+
+|column        |nulls|null_pct|distinct|min (as text)      |max (as text)      |
++--------------+-----+--------+--------+-------------------+-------------------+
+|allowed       |0    |0.00    |18662   |100.04             |999.87             |
+|billed        |0    |0.00    |19028   |100.09             |999.62             |
+|claim_id      |0    |0.00    |20051   |CL0200000          |CL0919832          |
+|diagnosis_code|0    |0.00    |42      |DX-CAR-01          |dx res 1           |
+|member_id     |383  |1.88    |4893    |M00001             |M05000             |
+|paid          |0    |0.00    |11199   |0.0                |999.77             |
+|provider_id   |0    |0.00    |301     |P0001              |P9999              |
+|received_at   |0    |0.00    |25      |2026-10-10 00:00:00|2026-11-03 00:00:00|
+|service_date  |0    |0.00    |21      |2026-10-13         |2026-12-02         |
+|status        |0    |0.00    |4       |DENIED             |PENDING            |
++--------------+-----+--------+--------+-------------------+-------------------+
+-- values per status, and diagnosis codes that don't look like DX-AAA-00
++-------+-----+
+|status |count|
++-------+-----+
+|PAID   |11946|
+|DENIED |3994 |
+|PENDING|3986 |
+|PAYED  |422  |
++-------+-----+
++--------------+-----+
+|diagnosis_code|count|
++--------------+-----+
+|dx res 1      |404  |
+|DX-XX-99      |426  |
++--------------+-----+
+-- numbers as text: do they all convert?
++------------------+-------------------+----------------+
+|billed_not_numeric|allowed_not_numeric|paid_not_numeric|
++------------------+-------------------+----------------+
+|                 0|                  0|               0|
++------------------+-------------------+----------------+
+
+===== duplicates: $ sbt "runMain dq.Duplicates"  (exit 0)
+rows 20,348; exact duplicate rows 297; claim_ids with >1 row 297, of which with DIFFERENT content 0
+-- an exact duplicate:
++---------+---------+------------+-------+-------+
+|claim_id |member_id|service_date|billed |status |
++---------+---------+------------+-------+-------+
+|CL0200260|M04482   |2026-10-26  |2018.01|PENDING|
+|CL0200260|M04482   |2026-10-26  |2018.01|PENDING|
++---------+---------+------------+-------+-------+
+-- the same claim under two different claim_ids? (same member, provider, date, diagnosis and amount)
+probable duplicates across keys: 51
++---------+-----------+------------+--------------+-------+----------------------+
+|member_id|provider_id|service_date|diagnosis_code|billed |claim_ids             |
++---------+-----------+------------+--------------+-------+----------------------+
+|NULL     |P0047      |2026-12-02  |DX-INJ-05     |986.68 |[CL0906261, CL0206261]|
+|NULL     |P0221      |2026-10-16  |DX-PRE-02     |736.35 |[CL0208467, CL0908467]|
+|NULL     |P0240      |2026-10-14  |DX-PRE-03     |1211.02|[CL0209642, CL0909642]|
++---------+-----------+------------+--------------+-------+----------------------+
+only showing top 3 rows
+
+===== contractcheck: $ sbt "runMain dq.ContractCheck"  (exit 0)
+claims v1.0.0: 10 fields, 5 rules, 6 checks; owner claims-platform-team; key claim_id
+v1.0.0 -> v1.1.0: COMPATIBLE
+  ok: new optional field claim_type
+v1.0.0 -> v2.0.0: NOT COMPATIBLE
+  BREAKING: field member_id removed or renamed
+  BREAKING: billed type decimal(12,2) -> string
+  BREAKING: new REQUIRED field patient_id
+
+===== test: $ sbt test  (exit 0)
+ValidatorSpec:
+- thresholds: below fail -> FAIL, between -> WARN, above warn -> PASS
+- schema check finds a renamed field
+- compatibility: a new optional field is fine, a renamed field is breaking
+Tests: succeeded 3, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+
+===== p_01: $ sbt "runMain dq.QualityPipeline 2026-11-01"  (exit 0)
+batch 2026-11-01: 20032 rows; contract claims v1.0.0 (owner: claims-platform-team)
+  input 20,032 = valid 19,735 + invalid 265 + exact duplicates removed 32  -> reconciled
++-----------------------+------------+--------+------+----------+
+|rule                   |dimension   |severity|failed|failed_pct|
++-----------------------+------------+--------+------+----------+
+|diagnosis_code_format  |validity    |error   |73    |0.365     |
+|diagnosis_code_exists  |integrity   |error   |73    |0.365     |
+|received_after_service |consistency |warn    |71    |0.355     |
+|provider_id_exists     |integrity   |error   |43    |0.215     |
+|status_allowed         |validity    |error   |42    |0.21      |
+|service_not_after_batch|validity    |error   |42    |0.21      |
+|member_id_required     |completeness|error   |38    |0.19      |
+|paid_le_allowed        |accuracy    |error   |28    |0.14      |
++-----------------------+------------+--------+------+----------+
+  check member_id_complete   completeness  non_null_rate(member_id)             =       0.9981  WARN
+  check claim_id_unique      uniqueness    duplicate_rate(claim_id)             =       0.0016  WARN
+  check provider_known       integrity     orphan_rate(provider_id)             =       0.0022  WARN
+  check volume               completeness  row_count                            =   20032.0000  PASS
+  check fresh                timeliness    hours_since_latest(received_at)      =       6.0000  PASS
+  check valid_rate           overall       valid_rate                           =       0.9868  WARN
+ALERT [WARNING] batch 2026-11-01 published with warnings: member_id_complete=0.9981, claim_id_unique=0.0016, provider_known=0.0022, valid_rate=0.9868
+  published 19,735 rows to silver.claims
+
+===== p_02: $ sbt "runMain dq.QualityPipeline 2026-11-02"  (exit 0)
+batch 2026-11-02: 20348 rows; contract claims v1.0.0 (owner: claims-platform-team)
+  input 20,348 = valid 17,568 + invalid 2,483 + exact duplicates removed 297  -> reconciled
++-----------------------+------------+--------+------+----------+
+|rule                   |dimension   |severity|failed|failed_pct|
++-----------------------+------------+--------+------+----------+
+|diagnosis_code_format  |validity    |error   |824   |4.11      |
+|diagnosis_code_exists  |integrity   |error   |824   |4.11      |
+|received_after_service |consistency |warn    |755   |3.765     |
+|status_allowed         |validity    |error   |417   |2.08      |
+|service_not_after_batch|validity    |error   |385   |1.92      |
+|provider_id_exists     |integrity   |error   |383   |1.91      |
+|member_id_required     |completeness|error   |377   |1.88      |
+|paid_le_allowed        |accuracy    |error   |224   |1.117     |
++-----------------------+------------+--------+------+----------+
+  check member_id_complete   completeness  non_null_rate(member_id)             =       0.9812  FAIL
+  check claim_id_unique      uniqueness    duplicate_rate(claim_id)             =       0.0146  FAIL
+  check provider_known       integrity     orphan_rate(provider_id)             =       0.0191  FAIL
+  check volume               completeness  row_count                            =   20348.0000  PASS
+  check fresh                timeliness    hours_since_latest(received_at)      =       6.0000  PASS
+  check valid_rate           overall       valid_rate                           =       0.8762  FAIL
+ALERT [ERROR] batch 2026-11-02 held back: member_id_complete=0.9812, claim_id_unique=0.0146, provider_known=0.0191, valid_rate=0.8762. Valid rows kept in dq.held for review.
+
+===== p_03: $ sbt "runMain dq.QualityPipeline 2026-11-03"  (exit 0)
+batch 2026-11-03: 20000 rows; contract claims v1.0.0 (owner: claims-platform-team)
+  schema: missing required field 'member_id'
+  schema: unexpected field 'patient_id'
+ALERT [CRITICAL] batch 2026-11-03 breaks contract claims v1.0.0: missing required field 'member_id'; unexpected field 'patient_id'. Nothing loaded; contact claims-platform-team.
+
+===== p_report: $ sbt "runMain dq.QualityPipeline report"  (exit 0)
+-- batches
++----------+-------------------+-----+-----+-------+------------------+
+|batch     |status             |input|valid|invalid|duplicates_removed|
++----------+-------------------+-----+-----+-------+------------------+
+|2026-11-01|PUBLISHED          |20032|19735|265    |32                |
+|2026-11-02|HELD (quality gate)|20348|17568|2483   |297               |
+|2026-11-03|REJECTED (contract)|20000|0    |0      |0                 |
++----------+-------------------+-----+-----+-------+------------------+
+-- check results by batch
++------------------+------------+----+----+
+|check             |dimension   |b1  |b2  |
++------------------+------------+----+----+
+|member_id_complete|completeness|WARN|FAIL|
+|volume            |completeness|PASS|PASS|
+|provider_known    |integrity   |WARN|FAIL|
+|valid_rate        |overall     |WARN|FAIL|
+|fresh             |timeliness  |PASS|PASS|
+|claim_id_unique   |uniqueness  |WARN|FAIL|
++------------------+------------+----+----+
+-- rule failure rates by batch (%)
++-----------------------+------------+--------+------+------+
+|rule                   |dimension   |severity|b1_pct|b2_pct|
++-----------------------+------------+--------+------+------+
+|diagnosis_code_exists  |integrity   |error   |0.365 |4.11  |
+|diagnosis_code_format  |validity    |error   |0.365 |4.11  |
+|received_after_service |consistency |warn    |0.355 |3.765 |
+|status_allowed         |validity    |error   |0.21  |2.08  |
+|service_not_after_batch|validity    |error   |0.21  |1.92  |
+|provider_id_exists     |integrity   |error   |0.215 |1.91  |
+|member_id_required     |completeness|error   |0.19  |1.88  |
+|paid_le_allowed        |accuracy    |error   |0.14  |1.117 |
++-----------------------+------------+--------+------+------+
+-- quarantine examples
++----------+-------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|batch     |errors                                                                                     |raw                                                                                                                                                                                                                               |
++----------+-------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|2026-11-02|[member_id_required, diagnosis_code_format, diagnosis_code_exists, status_allowed]         |{"claim_id":"CL0202484","provider_id":"P0081","service_date":"2026-10-26","received_at":"2026-10-28 00:00:00","diagnosis_code":"dx res 1","billed":"983.14","allowed":"786.51","paid":"0.0","status":"PAYED"}                     |
+|2026-11-02|[provider_id_exists, diagnosis_code_format, diagnosis_code_exists, status_allowed]         |{"claim_id":"CL0209835","member_id":"M01226","provider_id":"P9999","service_date":"2026-10-20","received_at":"2026-10-22 00:00:00","diagnosis_code":"dx res 1","billed":"319.97","allowed":"255.98","paid":"0.0","status":"PAYED"}|
+|2026-11-02|[member_id_required, diagnosis_code_format, diagnosis_code_exists, service_not_after_batch]|{"claim_id":"CL0213969","provider_id":"P0092","service_date":"2026-12-02","received_at":"2026-10-27 00:00:00","diagnosis_code":"dx res 1","billed":"1127.54","allowed":"902.03","paid":"811.83","status":"PAID"}                  |
++----------+-------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+-- alerts
++----------+--------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|batch     |level   |message                                                                                                                                                         |
++----------+--------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|2026-11-01|WARNING |batch 2026-11-01 published with warnings: member_id_complete=0.9981, claim_id_unique=0.0016, provider_known=0.0022, valid_rate=0.9868                           |
+|2026-11-02|ERROR   |batch 2026-11-02 held back: member_id_complete=0.9812, claim_id_unique=0.0146, provider_known=0.0191, valid_rate=0.8762. Valid rows kept in dq.held for review. |
+|2026-11-03|CRITICAL|batch 2026-11-03 breaks contract claims v1.0.0: missing required field 'member_id'; unexpected field 'patient_id'. Nothing loaded; contact claims-platform-team.|
++----------+--------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+===== p_alerts: $ ls data/alerts; cat …_2026-11-02_ERROR.json  (exit 0)
+claims_2026-11-01_WARNING.json
+claims_2026-11-02_ERROR.json
+claims_2026-11-03_CRITICAL.json
+
+{"severity":"ERROR","source":"claims","batch":"2026-11-02","text":"batch 2026-11-02 held back: member_id_complete=0.9812, claim_id_unique=0.0146, provider_known=0.0191, valid_rate=0.8762. Valid rows kept in dq.held for review."}
+
+===== r_repair: $ sbt "runMain dq.Remediation repair"  (exit 0)
+quarantined in batch 2026-11-02: 2,483 rows
+after the agreed corrections: 754 now pass every rule; 1,729 still invalid
+-- why the rest still fail (a row can have several reasons): these need the producer, not a rule
++-----------------------+-----+
+|rule                   |count|
++-----------------------+-----+
+|diagnosis_code_format  |422  |
+|diagnosis_code_exists  |422  |
+|service_not_after_batch|385  |
+|provider_id_exists     |383  |
+|member_id_required     |377  |
+|paid_le_allowed        |224  |
++-----------------------+-----+
+
+===== r_release: $ sbt "runMain dq.Remediation release 2026-11-02"  (exit 0)
+release 2026-11-02: 17,568 rows inserted into silver.claims; silver.claims now 37,303 rows
+release 2026-11-02: 0 rows inserted into silver.claims; silver.claims now 37,303 rows
+
+===== r_constraints: $ sbt "runMain dq.Remediation constraints"  (exit 0)
+writing 20,032 rows, of which 28 break the constraint
+write FAILED: [DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint paid_le_allowed (paid <= allowed) violated by row with values:
+rows in demo.payments: 0  (all or nothing)
+after writing only the rows that pass: 20,004
+
