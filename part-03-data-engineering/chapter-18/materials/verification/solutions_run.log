@@ -1,0 +1,32 @@
+===== s_pointintime: $ sbt "runMain solutions.PointInTime"  (exit 0)
+as of 2026-11-01 23:59:59: history 20,000 claims, snapshot 20,000; differences 0 / 0
+as of 2026-11-02 23:59:59: history 21,897 claims, snapshot 21,897; differences 0 / 0
+as of 2026-11-03 23:59:59: history 23,786 claims, snapshot 23,786; differences 0 / 0
+as of 2026-11-04 23:59:59: history 25,668 claims, snapshot 25,668; differences 0 / 0
+as of 2026-11-05 23:59:59: history 27,548 claims, snapshot 27,548; differences 0 / 0
+
+===== s_ordermatters: $ sbt "runMain solutions.OrderMatters"  (exit 0)
+claims seen in the 3 and 4 Nov files: 14,303; status differs between 'last in file' and 'highest lsn': 1,615
+
+===== s_statusdurations: $ sbt "runMain solutions.StatusDurations"  (exit 0)
++------------+------+--------+
+|final_status|claims|avg_days|
++------------+------+--------+
+|DENIED      |1299  |3.0     |
+|PAID        |4869  |3.0     |
++------------+------+--------+
++-------------------+--------+------------------+
+|claims_with_history|versions|versions_per_claim|
++-------------------+--------+------------------+
+|28000              |51222   |1.83              |
++-------------------+--------+------------------+
+
+===== s_reprocessday: $ sbt "runMain solutions.ReprocessDay"  (exit 0)
+before: [28000,51222,28779327.59]
+batch 2026-11-02: 7,982 events in the file (79 duplicates); ready to apply 7,636; held back 0 (incomplete transactions); late 7636 (older than changes already applied)
+  current (SCD 1): inserted 0, updated 0; skipped 7636 (an equal or newer change is already there)
+  history (SCD 2): inserted 0 versions; updated 0 (closed, or re-split by a late change)
+  progress recorded: 7636 changes applied in batch 2026-11-02
+  reconcile with the source snapshot of 2026-11-02: source 21,897 claims, silver 27,548; rows only in source 12932, only in silver 18583 -> DIFFERENT
+after:  [28000,51222,28779327.59]  -> unchanged
+

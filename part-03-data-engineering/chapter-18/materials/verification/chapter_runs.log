@@ -1,0 +1,170 @@
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 20 s, completed Nov 29, 2026, 5:05:58 AM
+
+===== make: $ sbt "runMain cdc.MakeSource"  (exit 0)
+day 2026-11-01: 20,000 changes committed; file has 20,200 events (200 duplicates); snapshot 20,000 claims
+day 2026-11-02:  8,103 changes committed; file has  7,982 events (79 duplicates); snapshot 21,897 claims
+day 2026-11-03:  8,111 changes committed; file has  8,191 events (81 duplicates); snapshot 23,786 claims
+day 2026-11-04:  7,742 changes committed; file has  8,022 events (79 duplicates, 200 late from 2 Nov, the rest of transaction tx018054); snapshot 25,668 claims
+day 2026-11-05:  7,266 changes committed; file has  7,338 events (72 duplicates); snapshot 27,548 claims
+last lsn 52222; split transaction tx018054 (size 2): 1 event in the 3 Nov file, the rest in the 4 Nov file
+
+===== peek: $ head …day=2026-11-01/events.json; grep -m 1 DENIED …day=2026-11-04/events.json; head …claims_2026-11-01.csv  (exit 0)
+{"lsn":12865,"txn_id":"tx005859","txn_size":1,"commit_ts":"2026-11-01T10:14:00Z","op":"c","claim_id":"CL0011865","member_id":"M01093","provider_id":"P0265","status":"SUBMITTED","amount":1174.01}
+{"lsn":4885,"txn_id":"tx001923","txn_size":3,"commit_ts":"2026-11-01T23:40:00Z","op":"c","claim_id":"CL0003885","member_id":"M04273","provider_id":"P0011","status":"SUBMITTED","amount":1289.16}
+
+{"lsn":44202,"txn_id":"tx021564","txn_size":3,"commit_ts":"2026-11-04T08:48:00Z","op":"u","claim_id":"CL0003918","member_id":"M01811","provider_id":"P0262","status":"DENIED","amount":595.06,"denial_reason":"MISSING_INFO"}
+
+claim_id,member_id,provider_id,status,amount
+CL0000001,M04101,P0105,SUBMITTED,1152.38
+CL0000002,M02271,P0228,SUBMITTED,584.92
+
+===== snapdiff: $ sbt "runMain cdc.SnapshotDiff"  (exit 0)
+snapshots: 1 Nov 20,000 claims, 2 Nov 21,897 claims
++---------+-----+
+|change   |count|
++---------+-----+
+|DELETE   |103  |
+|INSERT   |2000 |
+|UPDATE   |6000 |
+|unchanged|13897|
++---------+-----+
+the change feed for 2 Nov (file of 2 Nov, de-duplicated): 7,903 events
++---+-----+
+|op |count|
++---+-----+
+|c  |1954 |
+|d  |101  |
+|u  |5848 |
++---+-----+
+a snapshot diff needs both full copies and a full comparison every day, and sees only the end-of-day state;
+a watermark on updated_at would also miss every DELETE (a deleted row has no timestamp left to compare).
+
+===== test: $ sbt test  (exit 0)
+CdcSpec:
+- a change delivered twice counts once
+- the latest change wins by lsn, whatever the file order
+- an incomplete transaction is held back
+- a late change is placed in history by lsn, and splits the version around it
+Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+
+===== p_01: $ sbt "runMain cdc.ClaimsCdc process 2026-11-01"  (exit 0)
+batch 2026-11-01: 20,200 events in the file (200 duplicates); ready to apply 20,000; held back 0 (incomplete transactions); late 0 (older than changes already applied)
+  current (SCD 1): inserted 20,000, updated 0; skipped 0 (an equal or newer change is already there)
+  history (SCD 2): inserted 20,000 versions; updated 0 (closed, or re-split by a late change)
+  progress recorded: 20000 changes applied in batch 2026-11-01
+  reconcile with the source snapshot of 2026-11-01: source 20,000 claims, silver 20,000; rows only in source 0, only in silver 0 -> MATCH
+
+===== p_02: $ sbt "runMain cdc.ClaimsCdc process 2026-11-02"  (exit 0)
+batch 2026-11-02: 7,982 events in the file (79 duplicates); ready to apply 7,636; held back 267 (incomplete transactions); late 0 (older than changes already applied)
+  current (SCD 1): inserted 1,884, updated 5,752; skipped 0 (an equal or newer change is already there)
+  history (SCD 2): inserted 7,636 versions; updated 5,752 (closed, or re-split by a late change)
+  progress recorded: 7636 changes applied in batch 2026-11-02
+  reconcile with the source snapshot of 2026-11-02: source 21,897 claims, silver 21,787; rows only in source 461, only in silver 351 -> DIFFERENT
+
+===== p_03crash: $ sbt "runMain cdc.ClaimsCdc process 2026-11-03 --crash"  (exit 0)
+batch 2026-11-03: 8,191 events in the file (81 duplicates); ready to apply 8,109; held back 268 (incomplete transactions); late 0 (older than changes already applied)
+  current (SCD 1): inserted 2,027, updated 6,082; skipped 0 (an equal or newer change is already there)
+  history (SCD 2): inserted 8,109 versions; updated 6,082 (closed, or re-split by a late change)
+[error] nonzero exit code returned from runner: 1
+[error] Total time: 134 s (0:02:14.0), completed Nov 29, 2026, 5:14:54 AM
+
+===== p_03: $ sbt "runMain cdc.ClaimsCdc process 2026-11-03"  (exit 0)
+batch 2026-11-03: 8,191 events in the file (81 duplicates); ready to apply 8,109; held back 268 (incomplete transactions); late 0 (older than changes already applied)
+  current (SCD 1): inserted 0, updated 0; skipped 8109 (an equal or newer change is already there)
+  history (SCD 2): inserted 0 versions; updated 0 (closed, or re-split by a late change)
+  progress recorded: 8109 changes applied in batch 2026-11-03
+  reconcile with the source snapshot of 2026-11-03: source 23,786 claims, silver 23,705; rows only in source 348, only in silver 267 -> DIFFERENT
+
+===== p_03again: $ sbt "runMain cdc.ClaimsCdc process 2026-11-03"  (exit 0)
+batch 2026-11-03: 8,191 events in the file (81 duplicates); ready to apply 0; held back 268 (incomplete transactions); late 0 (older than changes already applied)
+nothing to apply
+
+===== p_hist3: $ sbt "runMain cdc.ClaimsCdc history CL0000095"  (exit 0)
+'Sort ['lsn ASC NULLS FIRST], true
++- 'Project [lsn#1L, op#5, status#7, amount#2, 'denial_reason, valid_from#8, valid_to#9, is_current#10]
+   +- Filter (claim_id#0 = CL0000095)
+      +- SubqueryAlias spark_catalog.silver.claims_history
+         +- Relation spark_catalog.silver.claims_history[claim_id#0,lsn#1L,amount#2,commit_ts#3,member_id#4,op#5,provider_id#6,status#7,valid_from#8,valid_to#9,is_current#10,is_deleted#11] parquet
+[error] nonzero exit code returned from runner: 1
+[error] Total time: 23 s, completed Nov 29, 2026, 5:19:53 AM
+
+===== p_04: $ sbt "runMain cdc.ClaimsCdc process 2026-11-04"  (exit 0)
+schema evolution: bronze.cdc_events gained denial_reason
+batch 2026-11-04: 8,022 events in the file (79 duplicates); ready to apply 8,211; held back 0 (incomplete transactions); late 467 (older than changes already applied)
+  current (SCD 1): inserted 2,089, updated 5,921; skipped 105 (an equal or newer change is already there)
+  history (SCD 2): inserted 8,211 versions; updated 6,007 (closed, or re-split by a late change)
+  progress recorded: 8211 changes applied in batch 2026-11-04
+  reconcile with the source snapshot of 2026-11-04: source 25,668 claims, silver 25,668; rows only in source 0, only in silver 0 -> MATCH
+
+===== p_hist4: $ sbt "runMain cdc.ClaimsCdc history CL0000095"  (exit 0)
++-----+---+-----------+------+-------------+-------------------+-------------------+----------+
+|lsn  |op |status     |amount|denial_reason|valid_from         |valid_to           |is_current|
++-----+---+-----------+------+-------------+-------------------+-------------------+----------+
+|1095 |c  |SUBMITTED  |250.05|NULL         |2026-11-01 08:58:00|2026-11-02 16:32:00|false     |
+|24102|u  |ADJUDICATED|250.05|NULL         |2026-11-02 16:32:00|2026-11-03 07:51:00|false     |
+|33674|u  |DENIED     |250.05|NULL         |2026-11-03 07:51:00|NULL               |true      |
++-----+---+-----------+------+-------------+-------------------+-------------------+----------+
+
+===== p_05: $ sbt "runMain cdc.ClaimsCdc process 2026-11-05"  (exit 0)
+batch 2026-11-05: 7,338 events in the file (72 duplicates); ready to apply 7,266; held back 0 (incomplete transactions); late 0 (older than changes already applied)
+  current (SCD 1): inserted 2,000, updated 5,266; skipped 0 (an equal or newer change is already there)
+  history (SCD 2): inserted 7,266 versions; updated 5,266 (closed, or re-split by a late change)
+  progress recorded: 7266 changes applied in batch 2026-11-05
+  reconcile with the source snapshot of 2026-11-05: source 27,548 claims, silver 27,548; rows only in source 0, only in silver 0 -> MATCH
+
+===== p_verify: $ sbt "runMain cdc.Verify"  (exit 0)
+full recompute: latest change per claim         35.99 s
+current: incremental 28,000 rows, full recompute 28,000 rows; differences 0 / 0
+history: incremental 51,222 versions, full recompute 51,222; differences 0 / 0
+-- the batches (ops.cdc_batches)
++----------+--------------+----------+-------+----+----+----------------+---------------+----------------+---------------+
+|batch     |events_in_file|duplicates|applied|held|late|current_inserted|current_updated|history_inserted|history_updated|
++----------+--------------+----------+-------+----+----+----------------+---------------+----------------+---------------+
+|2026-11-01|20200         |200       |20000  |0   |0   |20000           |0              |20000           |0              |
+|2026-11-02|7982          |79        |7636   |267 |0   |1884            |5752           |7636            |5752           |
+|2026-11-03|8191          |81        |8109   |268 |0   |0               |0              |0               |0              |
+|2026-11-04|8022          |79        |8211   |0   |467 |2089            |5921           |8211            |6007           |
+|2026-11-05|7338          |72        |7266   |0   |0   |2000            |5266           |7266            |5266           |
++----------+--------------+----------+-------+----+----+----------------+---------------+----------------+---------------+
+
+===== p_maint: $ sbt "runMain cdc.Maintenance"  (exit 0)
+-- every MERGE writes new files; small batches leave many small files
+silver.claims_current       1 files,     573 KB
+silver.claims_history       2 files,   1,387 KB
+-- time travel: the current table after each version (every MERGE is a version)
++-------+----------------------+---------------------+--------------------+
+|version|operation             |numTargetRowsInserted|numTargetRowsUpdated|
++-------+----------------------+---------------------+--------------------+
+|0      |CREATE TABLE AS SELECT|NULL                 |NULL                |
+|1      |MERGE                 |20000                |0                   |
+|2      |MERGE                 |1884                 |5752                |
+|3      |MERGE                 |2027                 |6082                |
+|4      |MERGE                 |0                    |0                   |
+|5      |MERGE                 |2089                 |5921                |
+|6      |MERGE                 |2000                 |5266                |
++-------+----------------------+---------------------+--------------------+
+-- CL0000007 as of version 1 (after the first batch) and now
++---------+---------+---------+------+-----+
+|as_of    |claim_id |status   |amount|lsn  |
++---------+---------+---------+------+-----+
+|version 1|CL0000007|SUBMITTED|392.48|1007 |
+|now      |CL0000007|PAID     |392.48|48543|
++---------+---------+---------+------+-----+
++-------------+---------------+
+|numFilesAdded|numFilesRemoved|
++-------------+---------------+
+|1            |2              |
++-------------+---------------+
+OPTIMIZE silver.claims_history                   9.60 s
+after OPTIMIZE: 1 files, 1,172 KB (the old files stay on disk until VACUUM)
+Deleted 11 files and directories in a total of 1 directories.
++-------------------------------------------------------------------------------------+
+|path                                                                                 |
++-------------------------------------------------------------------------------------+
+|file:/home/claude/course3/ws/ch18/claims-cdc/spark-warehouse/silver.db/claims_history|
++-------------------------------------------------------------------------------------+
+VACUUM removed files no longer referenced; time travel to versions before it is no longer possible. The default keeps 7 days.
+
