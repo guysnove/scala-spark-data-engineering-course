@@ -1,0 +1,16 @@
+# Real output captured 29 Nov 2026 (Kafka 4.4.0 single-node KRaft; Spark 4.2.1 local[2]; Delta Lake 4.4.1). Log noise filtered; Monitor runs filtered to alert/retry/batch lines.
+
+===== s_late: $ sbt "runMain solutions.LateData"  (exit 0)
+watermark 1 minute  : counted 17,840 in closed windows; 121 rows dropped as too late; peak state rows 2,902
+watermark 10 minutes: counted 12,051 in closed windows; 0 rows dropped as too late; peak state rows 13,224
+(valid, de-duplicated transactions in the table: 17,963; windows still open are not yet counted)
+
+===== s_idem: $ sbt "runMain solutions.Idempotency"  (exit 0)
+append after write 1: 10 rows, 10 distinct alerts
+append after write 2: 20 rows, 10 distinct alerts
+merge  after write 1: 10 rows, 10 distinct alerts
+merge  after write 2: 10 rows, 10 distinct alerts
+
+===== s_growth: $ sbt "runMain solutions.StateGrowth"  (exit 0)
+dropDuplicates (no watermark)    state rows after each batch: 2,902 -> 5,833 -> 8,756 -> 11,677 -> 14,617 -> 17,538 -> 17,963
+dropDuplicatesWithinWatermark    state rows after each batch: 2,902 -> 5,833 -> 8,756 -> 11,648 -> 13,224 -> 13,161 -> 10,598
