@@ -1,0 +1,373 @@
+# Real output captured 29 Nov 2026 (Spark 4.2.1, local[2]). Spark/sbt log noise filtered; long plan lines shortened (file paths, plan ids). Exit codes in brackets.
+
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 24 s, completed Nov 29, 2026, 11:19:01 AM
+
+===== make: $ sbt "runMain opt.MakeData"  (exit 0)
+data/claims           3,000,000 rows  231.7 MB
+data/claims_sorted    3,000,000 rows  242.8 MB
+data/providers            2,000 rows  0.0 MB
+data/members             50,000 rows  0.2 MB
+
+===== plans: $ sbt "runMain opt.Plans"  (exit 0)
+== 1. parsed logical plan (unresolved: names are just text)
+'Aggregate ['p.region], ['p.region, 'count(1) AS claims#13, 'sum('c.amount) AS paid#14]
++- 'Filter ((('c.status = PAID) AND ('c.service_date >= 2026-01-01)) AND ((1 + 1) = 2))
+   +- 'Join Inner, ('c.provider_id = 'p.provider_id)
+      :- 'SubqueryAlias c
+      :  +- 'UnresolvedRelation [claims], [], false
+      +- 'SubqueryAlias p
+         +- 'UnresolvedRelation [providers], [], false
+== 2. analyzed logical plan (resolved against the catalog: columns, types, ids)
+Aggregate [region#11], [region#11, count(1) AS claims#13L, sum(amount#4) AS paid#14]
++- Filter (((status#6 = PAID) AND (service_date#3 >= 2026-01-01)) AND ((1 + 1) = 2))
+   +- Join Inner, (provider_id#2 = provider_id#9)
+      :- SubqueryAlias c
+      :  +- SubqueryAlias claims
+      :     +- View (`claims`, [claim_id#0, member_id#1, provider_id#2, service_date#3, amount#4, category#5, status#6, diagnosis_code#7, notes#8])
+      :        +- Relation [claim_id#0,member_id#1,provider_id#2,service_date#3,amount#4,category#5,status#6,diagnosis_code#7,notes#8] parquet
+      +- SubqueryAlias p
+         +- SubqueryAlias providers
+            +- View (`providers`, [provider_id#9, name#10, region#11, network#12])
+               +- Relation [provider_id#9,name#10,region#11,network#12] parquet
+== 3. optimized logical plan (after Catalyst's rules)
+Aggregate [region#11], [region#11, count(1) AS claims#13L, sum(amount#4) AS paid#14]
++- Project [amount#4, region#11]
+   +- Join Inner, (provider_id#2 = provider_id#9)
+      :- Project [provider_id#2, amount#4]
+      :  +- Filter (((isnotnull(status#6) AND isnotnull(service_date#3)) AND ((status#6 = PAID) AND (service_date#3 >= 2026-01-01))) AND isnotnull(provider_id#2))
+      :     +- Relation [claim_id#0,member_id#1,provider_id#2,service_date#3,amount#4,category#5,status#6,diagnosis_code#7,notes#8] parquet
+      +- Project [provider_id#9, region#11]
+         +- Filter isnotnull(provider_id#9)
+            +- Relation [provider_id#9,name#10,region#11,network#12] parquet
+== 4. physical plan (how it will run)
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[region#11], functions=[count(1), sum(amount#4)], output=[region#11, claims#13L, paid#14])
+   +- Exchange hashpartitioning(region#11, 8), ENSURE_REQUIREMENTS
+      +- HashAggregate(keys=[region#11], functions=[partial_count(1), partial_sum(amount#4)], output=[region#11, count#20L, sum#21, isEmpty#22])
+         +- Project [amount#4, region#11]
+            +- BroadcastHashJoin [provider_id#2], [provider_id#9], Inner, BuildRight, false, false
+               :- Project [provider_id#2, amount#4]
+               :  +- Filter ((((isnotnull(status#6) AND isnotnull(service_date#3)) AND (status#6 = PAID)) AND (service_date#3 >= 2026-01-01)) AND isnotnull(provider_id#2))
+               :     +- FileScan parquet [provider_id#2,service_date#3,amount#4,status#6] Batched: true, DataFilters: [isnotnull(status#6), isnotnull(service_date#3), (status#6 = PAID), (service_date#3 >= 2026-01-01..., Format: Parquet, Location: [data/claims], PartitionFilters: [], PushedFilters: [IsNotNull(status), IsNotNull(service_date), EqualTo(status,PAID), GreaterThanOrEqual(service_dat..., ReadSchema: struct<provider_id:string,service_date:date,amount:decimal(10,2),status:string>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false)
+                  +- Filter isnotnull(provider_id#9)
+                     +- FileScan parquet [provider_id#9,region#11] Batched: true, DataFilters: [isnotnull(provider_id#9)], Format: Parquet, Location: [data/providers], PartitionFilters: [], PushedFilters: [IsNotNull(provider_id)], ReadSchema: struct<provider_id:string,region:string>
+== the analyzer rejects what it can't resolve
+[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `regoin` cannot be resolved. Did you mean one of the following? [`region
+== explain("formatted"): the physical plan as a numbered outline
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- HashAggregate (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Project (8)
+            +- BroadcastHashJoin Inner BuildRight (7)
+               :- Project (3)
+               :  +- Filter (2)
+               :     +- Scan parquet  (1)
+               +- BroadcastExchange (6)
+                  +- Filter (5)
+                     +- Scan parquet  (4)
+(1) Scan parquet 
+Output [4]: [provider_id#2, service_date#3, amount#4, status#6]
+Batched: true
+Location: [data/claims]
+PushedFilters: [IsNotNull(status), IsNotNull(service_date), EqualTo(status,PAID), GreaterThanOrEqual(service_date,2026-01-01), IsNotNull(provider_id)]
+ReadSchema: struct<provider_id:string,service_date:date,amount:decimal(10,2),status:string>
+(2) Filter
+Input [4]: [provider_id#2, service_date#3, amount#4, status#6]
+Condition : ((((isnotnull(status#6) AND isnotnull(service_date#3)) AND (status#6 = PAID)) AND (service_date#3 >= 2026-01-01)) AND isnotnull(provider_id#2))
+(3) Project
+Output [2]: [provider_id#2, amount#4]
+Input [4]: [provider_id#2, service_date#3, amount#4, status#6]
+(4) Scan parquet 
+Output [2]: [provider_id#9, region#11]
+Batched: true
+Location: [data/providers]
+PushedFilters: [IsNotNull(provider_id)]
+ReadSchema: struct<provider_id:string,region:string>
+(5) Filter
+Input [2]: [provider_id#9, region#11]
+Condition : isnotnull(provider_id#9)
+(6) BroadcastExchange
+Input [2]: [provider_id#9, region#11]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false)
+(7) BroadcastHashJoin
+Left keys [1]: [provider_id#2]
+Right keys [1]: [provider_id#9]
+Join type: Inner
+Join condition: None
+(8) Project
+Output [2]: [amount#4, region#11]
+Input [4]: [provider_id#2, amount#4, provider_id#9, region#11]
+(9) HashAggregate
+Input [2]: [amount#4, region#11]
+Keys [1]: [region#11]
+Functions [2]: [partial_count(1), partial_sum(amount#4)]
+Aggregate Attributes [3]: [count#17L, sum#18, isEmpty#19]
+Results [4]: [region#11, count#20L, sum#21, isEmpty#22]
+(10) Exchange
+Input [4]: [region#11, count#20L, sum#21, isEmpty#22]
+Arguments: hashpartitioning(region#11, 8), ENSURE_REQUIREMENTS
+(11) HashAggregate
+Input [4]: [region#11, count#20L, sum#21, isEmpty#22]
+Keys [1]: [region#11]
+Functions [2]: [count(1), sum(amount#4)]
+Aggregate Attributes [2]: [count(1)#15L, sum(amount#4)#16]
+Results [3]: [region#11, count(1)#15L AS claims#13L, sum(amount#4)#16 AS paid#14]
+(12) AdaptiveSparkPlan
+Output [3]: [region#11, claims#13L, paid#14]
+Arguments: isFinalPlan=false
++------+------+------------+
+|region|claims|        paid|
++------+------+------------+
+| North|114170|116190482.25|
+|  East|113644|116064305.94|
+| South|113680|116009595.23|
+| Coast|113624|115816117.41|
+|  West|113493|115485176.86|
+|Valley|113668|116075905.75|
++------+------+------------+
+
+===== rules: $ sbt "runMain opt.Rules"  (exit 0)
+-- 1. constant folding and boolean simplification
+  +- Filter ((cast(amount as decimal(12,2)) > cast(cast((10 * 100) as decimal(10,0)) as decimal(12,2))) AND true)
+  +- Filter (isnotnull(amount) AND (amount > 1000.00))
+-- 2. predicate pushdown: a filter written after a join is moved below it, and into the Parquet scan
+  Filter ((service_date = cast(2026-10-01 as date)) AND (region = North))
+  +- Join Inner, (provider_id = provider_id)
+  after optimization:
+  +- *(2) BroadcastHashJoin [provider_id], [provider_id], Inner, BuildRight, false, false
+  :     +- FileScan parquet [claim_id,member_id,provider_id,service_date,amount,category,status,diagnosis_code,notes] Batched: true, DataFilters: [isnot
+  +- FileScan parquet [provider_id,name,region,network] Batched: true, DataFilters: [isnotnull(region), (region = North), isnotnull(provider_id)], Forma
+-- 3. column pruning: only the columns the query needs are read
+  +- FileScan parquet [amount,category] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/course3/
+-- what pushdown saves: a one-day filter on the date-sorted copy (row groups carry min/max statistics)
+Parquet filter pushdown on           runs: 1.5, 1.8, 2.3      min   1.5 s   median   1.8 s
+Parquet filter pushdown off          runs: 1.3, 1.4, 1.9      min   1.3 s   median   1.4 s
+-- what pruning saves: the same sum, reading 1 column vs touching all 9 (claims has a wide notes column)
+sum(amount): 1 column read           runs: 1.2, 1.5, 2.0      min   1.2 s   median   1.5 s
+the same, touching all 9 columns     runs: 8.9, 9.7, 11.6     min   8.9 s   median   9.7 s
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+Parquet filter pushdown on              1.8    1      2    64      13,966    0.0 MB   0.0 MB   0.3
+Parquet filter pushdown off             1.4    1      2    64   3,000,000    0.0 MB   0.0 MB   0.0
+sum(amount): 1 column read              1.5    1      2    61   3,000,000    0.0 MB   0.0 MB   0.4
+the same, touching all 9 columns        9.7    1      2    61   3,000,000    0.0 MB   0.0 MB   1.6
+-- the rules that fired: the optimizer's batches, as Spark reports them
+  org.apache.spark.sql.catalyst.optimizer.ColumnPruning 77597600 / 168030420 13 / 92
+  org.apache.spark.sql.catalyst.optimizer.ConstantFolding 32417260 / 50700714 10 / 73
+  org.apache.spark.sql.catalyst.optimizer.PushDownPredicates 6766468 / 14924315 2 / 92
+  org.apache.spark.sql.catalyst.optimizer.BooleanSimplification 3645453 / 12699107 1 / 73
+
+===== stats: $ sbt "runMain opt.Stats"  (exit 0)
+-- no statistics, CBO off: sizes from file sizes; a filter doesn't change the estimate
+  Join Inner, (provider_id = provider_id)                                size 105567723329440302  rows         ?
+  Join Inner, (member_id = member_id)                                    size 16642747838268  rows         ?
+  Filter (isnotnull(member_id) AND isnotnull(provider_id))               size      242960179  rows         ?
+  Relation spark_catalog.lake.claims[claim_id,member_id,provider_id,serv size      242960179  rows         ?
+  Filter ((isnotnull(birth_year) AND (birth_year < 1950)) AND isnotnull( size         228333  rows         ?
+  Relation spark_catalog.lake.members[member_id,plan,birth_year] parquet size         228333  rows         ?
+  Filter ((isnotnull(region) AND (region = North)) AND isnotnull(provide size          19937  rows         ?
+  Relation spark_catalog.lake.providers[provider_id,name,region,network] size          19937  rows         ?
++----------+-------------------+-------+
+|col_name  |data_type          |comment|
++----------+-------------------+-------+
+|Statistics|19937 bytes, 0 rows|       |
++----------+-------------------+-------+
+-- after ANALYZE TABLE ... COMPUTE STATISTICS FOR ALL COLUMNS
++----------+----------------------+-------+
+|col_name  |data_type             |comment|
++----------+----------------------+-------+
+|Statistics|19937 bytes, 2000 rows|       |
++----------+----------------------+-------+
++--------------+----------+
+|info_name     |info_value|
++--------------+----------+
+|col_name      |birth_year|
+|data_type     |bigint    |
+|comment       |NULL      |
+|min           |1940      |
+|max           |2009      |
+|num_nulls     |0         |
+|distinct_count|73        |
+|avg_col_len   |8         |
+|max_col_len   |8         |
+|histogram     |NULL      |
++--------------+----------+
+-- with statistics, CBO on: row counts, and filter selectivity from column statistics
+  Join Inner, (provider_id = provider_id)                                size       42268863  rows    485849
+  Join Inner, (member_id = member_id)                                    size       41321430  rows    459127
+  Filter (isnotnull(member_id) AND isnotnull(provider_id))               size      645000000  rows   3000000
+  Relation spark_catalog.lake.claims[claim_id,member_id,provider_id,serv size      645000000  rows   3000000
+  Filter ((isnotnull(birth_year) AND (birth_year < 1950)) AND isnotnull( size         384091  rows      7247
+  Relation spark_catalog.lake.members[member_id,plan,birth_year] parquet size        2650000  rows     50000
+  Filter ((isnotnull(region) AND (region = North)) AND isnotnull(provide size          33200  rows       400
+  Relation spark_catalog.lake.providers[provider_id,name,region,network] size         166000  rows      2000
+-- join order, CBO off vs on
+cbo = false
+  +- Join Inner, (provider_id = provider_id)
+  :  +- Join Inner, (member_id = member_id)
+cbo = true
+  +- Join Inner, (provider_id = provider_id)
+  :  +- Join Inner, (member_id = member_id)
++------+------+------+-----------+
+|  plan|region|claims|       paid|
++------+------+------+-----------+
+|BRONZE| North| 23915|24455705.44|
+|  GOLD| North| 23963|24414228.97|
+|SILVER| North| 23816|24273523.58|
++------+------+------+-----------+
+
+===== joins: $ sbt "runMain opt.Joins"  (exit 0)
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+default, no hint                       12.2    3      5    80   3,050,000    0.0 MB   0.0 MB   1.2
+   strategy: BroadcastHashJoin
+hint: broadcast                         8.0    3      5    80   3,050,000    0.0 MB   0.0 MB   0.8
+   strategy: BroadcastHashJoin
+hint: merge (sort-merge)               14.2    2      6    88   3,050,000   34.4 MB   0.0 MB   0.7
+   strategy: SortMergeJoin
+hint: shuffle_hash                      8.4    2      6    88   3,050,000   34.4 MB   0.0 MB   0.8
+   strategy: ShuffledHashJoin
+threshold -1, no hint                   7.2    2      6    88   3,050,000   34.4 MB   0.0 MB   0.4
+   strategy: SortMergeJoin
+same answer from all five: true
+-- a non-equi join: no key to hash or sort on
+  *(1) BroadcastNestedLoopJoin BuildRight, Inner, ((cast(amount as decimal(12,2)) >= cast(lo as decimal(12,2))) AND (cast(amount as decimal(12,2)) < cas
++------+-------+
+|  band|  count|
++------+-------+
+| large| 781597|
+|medium|1499139|
+| small| 719264|
++------+-------+
+
+===== aqe: $ sbt "runMain opt.Aqe"  (exit 0)
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+AQE false                              22.2    2      6   150   6,000,000   47.3 MB   0.0 MB   1.4
+   plan (AQE false):
+  +- Exchange rangepartitioning(category ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS
+  +- Exchange hashpartitioning(category, 8), ENSURE_REQUIREMENTS
+  +- *(5) SortMergeJoin [member_id], [member_id], Inner
+  :  +- Exchange hashpartitioning(member_id, 8), ENSURE_REQUIREMENTS
+  +- Exchange hashpartitioning(member_id, 8), ENSURE_REQUIREMENTS
+AQE true                               12.0    7      7   127   6,000,000   47.2 MB   0.0 MB   0.9
+   plan (AQE true):
+  AdaptiveSparkPlan isFinalPlan=true
+  +- AQEShuffleRead coalesced
+  +- Exchange rangepartitioning(category ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS
+  +- AQEShuffleRead coalesced
+  +- Exchange hashpartitioning(category, 8), ENSURE_REQUIREMENTS
+  +- *(4) BroadcastHashJoin [member_id], [member_id], Inner, BuildRight, false, false
+  :- AQEShuffleRead local
+  :     +- Exchange hashpartitioning(member_id, 8), ENSURE_REQUIREMENTS
+  +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false)
+  +- AQEShuffleRead coalesced
+  +- Exchange hashpartitioning(member_id, 8), ENSURE_REQUIREMENTS
+same answer: true
+[Cardiology,15139,15661662.85]
+[Imaging,15122,15555197.26]
+[Oncology,14906,15416378.74]
+[Orthopedics,14958,15487980.36]
+[Pharmacy,14981,15432905.40]
+[Primary care,15250,15879776.34]
+
+===== mem_java: $ sbt "runMain opt.Memory java"  (exit 0)
+serializer: JavaSerializer; storage memory available: 1048.8 MB (heap 2048.0 MB)
+-- the same 3,000,000 rows (5 columns), stored different ways; Parquet on disk: see make-data
+DataFrame cache() (columnar, compressed)     in memory   109.1 MB   on disk    0.0 MB
+DataFrame persist(DISK_ONLY)                 in memory     0.0 MB   on disk  108.9 MB
+RDD of case classes, MEMORY_ONLY (objects)   in memory   799.9 MB   on disk    0.0 MB
+RDD of case classes, MEMORY_ONLY_SER (java)  in memory   296.9 MB   on disk    0.0 MB
+-- reusing a result three times: recompute vs cache
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+no cache, 3 actions                    35.8    9      9   191   9,000,000   86.2 MB   0.0 MB   1.9
+cached, then 3 actions                 13.7    8      8    95   3,000,096   44.0 MB   0.0 MB   1.5
+-- garbage collection: a job that keeps 3 million objects alive vs one that streams them
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+RDD of objects, cached, counted twice    9.7    2      2   120   6,000,000    0.0 MB   0.0 MB   4.2
+DataFrame, no cache, same two actions    2.6    4      4   122   6,000,000    0.0 MB   0.0 MB   0.1
+
+===== mem_kryo: $ sbt "runMain opt.Memory kryo"  (exit 0)
+serializer: KryoSerializer; storage memory available: 1048.8 MB (heap 2048.0 MB)
+-- the same 3,000,000 rows (5 columns), stored different ways; Parquet on disk: see make-data
+DataFrame cache() (columnar, compressed)     in memory   109.1 MB   on disk    0.0 MB
+DataFrame persist(DISK_ONLY)                 in memory     0.0 MB   on disk  108.8 MB
+RDD of case classes, MEMORY_ONLY (objects)   in memory   799.9 MB   on disk    0.0 MB
+RDD of case classes, MEMORY_ONLY_SER (kryo)  in memory   135.0 MB   on disk    0.0 MB
+-- reusing a result three times: recompute vs cache
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+no cache, 3 actions                    39.2    9      9   191   9,000,000   86.2 MB   0.0 MB   1.7
+cached, then 3 actions                 14.3    8      8    95   3,000,096   44.0 MB   0.0 MB   2.0
+-- garbage collection: a job that keeps 3 million objects alive vs one that streams them
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+RDD of objects, cached, counted twice   11.8    2      2   120   6,000,000    0.0 MB   0.0 MB   5.9
+DataFrame, no cache, same two actions    3.9    4      4   122   6,000,000    0.0 MB   0.0 MB   0.4
+
+===== lineage: $ sbt "runMain opt.Lineage"  (exit 0)
+no checkpoint               25.3 s  total score 36583901.42
+   i=25 nodes= 28 plan=  671 ms   i=50 nodes= 53 plan=   75 ms   i=75 nodes= 78 plan=   99 ms   i=100 nodes=103 plan=   92 ms
+   i=125 nodes=128 plan=   99 ms   i=150 nodes=153 plan=  132 ms   i=175 nodes=178 plan=  206 ms   i=200 nodes=203 plan=  161 ms
+checkpoint every 25         22.7 s  total score 36583901.42
+   i=25 nodes=  2 plan=   39 ms   i=50 nodes=  2 plan=    4 ms   i=75 nodes=  2 plan=   25 ms   i=100 nodes=  2 plan=   10 ms
+   i=125 nodes=  2 plan=    7 ms   i=150 nodes=  2 plan=    7 ms   i=175 nodes=  2 plan=    3 ms   i=200 nodes=  2 plan=    9 ms
+localCheckpoint every 25    13.4 s  total score 36583901.42
+   i=25 nodes=  2 plan=    3 ms   i=50 nodes=  2 plan=    8 ms   i=75 nodes=  2 plan=    3 ms   i=100 nodes=  2 plan=    7 ms
+   i=125 nodes=  2 plan=   12 ms   i=150 nodes=  2 plan=    6 ms   i=175 nodes=  2 plan=   21 ms   i=200 nodes=  2 plan=    8 ms
+
+===== oom_collect: $ bin/run-with-heap.sh 1g opt.Oom collect  (exit 0)
+mode collect, heap 1024.0 MB
+FAILED: OutOfMemoryError: Java heap space
+
+===== oom_guard: $ bin/run-with-heap.sh 1g opt.Oom guard  (exit 0)
+mode guard, heap 1024.0 MB
+16:36:08 ERROR TaskSetManager: Total size of serialized results of 10 tasks (55.4 MiB) is bigger than spark.driver.maxResultSize (32.0 MiB)
+16:36:08 ERROR TaskSetManager: Total size of serialized results of 11 tasks (55.4 MiB) is bigger than spark.driver.maxResultSize (32.0 MiB)
+FAILED: SparkException: Job aborted due to stage failure: Total size of serialized results of 10 tasks (55.4 MiB) is bigger than spark.driver.maxResultSize (32.0 MiB)
+
+===== oom_iterator: $ bin/run-with-heap.sh 1g opt.Oom iterator  (exit 0)
+mode iterator, heap 1024.0 MB
+streamed 3,000,000 rows through the driver, total 3061752951.79
+
+===== oom_write: $ bin/run-with-heap.sh 1g opt.Oom write  (exit 0)
+mode write, heap 1024.0 MB
+written by the executors; nothing collected
+
+===== diagnose: $ sbt "runMain opt.Diagnose"  (exit 0)
+-- inefficient: an RDD of objects as the source (every column), two sort-merge joins; the UDF filter is pushed down, but not into a scan
+  +- *(9) SortMergeJoin [provider_id], [provider_id], Inner
+  :        +- *(5) SortMergeJoin [member_id], [member_id], Inner
+  :           :     +- *(1) Filter (UDF(status, service_date) AND (isnotnull(member_id) AND isnotnull(provider_id)))
+  :           :        +- *(1) SerializeFromObject [static_invoke(UTF8String.fromString(invoke(knownnotnull(assertnotnull(input[0, opt.ClaimRow, true]))
+  :           :           +- Scan[obj]
+  :                 +- *(3) Filter isnotnull(member_id)
+  :                       +- FileScan parquet [member_id,plan,birth_year] Batched: true, DataFilters: [isnotnull(member_id)], Format: Parquet, Location:
+  +- *(7) Filter isnotnull(provider_id)
+  +- FileScan parquet [provider_id,name,region,network] Batched: true, DataFilters: [isnotnull(provider_id)], Format: Parquet, Location: InMemoryFileInd
+-- optimized: filters pushed into the Parquet scan, 6 of 9 columns read, broadcast join
+  +- BroadcastHashJoin [member_id], [member_id], Inner, BuildRight, false, false
+  :     +- FileScan parquet [member_id,provider_id,service_date,amount,category,status] Batched: true, DataFilters: [isnotnull(status), isnotnull(servic
+  +- FileScan parquet [member_id,plan,birth_year] Batched: true, DataFilters: [isnotnull(member_id)], Format: Parquet, Location: InMemoryFileIndex(1 pat
+
+===== pipeline: $ sbt "runMain opt.Pipeline"  (exit 0)
+-- benchmark: 1 warm-up run, then 3 measured runs each
+inefficient                          runs: 20.7, 28.7, 32.0   min  20.7 s   median  28.7 s
+optimized                            runs: 3.9, 4.6, 5.5      min   3.9 s   median   4.6 s
+-- the median run of each, measured
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+inefficient                            28.7    5     11   105   3,052,000  157.5 MB   0.0 MB   2.2
+optimized                               4.6    7      7    66   3,052,000    0.1 MB   0.0 MB   0.2
+speed-up (median): 6.3x; rows read from files: 3,052,000 -> 3,052,000
+verify: 108 rows vs 108 rows; only in inefficient 0, only in optimized 0
++------+------+------------+------+----------+---------+
+|region|plan  |category    |claims|paid      |high_cost|
++------+------+------------+------+----------+---------+
+|Coast |BRONZE|CARDIOLOGY  |6349  |6444875.79|1625     |
+|Coast |BRONZE|IMAGING     |6256  |6410220.32|1664     |
+|Coast |BRONZE|ONCOLOGY    |6285  |6396637.21|1646     |
+|Coast |BRONZE|ORTHOPEDICS |6251  |6400455.83|1640     |
+|Coast |BRONZE|PHARMACY    |6331  |6484949.57|1691     |
+|Coast |BRONZE|PRIMARY CARE|6288  |6425486.02|1652     |
++------+------+------------+------+----------+---------+
+only showing top 6 rows

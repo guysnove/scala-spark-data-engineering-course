@@ -1,0 +1,38 @@
+# Real output captured 29 Nov 2026 (Spark 4.2.1, local[2]). Spark/sbt log noise filtered; long plan lines shortened (file paths, plan ids). Exit codes in brackets.
+
+===== s_ablation: $ sbt "runMain solutions.Ablation"  (exit 0)
+0 inefficient (all six problems)     runs: 21.7, 22.6, 26.2   min  21.7 s   median  22.6 s
+1 + DataFrame instead of RDD round trip runs: 14.7, 15.4, 16.0   min  14.7 s   median  15.4 s
+2 + built-in expressions instead of UDFs runs: 8.9, 11.7, 14.9    min   8.9 s   median  11.7 s
+3 + AQE and broadcast back on        runs: 4.8, 5.7, 7.3      min   4.8 s   median   5.7 s
+4 + no cache of a once-used result   runs: 1.8, 2.0, 2.1      min   1.8 s   median   2.0 s
+5 + no global sort                   runs: 1.7, 1.8, 1.9      min   1.7 s   median   1.8 s
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+0 inefficient (all six problems)       22.6    5     11   105   3,052,000  157.5 MB   0.0 MB   2.6
+1 + DataFrame instead of RDD round trip   15.4    5     11   105   3,052,000  147.0 MB   0.0 MB   1.6
+2 + built-in expressions instead of UDFs   11.7    5     11   105   3,052,000  147.0 MB   0.0 MB   1.1
+3 + AQE and broadcast back on           5.7   10     10   128   3,052,072    0.1 MB   0.0 MB   0.7
+4 + no cache of a once-used result      2.0    9      9    68   3,052,000    0.1 MB   0.0 MB   0.2
+5 + no global sort                      1.8    7      7    66   3,052,000    0.1 MB   0.0 MB   0.1
+all six outputs identical: true
+
+===== s_stats: $ sbt "runMain solutions.StatsBroadcast"  (exit 0)
+-- no statistics, CBO off: estimated filtered side ? rows, 231.7 MB
+  +- *(5) SortMergeJoin [member_id], [member_id], Inner
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+no statistics, CBO off                  8.2    2      6   152   6,000,000   47.2 MB   0.0 MB   0.5
+-- column statistics, CBO on: estimated filtered side 736 rows, 0.1 MB
+  +- *(2) BroadcastHashJoin [member_id], [member_id], Inner, BuildRight, false, false
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+column statistics, CBO on               3.2    3      5   144   6,000,000    0.0 MB   0.0 MB   0.3
+same answer: true; the filter keeps 741 rows in reality
+
+===== s_java: $ sbt "runMain solutions.Serializers java"  (exit 0)
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+java: groupBy member (objects), run 1   17.4    1      2    68   3,000,000  131.8 MB   0.0 MB   5.5
+java: groupBy member (objects), run 2   15.3    1      2    68   3,000,000  131.8 MB   0.0 MB   5.5
+
+===== s_kryo: $ sbt "runMain solutions.Serializers kryo"  (exit 0)
+what                                   secs jobs stages tasks   rows read   shuffle    spill  GC s
+kryo: groupBy member (objects), run 1   13.3    1      2    68   3,000,000  114.8 MB   0.0 MB   3.2
+kryo: groupBy member (objects), run 2   10.4    1      2    68   3,000,000  114.8 MB   0.0 MB   4.1
