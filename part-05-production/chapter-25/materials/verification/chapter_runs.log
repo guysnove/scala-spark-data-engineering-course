@@ -1,0 +1,239 @@
+# Real output captured 29 Nov 2026 (Spark 4.2.1 local[2]; Delta Lake 4.4.1; ScalaTest 3.2.19; Scala 2.13.18; Java 21). sbt output filtered to suite names, test results, failures and summaries; pipeline runs filtered to their JSON log lines and errors.
+# Exit codes are those of the filtering pipeline (0); test failures are shown in the output itself.
+
+===== compile: $ sbt Test/compile  (exit 0)
+[success] Total time: 12 s
+
+===== one: $ sbt "testOnly pipe.ValidateSpec"  (exit 0)
+ValidateSpec:
+- a valid row has no issues (8 seconds, 847 milliseconds)
+- negative amount is rejected; zero is allowed (a denied claim) (528 milliseconds)
+- missing member: null and empty both count (562 milliseconds)
+- impossible and future dates are different problems (508 milliseconds)
+- unknown status, including null (416 milliseconds)
+- a row can break several rules at once, and all are reported (216 milliseconds)
+Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 14 s
+
+===== fast: $ sbt "testOnly * -- -l pipe.Slow"  (exit 0)
+PipelineSpec:
+LatestSpec:
+- the highest version wins (9 seconds, 543 milliseconds)
+- exact duplicates collapse to one row (731 milliseconds)
+- BUG-17: same version twice - the later update wins, every time (2 seconds, 575 milliseconds)
+- one row per claim, and other claims are untouched (688 milliseconds)
+RegressionSpec:
+StreamingSpec:
+- streaming silver drops invalid rows and duplicates across micro-batches (2 seconds, 864 milliseconds)
+GoldSpec:
+- claims are counted per member per month; only PAID counts towards paid (505 milliseconds)
+- a member with only unpaid claims has paid = null, not 0 (184 milliseconds)
+ContractSpec:
+- the input contract and the code agree on the columns (0 milliseconds)
+- every sample file from the producer has exactly the contracted header (2 milliseconds)
+- silver output has the contracted schema: names and types, in order (32 milliseconds)
+- gold output has the contracted schema (28 milliseconds)
+PropertySpec:
+- properties of latest() hold for generated data, seed 1 (1 second, 386 milliseconds)
+- properties of latest() hold for generated data, seed 2 (1 second, 79 milliseconds)
+- properties of latest() hold for generated data, seed 3 (1 second, 38 milliseconds)
+- properties of latest() hold for generated data, seed 4 (872 milliseconds)
+- properties of latest() hold for generated data, seed 5 (1 second, 59 milliseconds)
+- properties of latest() hold for generated data, seed 6 (814 milliseconds)
+- properties of latest() hold for generated data, seed 7 (786 milliseconds)
+- properties of latest() hold for generated data, seed 8 (825 milliseconds)
+- properties of latest() hold for generated data, seed 9 (834 milliseconds)
+- properties of latest() hold for generated data, seed 10 (760 milliseconds)
+- properties of latest() hold for generated data, seed 11 (800 milliseconds)
+- properties of latest() hold for generated data, seed 12 (639 milliseconds)
+ParseSpec:
+- parse trims, upper-cases and types every column (144 milliseconds)
+- amounts with thousands separators and currency signs are parsed (178 milliseconds)
+- unparseable values become null instead of failing the job (98 milliseconds)
+- null and empty inputs stay null (null handling) (203 milliseconds)
+QualitySpec:
+ValidateSpec:
+- a valid row has no issues (186 milliseconds)
+- negative amount is rejected; zero is allowed (a denied claim) (158 milliseconds)
+- missing member: null and empty both count (201 milliseconds)
+- impossible and future dates are different problems (174 milliseconds)
+- unknown status, including null (145 milliseconds)
+- a row can break several rules at once, and all are reported (102 milliseconds)
+Tests: succeeded 33, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 33 s
+
+===== slow: $ sbt "testOnly * -- -n pipe.Slow"  (exit 0)
+PipelineSpec:
+- day 1: every row is accounted for, valid or quarantined (25 seconds, 357 milliseconds)
+- day 2 updates and inserts; an older version never overwrites a newer one (13 seconds, 684 milliseconds)
+- re-running a day changes nothing (idempotent) (15 seconds, 934 milliseconds)
+- a day with no files fails loudly, before writing anything (3 milliseconds)
+LatestSpec:
+RegressionSpec:
+- gold after day 1 and day 2 matches the approved output (10 seconds, 235 milliseconds)
+StreamingSpec:
+GoldSpec:
+ContractSpec:
+PropertySpec:
+ParseSpec:
+QualitySpec:
+- after a full run on the fixtures, silver satisfies every quality rule (6 seconds, 7 milliseconds)
+ValidateSpec:
+Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 74 s (0:01:14.0)
+
+===== reports: $ ls target/test-reports; head target/test-reports/TEST-pipe.ValidateSpec.xml  (exit 0)
+TEST-pipe.ContractSpec.xml
+TEST-pipe.GoldSpec.xml
+TEST-pipe.LatestSpec.xml
+TEST-pipe.ParseSpec.xml
+TEST-pipe.PipelineSpec.xml
+TEST-pipe.PropertySpec.xml
+TEST-pipe.QualitySpec.xml
+TEST-pipe.RegressionSpec.xml
+TEST-pipe.StreamingSpec.xml
+TEST-pipe.ValidateSpec.xml
+
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="vm" name="pipe.ValidateSpec" tests="0" errors="0" failures="0" skipped="0" time="0.0" timestamp="2026-11-29T15:23:52">
+          <properties>
+      <property name="java.specification.version" value="21"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="sbt.supershell" value="false"/><property n
+
+===== ci: $ bin/ci.sh  (exit 0)
+== 1/3 fast tests (unit, contract, property, streaming) ==
+Tests: succeeded 33, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 34 s
+== 2/3 slow tests (integration, incremental, regression, quality) ==
+Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 72 s (0:01:12.0)
+== 3/3 package ==
+[success] Total time: 1 s
+CI passed: reports in target/reports/{fast,slow}/, jar in target/scala-2.13/
+
+===== bug17_diff: $ git diff src/main/scala/pipe/Transform.scala  (exit 0)
+-    val w = Window.partitionBy("claim_id").orderBy(col("version").desc, col("updated_at").desc, col("source_file").desc)
++    val w = Window.partitionBy("claim_id").orderBy(col("version").desc)
+
+===== bug17: $ sbt "testOnly pipe.LatestSpec pipe.RegressionSpec pipe.PipelineSpec"  (exit 0)
+LatestSpec:
+- the highest version wins (9 seconds, 468 milliseconds)
+- exact duplicates collapse to one row (538 milliseconds)
+- BUG-17: same version twice - the later update wins, every time *** FAILED *** (1 second, 781 milliseconds)
+  "[SUBMITT]ED" did not equal "[APPROV]ED" (TransformSpec.scala:73)
+  Analysis:
+  "[SUBMITT]ED" -> "[APPROV]ED"
+- one row per claim, and other claims are untouched (851 milliseconds)
+RegressionSpec:
+- gold after day 1 and day 2 matches the approved output (21 seconds, 331 milliseconds)
+PipelineSpec:
+- day 1: every row is accounted for, valid or quarantined (7 seconds, 626 milliseconds)
+- day 2 updates and inserts; an older version never overwrites a newer one *** FAILED *** (11 seconds, 708 milliseconds)
+  "[SUBMITT]ED" did not equal "[APPROV]ED" same version: the later update wins (PipelineSpec.scala:29)
+  Analysis:
+  "[SUBMITT]ED" -> "[APPROV]ED"
+- re-running a day changes nothing (idempotent) (15 seconds, 726 milliseconds)
+- a day with no files fails loudly, before writing anything (2 milliseconds)
+Tests: succeeded 7, failed 2, canceled 0, ignored 0, pending 0
+*** 2 TESTS FAILED ***
+[error] Failed tests:
+[error] 	pipe.LatestSpec
+[error] 	pipe.PipelineSpec
+
+===== gold_diff: $ git diff src/main/scala/pipe/Transform.scala  (exit 0)
+-      .agg(count("*").as("claims"), sum(when(col("status") === "PAID", col("amount"))).as("paid"))
++      .agg(count("*").as("claims"), sum(when(col("status").isin("PAID", "APPROVED"), col("amount"))).as("paid"))
+
+===== goldchange: $ sbt "testOnly pipe.GoldSpec pipe.RegressionSpec"  (exit 0)
+GoldSpec:
+- claims are counted per member per month; only PAID counts towards paid (9 seconds, 681 milliseconds)
+- a member with only unpaid claims has paid = null, not 0 (463 milliseconds)
+RegressionSpec:
+- gold after day 1 and day 2 matches the approved output *** FAILED *** (22 seconds, 105 milliseconds)
+  ArraySeq("M01,2026-10,1,120.00", "M01,2026-11,1,210.00", "M02,2026-10,1,1250.50", "M02,2026-11,1,33.10", "M03,2026-10,1,", "M05,2026-10,2,75.25") did not equal List("M01,2026-10,1,120.00", "M01,2026-11,1,210.00", "M02,2026-10,1,1250.50", "M02,2026-11,1,", "M03,2026-10,1,", "M05,2026-10,2,75.25")
+  Analysis:
+  ArraySeq$ofRef(3: "M02,2026-11,1,33.10" -> "M02,2026-11,1,")
+Tests: succeeded 2, failed 1, canceled 0, ignored 0, pending 0
+*** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	pipe.RegressionSpec
+
+===== contract: $ sbt "testOnly pipe.ContractSpec"  (exit 0)
+ContractSpec:
+- the input contract and the code agree on the columns (115 milliseconds)
+- every sample file from the producer has exactly the contracted header *** FAILED *** (34 milliseconds)
+  ArraySeq("claim_id", "version", "member_id", "service_date", "amount", "status", "updated_at", "currency") did not equal ArraySeq("claim_id", "version", "member_id", "service_date", "amount", "status", "updated_at") claims_2026-11-03.csv: header ArraySeq(claim_id, version, member_id, service_date, amount, status, updated_at, currency) (ContractSpec.scala:17)
+  Analysis:
+  ArraySeq$ofRef(7: "currency" -> )
+- silver output has the contracted schema: names and types, in order (5 seconds, 325 milliseconds)
+- gold output has the contracted schema (133 milliseconds)
+Tests: succeeded 3, failed 1, canceled 0, ignored 0, pending 0
+*** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	pipe.ContractSpec
+
+===== restored: $ sbt "testOnly pipe.LatestSpec pipe.GoldSpec pipe.ContractSpec"  (exit 0)
+LatestSpec:
+- the highest version wins (9 seconds, 577 milliseconds)
+- exact duplicates collapse to one row (620 milliseconds)
+- BUG-17: same version twice - the later update wins, every time (2 seconds, 593 milliseconds)
+- one row per claim, and other claims are untouched (670 milliseconds)
+GoldSpec:
+- claims are counted per member per month; only PAID counts towards paid (914 milliseconds)
+- a member with only unpaid claims has paid = null, not 0 (278 milliseconds)
+ContractSpec:
+- the input contract and the code agree on the columns (0 milliseconds)
+- every sample file from the producer has exactly the contracted header (2 milliseconds)
+- silver output has the contracted schema: names and types, in order (50 milliseconds)
+- gold output has the contracted schema (34 milliseconds)
+Tests: succeeded 10, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 18 s
+
+===== sample: $ bin/sample-data.sh  (exit 0)
+claims_2026-11-01.csv
+claims_2026-11-02.csv
+
+===== day1: $ sbt "run data/landing lake 2026-11-01 2026-11-02"  (exit 0)
+{"run":"2026-11-01-35923","event":"start","day":"2026-11-01","files":1}
+{"run":"2026-11-01-35923","event":"done","read":13,"valid":7,"quarantined":6,"silver_rows":5,"gold_rows":4}
+
+===== day2: $ sbt "run data/landing lake 2026-11-02 2026-11-02"  (exit 0)
+{"run":"2026-11-02-83739","event":"start","day":"2026-11-02","files":1}
+{"run":"2026-11-02-83739","event":"done","read":6,"valid":6,"quarantined":0,"silver_rows":7,"gold_rows":6}
+
+===== rerun: $ sbt "run data/landing lake 2026-11-02 2026-11-02"  (exit 0)
+{"run":"2026-11-02-35458","event":"start","day":"2026-11-02","files":1}
+{"run":"2026-11-02-35458","event":"done","read":6,"valid":6,"quarantined":0,"silver_rows":7,"gold_rows":6}
+
+===== missing: $ sbt "run data/landing lake 2026-11-09 2026-11-09"  (exit 0)
+Exception in thread "main" java.lang.IllegalArgumentException: requirement failed: no input files for 2026-11-09 in data/landing
+[error] nonzero exit code returned from runner: 1
+[error] (Compile / run) nonzero exit code returned from runner: 1
+[error] Total time: 6 s, completed Nov 29, 2026, 3:31:28 PM
+
+===== log: $ wc -l logs/pipeline.jsonl; grep '"event":"done"' logs/pipeline.jsonl  (exit 0)
+6 logs/pipeline.jsonl
+{"run":"2026-11-01-35923","event":"done","read":13,"valid":7,"quarantined":6,"silver_rows":5,"gold_rows":4}
+{"run":"2026-11-02-83739","event":"done","read":6,"valid":6,"quarantined":0,"silver_rows":7,"gold_rows":6}
+{"run":"2026-11-02-35458","event":"done","read":6,"valid":6,"quarantined":0,"silver_rows":7,"gold_rows":6}
+
+===== reports2: $ grep '<testsuite' target/reports/*/TEST-pipe.*Spec.xml   # tests, failures, time per suite  (exit 0)
+target/reports/fast/TEST-pipe.ContractSpec.xml    tests="4" failures="0" time="0.099"
+target/reports/fast/TEST-pipe.GoldSpec.xml        tests="2" failures="0" time="0.849"
+target/reports/fast/TEST-pipe.LatestSpec.xml      tests="4" failures="0" time="14.345"
+target/reports/fast/TEST-pipe.ParseSpec.xml       failures="0" tests="4" time="0.489"
+target/reports/fast/TEST-pipe.PipelineSpec.xml    failures="0" tests="0" time="0.074"
+target/reports/fast/TEST-pipe.PropertySpec.xml    tests="12" failures="0" time="11.012"
+target/reports/fast/TEST-pipe.QualitySpec.xml     failures="0" tests="0" time="0.006"
+target/reports/fast/TEST-pipe.RegressionSpec.xml  failures="0" tests="0" time="0.015"
+target/reports/fast/TEST-pipe.StreamingSpec.xml   tests="1" failures="0" time="2.985"
+target/reports/fast/TEST-pipe.ValidateSpec.xml    failures="0" tests="6" time="1.081"
+target/reports/slow/TEST-pipe.ContractSpec.xml    failures="0" tests="0" time="0.005"
+target/reports/slow/TEST-pipe.GoldSpec.xml        failures="0" tests="0" time="0.003"
+target/reports/slow/TEST-pipe.LatestSpec.xml      failures="0" tests="0" time="0.002"
+target/reports/slow/TEST-pipe.ParseSpec.xml       tests="0" failures="0" time="0.0"
+target/reports/slow/TEST-pipe.PipelineSpec.xml    failures="0" tests="4" time="54.496"
+target/reports/slow/TEST-pipe.PropertySpec.xml    tests="0" failures="0" time="0.0"
+target/reports/slow/TEST-pipe.QualitySpec.xml     tests="1" failures="0" time="5.483"
+target/reports/slow/TEST-pipe.RegressionSpec.xml  failures="0" tests="1" time="9.162"
+target/reports/slow/TEST-pipe.StreamingSpec.xml   failures="0" tests="0" time="0.005"
+target/reports/slow/TEST-pipe.ValidateSpec.xml    failures="0" tests="0" time="0.01"

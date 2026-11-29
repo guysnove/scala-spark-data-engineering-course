@@ -1,0 +1,25 @@
+# Real output captured 29 Nov 2026 (Spark 4.2.1 local[2]; Delta Lake 4.4.1; ScalaTest 3.2.19; Scala 2.13.18; Java 21). sbt output filtered to suite names, test results, failures and summaries; pipeline runs filtered to their JSON log lines and errors.
+# Exit codes are those of the filtering pipeline (0); test failures are shown in the output itself.
+
+===== s_try: $ bin/try-solutions.sh  (exit 0)
+AmountLimitSpec:
+- an amount over 100,000.00 is quarantined (8 seconds, 818 milliseconds)
+- exactly 100,000.00 is allowed (the boundary) (350 milliseconds)
+- a negative amount still gets only the old issue (280 milliseconds)
+- an amount too big for DECIMAL(12,2) is 'bad amount', not a crash (198 milliseconds)
+GoldPropertySpec:
+- gold adds up to silver, seed 1 (2 seconds, 704 milliseconds)
+- gold adds up to silver, seed 2 (1 second, 113 milliseconds)
+- gold adds up to silver, seed 3 (895 milliseconds)
+- gold adds up to silver, seed 4 (788 milliseconds)
+- gold adds up to silver, seed 5 (765 milliseconds)
+- gold adds up to silver, seed 6 (847 milliseconds)
+ValidateSpec:
+- a valid row has no issues (207 milliseconds)
+- negative amount is rejected; zero is allowed (a denied claim) (243 milliseconds)
+- missing member: null and empty both count (261 milliseconds)
+- impossible and future dates are different problems (274 milliseconds)
+- unknown status, including null (248 milliseconds)
+- a row can break several rules at once, and all are reported (98 milliseconds)
+Tests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 32 s

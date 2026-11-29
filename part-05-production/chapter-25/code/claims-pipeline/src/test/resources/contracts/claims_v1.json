@@ -1,0 +1,5 @@
+{
+  "name": "claims", "version": 1, "owner": "claims-system-team", "format": "csv", "header": true,
+  "columns": ["claim_id", "version", "member_id", "service_date", "amount", "status", "updated_at"],
+  "rules": { "service_date": "yyyy-MM-dd", "updated_at": "yyyy-MM-dd HH:mm:ss", "status": ["SUBMITTED", "APPROVED", "PAID", "DENIED"] }
+}
