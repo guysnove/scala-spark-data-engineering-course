@@ -1,0 +1,230 @@
+# Real output captured 29 Nov 2026 (Spark 4.2.1, local[2]). Spark/sbt log noise filtered; long plan lines shortened (file paths, ReadSchema, plan ids). Exit codes in brackets.
+
+===== compile: $ sbt compile  (exit 0)
+[info] done compiling
+[success] Total time: 19 s, completed Nov 29, 2026, 9:55:48 AM
+
+===== make: $ sbt "runMain perf.MakeData"  (exit 0)
+claims: 3,000,000 rows in 12 files, 45.1 MB
+providers: 2,000 rows
++-----------+-------+
+|provider_id|  count|
++-----------+-------+
+|     P00001|1051251|
+|     P01734|   1086|
+|     P00665|   1081|
++-----------+-------+
+only showing top 3 rows
+
+===== partitions: $ sbt "runMain perf.Partitions"  (exit 0)
+input: 12 files, 45.1 MB; cores (defaultParallelism): 2
+-- 1. how many partitions does a read produce?
+maxPartitionBytes = 128m  ->  2 partitions
+maxPartitionBytes = 4m    -> 12 partitions
+-- 2. records per partition (12 partitions)
++---------+------+
+|partition| count|
++---------+------+
+|        0|250000|
+|        1|250000|
+|        2|250000|
+|        3|250000|
+|        4|250000|
+|        5|250000|
+|        6|250000|
+|        7|250000|
+|        8|250000|
+|        9|250000|
+|       10|250000|
+|       11|250000|
++---------+------+
+-- 3. scheduling: 12 tasks on 2 cores
+task  0 |######################                                      |  1.4 s    250,000 records
+task  1 |######################                                      |  1.4 s    250,000 records
+task  2 |                      ##########                            |  0.6 s    250,000 records
+task  3 |                      #########                             |  0.6 s    250,000 records
+task  4 |                               #########                    |  0.6 s    250,000 records
+task  5 |                               #########                    |  0.5 s    250,000 records
+task  6 |                                        ######              |  0.4 s    250,000 records
+task  7 |                                        ######              |  0.4 s    250,000 records
+task  8 |                                              #######       |  0.4 s    250,000 records
+task  9 |                                              #######       |  0.5 s    250,000 records
+task 10 |                                                     #######|  0.4 s    250,000 records
+task 11 |                                                     ###### |  0.4 s    250,000 records
+-- 4. repartition vs coalesce
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+repartition(4)                        9.8    1      2    16       99.3 MB       0.0 MB                   2.3 / 1.1     250,000 / 250,000
+coalesce(4)                           5.1    1      1     4        0.0 MB       0.0 MB                   3.3 / 2.5     750,000 / 750,000
+repartition(24)                       7.1    1      2    36       99.3 MB       0.0 MB                   1.1 / 1.0     250,000 / 250,000
+repartition(provider_id)              6.6    1      2    20       88.4 MB       0.0 MB                   1.4 / 0.9     250,000 / 250,000
+-- 5. hash partitioning by a key: where did each provider go?
++---------+-------+
+|partition|  count|
++---------+-------+
+|        0| 256637|
+|        1| 240461|
+|        2| 271256|
+|        3| 246407|
+|        4| 255507|
+|        5| 244253|
+|        6| 210784|
+|        7|1274695|
++---------+-------+
+
+===== narrowwide: $ sbt "runMain perf.NarrowWide"  (exit 0)
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+narrow: filter, withColumn, select    4.9    1      1    12        0.0 MB       0.0 MB                   1.4 / 0.3     250,000 / 250,000
+wide: groupBy + sum                   6.2    1      2    20        0.5 MB       0.0 MB                   1.6 / 0.7     250,000 / 250,000
+wide: groupBy + collect_list         10.7    1      2    20       13.1 MB       0.0 MB                   2.6 / 1.0     250,000 / 250,000
+wide: orderBy                        18.1    2      3    32       89.9 MB       0.0 MB                   2.9 / 1.0     250,000 / 250,000
+-- what crossed the shuffle: partial aggregation on the map side
+groupBy + sum            map side read 3,000,000 rows -> shuffled 24,000 rows, 0.5 MB
+groupBy + collect_list   map side read 3,000,000 rows -> shuffled 24,000 rows, 13.1 MB
+-- the physical plan of groupBy + sum
+== Physical Plan ==
+*(2) HashAggregate(keys=[provider_id#2], functions=[count(1), sum(amount#4)])
++- Exchange hashpartitioning(provider_id#2, 8), ENSURE_REQUIREMENTS
+   +- *(1) HashAggregate(keys=[provider_id#2], functions=[partial_count(1), partial_sum(amount#4)])
+      +- *(1) ColumnarToRow
+         +- FileScan parquet [provider_id#2,amount#4] Batched: true, DataFilters: [], Format: Parquet, Location: [data/claims], PartitionFilters: [], PushedFilters: []
+
+===== skew: $ sbt "runMain perf.Skew"  (exit 0)
+-- keys per shuffle partition: P00001 lands in one of the 8
++---------+-------+
+|partition|  count|
++---------+-------+
+|        0| 256637|
+|        1| 240461|
+|        2| 271256|
+|        3| 246407|
+|        4| 255507|
+|        5| 244253|
+|        6| 210784|
+|        7|1274695|
++---------+-------+
+== 1 sort-merge join (skewed)
+stage tasks  max s median s  max records median records shuffle write    spill
+    4    12    1.2      0.4      250,000        250,000       24.2 MB   0.0 MB
+    5     1    0.1      0.1        2,000          2,000        0.0 MB   0.0 MB
+    6     8    4.0      1.1    1,274,925        255,769        0.0 MB   0.0 MB
+    7     8    0.1      0.1           16              8        0.0 MB   0.0 MB
+   11     8    0.1      0.1           16              8        0.0 MB   0.0 MB
+   12     6    0.1      0.1            1              1        0.0 MB   0.0 MB
+== 2 salted join, 8 salts
+stage tasks  max s median s  max records median records shuffle write    spill
+   13     1    0.4      0.4        2,000          2,000        0.2 MB   0.0 MB
+   14    12    2.3      0.6      250,000        250,000       34.9 MB   0.0 MB
+   15     8    2.2      1.4      504,816        381,353        0.0 MB   0.0 MB
+   16     8    0.1      0.1           16              8        0.0 MB   0.0 MB
+   20     8    0.1      0.1           16              8        0.0 MB   0.0 MB
+   21     6    0.1      0.0            1              1        0.0 MB   0.0 MB
+== 3 AQE skew join
+stage tasks  max s median s  max records median records shuffle write    spill
+   22    12    0.3      0.3      250,000        250,000       24.2 MB   0.0 MB
+   23     1    0.1      0.1        2,000          2,000        0.0 MB   0.0 MB
+   26    10    1.2      0.7      531,620        255,769        0.0 MB   0.0 MB
+   30     1    0.0      0.0           60             60        0.0 MB   0.0 MB
+   34     1    0.0      0.0           60             60        0.0 MB   0.0 MB
+   39     1    0.0      0.0            6              6        0.0 MB   0.0 MB
+== 4 broadcast join
+stage tasks  max s median s  max records median records shuffle write    spill
+   40     1    0.1      0.1        2,000          2,000        0.0 MB   0.0 MB
+   41    12    0.7      0.4      250,000        250,000        0.0 MB   0.0 MB
+   42     8    0.1      0.0           24             12        0.0 MB   0.0 MB
+   44     8    0.0      0.0           24             12        0.0 MB   0.0 MB
+   45     6    0.0      0.0            1              1        0.0 MB   0.0 MB
+-- summary ("slowest task" and "records" are for the heaviest stage)
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+1 sort-merge join (skewed)           12.4    2      6    43       24.2 MB       0.0 MB                   4.0 / 1.1   1,274,925 / 255,769
+2 salted join, 8 salts               11.9    2      6    43       35.1 MB       0.0 MB                   2.3 / 0.6     250,000 / 250,000
+3 AQE skew join                       6.9    6      6    26       24.2 MB       0.0 MB                   1.2 / 0.7     531,620 / 255,769
+4 broadcast join                      3.4    3      5    35        0.0 MB       0.0 MB                   0.7 / 0.4     250,000 / 250,000
+same answer from all four: true
+[Coast,324046,330579061.74]
+[East,325245,332329466.39]
+[North,324562,331527863.04]
+[South,1376111,1404296210.39]
+[Valley,325347,331561852.88]
+[West,324689,331458497.35]
+-- the plans: 1 and 4
+== Physical Plan ==
+*(5) Project [provider_id#2, claim_id#0, member_id#1, service_date#3, amount#4, category#5, name#7, region#8, network#9]
++- *(5) SortMergeJoin [provider_id#2], [provider_id#6], Inner
+   :- *(2) Sort [provider_id#2 ASC NULLS FIRST], false, 0
+   :  +- Exchange hashpartitioning(provider_id#2, 8), ENSURE_REQUIREMENTS
+   :     +- *(1) Filter isnotnull(provider_id#2)
+   :        +- *(1) ColumnarToRow
+   :           +- FileScan parquet [claim_id#0,member_id#1,provider_id#2,service_date#3,amount#4,category#5] Batched: true, DataFilters: [isnotnull(provider_id#2)], Format: Parquet, Location: [data/claims], PartitionFilters: [], PushedFilters: [IsNotNull(provider_id)]
+   +- *(4) Sort [provider_id#6 ASC NULLS FIRST], false, 0
+      +- Exchange hashpartitioning(provider_id#6, 8), ENSURE_REQUIREMENTS
+         +- *(3) Filter isnotnull(provider_id#6)
+            +- *(3) ColumnarToRow
+               +- FileScan parquet [provider_id#6,name#7,region#8,network#9] Batched: true, DataFilters: [isnotnull(provider_id#6)], Format: Parquet, Location: [data/providers], PartitionFilters: [], PushedFilters: [IsNotNull(provider_id)]
+== Physical Plan ==
+*(2) Project [provider_id#2, claim_id#0, member_id#1, service_date#3, amount#4, category#5, name#7, region#8, network#9]
++- *(2) BroadcastHashJoin [provider_id#2], [provider_id#6], Inner, BuildRight, false, false
+   :- *(2) Filter isnotnull(provider_id#2)
+   :  +- *(2) ColumnarToRow
+   :     +- FileScan parquet [claim_id#0,member_id#1,provider_id#2,service_date#3,amount#4,category#5] Batched: true, DataFilters: [isnotnull(provider_id#2)], Format: Parquet, Location: [data/claims], PartitionFilters: [], PushedFilters: [IsNotNull(provider_id)]
+   +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false)
+      +- *(1) Filter isnotnull(provider_id#6)
+         +- *(1) ColumnarToRow
+            +- FileScan parquet [provider_id#6,name#7,region#8,network#9] Batched: true, DataFilters: [isnotnull(provider_id#6)], Format: Parquet, Location: [data/providers], PartitionFilters: [], PushedFilters: [IsNotNull(provider_id)]
+
+===== spill: $ sbt "runMain perf.Spill 0.05"  (exit 0)
+spark.memory.fraction = 0.05 (execution + storage memory = fraction x (heap - 300 MB))
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+sort into 1 partition(s)             19.2    1      2    13       89.2 MB      89.6 MB                 10.3 / 10.3 3,000,000 / 3,000,000
+sort into 8 partition(s)             17.1    1      2    20       99.3 MB      91.9 MB                   2.4 / 1.8     250,000 / 250,000
+sort into 32 partition(s)            13.0    1      2    44       99.3 MB       0.0 MB                   2.0 / 1.1     250,000 / 250,000
+
+===== spill6: $ sbt "runMain perf.Spill 0.6"  (exit 0)
+spark.memory.fraction = 0.6 (execution + storage memory = fraction x (heap - 300 MB))
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+sort into 1 partition(s)             16.0    1      2    13       89.2 MB       0.0 MB                   7.9 / 7.9 3,000,000 / 3,000,000
+sort into 8 partition(s)             18.0    1      2    20       99.3 MB       0.0 MB                   2.5 / 1.7     250,000 / 250,000
+sort into 32 partition(s)            12.2    1      2    44       99.3 MB       0.0 MB                   2.7 / 1.5     250,000 / 250,000
+
+===== layout: $ sbt "runMain perf.Layout"  (exit 0)
+-- 1. write partitioned by month: one directory per month, one file per month
+data/claims_by_month: 22 files, 46.0 MB, about 2.1 MB each
+  service_month=2025-01/
+  service_month=2025-02/
+  service_month=2025-03/
+-- 2. partition pruning: October 2026 only
+flat files, filter on a column         files read:  12  rows read:  3,000,000    2.7 s
+   PartitionFilters: (none)
+partitioned, filter on the partition   files read:   1  rows read:    139,002    0.5 s
+   PartitionFilters: isnotnull(service_month#22), (service_month#22 = 2026-10)
+-- 3. the small files problem: 64 tasks each writing into every month
+data/claims_small_files: 1,408 files, 63.9 MB, about 46 KB each
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+read + aggregate, small files        24.1    3      3  1410        0.1 MB       0.0 MB                   0.9 / 0.0         2,301 / 2,142
+read + aggregate, 1 file per month    1.7    3      3    24        0.0 MB       0.0 MB                   0.2 / 0.1     139,553 / 138,601
+
+===== slow: $ sbt "runMain perf.SlowPipeline"  (exit 0)
+rows to report: 1,363,738
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+slow pipeline                        57.9    4     13   461       98.4 MB       0.0 MB                   4.1 / 2.6     580,367 / 116,705
+output: 54 files, 0.1 MB
+
+===== fast: $ sbt "runMain perf.FastPipeline"  (exit 0)
+rows to report: 1,363,738
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+fast pipeline                        21.7    9      9    39        0.0 MB       0.0 MB                   2.0 / 1.1     139,427 / 138,988
+output: 10 files, 0.0 MB
+
+===== compare: $ sbt "runMain perf.Compare"  (exit 0)
+slow: 90 rows, fast: 90 rows
+rows only in slow: 0, rows only in fast: 0
++------+-------+------+----------+-------------+
+|region|network|claims|paid      |service_month|
++------+-------+------+----------+-------------+
+|Coast |IN     |7406  |7472511.05|2026-01      |
+|Coast |OUT    |7611  |7761108.75|2026-01      |
+|East  |IN     |7433  |7631379.37|2026-01      |
+|East  |OUT    |7276  |7435596.43|2026-01      |
+|North |IN     |7510  |7673264.53|2026-01      |
+|North |OUT    |7507  |7645264.88|2026-01      |
++------+-------+------+----------+-------------+
+only showing top 6 rows

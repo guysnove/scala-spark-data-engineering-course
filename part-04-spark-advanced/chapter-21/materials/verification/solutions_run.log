@@ -1,0 +1,55 @@
+# Real output captured 29 Nov 2026 (Spark 4.2.1, local[2]). Spark/sbt log noise filtered; long plan lines shortened (file paths, ReadSchema, plan ids). Exit codes in brackets.
+
+===== s_window: $ sbt "runMain solutions.SkewedWindow"  (exit 0)
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+window by provider                   13.7    2      4    36        0.5 MB       0.0 MB                   4.0 / 1.1     250,000 / 250,000
+salted two-step window               14.3    2      5    44        7.4 MB       0.0 MB                   2.5 / 1.7     250,000 / 250,000
+aggregate: max(struct)                8.0    2      4    36        0.4 MB       0.0 MB                   1.5 / 1.1     250,000 / 250,000
+same answer from all three: true (2000 providers)
+P00001's latest claim: [P00001,C02999239,2026-10-31]
+running total by provider            15.4    1      3    21       53.1 MB       0.0 MB                   4.7 / 1.6   1,274,695 / 255,507
+== window by provider
+stage tasks  max s median s  max records median records shuffle write    spill
+    1    12    4.0      1.1      250,000        250,000        0.4 MB   0.0 MB
+    2     8    0.4      0.1        3,336          3,036        0.0 MB   0.0 MB
+    4     8    0.3      0.1        3,336          3,036        0.0 MB   0.0 MB
+    5     8    0.1      0.1          250            250        0.0 MB   0.0 MB
+== salted two-step window
+stage tasks  max s median s  max records median records shuffle write    spill
+    6    12    2.5      1.7      250,000        250,000        7.1 MB   0.0 MB
+    7     8    0.5      0.4       48,135         47,751        0.3 MB   0.0 MB
+    8     8    0.1      0.1        1,963          1,799        0.0 MB   0.0 MB
+   11     8    0.1      0.1        1,963          1,799        0.0 MB   0.0 MB
+   12     8    0.1      0.1          250            250        0.0 MB   0.0 MB
+== aggregate: max(struct)
+stage tasks  max s median s  max records median records shuffle write    spill
+   13    12    1.5      1.1      250,000        250,000        0.4 MB   0.0 MB
+   14     8    0.3      0.1        3,336          3,036        0.0 MB   0.0 MB
+   16     8    0.1      0.1        3,336          3,036        0.0 MB   0.0 MB
+   17     8    0.1      0.0          250            250        0.0 MB   0.0 MB
+== running total by provider
+stage tasks  max s median s  max records median records shuffle write    spill
+   18    12    1.1      0.7      250,000        250,000       53.1 MB   0.0 MB
+   19     8    4.7      1.6    1,274,695        255,507        0.0 MB   0.0 MB
+   20     1    0.1      0.1            8              8        0.0 MB   0.0 MB
+-- why the latest-claim window shuffled so little: the plan
++- WindowGroupLimit [provider_id#2], [service_date#3 DESC NULLS LAST, claim_id#0 DESC NULLS LAST], row_number(
++- WindowGroupLimit [provider_id#2], [service_date#3 DESC NULLS LAST, claim_id#0 DESC NULLS LAST], row_number(
+
+===== s_shuffle: $ sbt "runMain solutions.ShufflePartitions"  (exit 0)
+what                                 secs jobs stages tasks shuffle write spill (disk)  slowest task: max/median s   records: max/median
+shuffle.partitions=2, AQE off        18.9    2      3    15       11.0 MB       0.0 MB                   4.3 / 1.5     250,000 / 250,000
+   reduce side:   2 tasks, 5.5 MB of shuffle data per task
+shuffle.partitions=8, AQE off         6.0    2      3    21       11.0 MB       0.0 MB                   1.6 / 0.7     250,000 / 250,000
+   reduce side:   8 tasks, 1.4 MB of shuffle data per task
+shuffle.partitions=64, AQE off        9.1    2      3    77       11.2 MB       0.0 MB                   2.2 / 1.2     250,000 / 250,000
+   reduce side:  64 tasks, 0.2 MB of shuffle data per task
+shuffle.partitions=400, AQE off      11.8    2      3   413       12.5 MB       0.0 MB                   2.0 / 1.2     250,000 / 250,000
+   reduce side: 400 tasks, 0.0 MB of shuffle data per task
+shuffle.partitions=400, AQE on        7.1    3      3    15       12.5 MB       0.0 MB                   1.9 / 1.0     250,000 / 250,000
+   reduce side:   2 tasks, 6.2 MB of shuffle data per task
+
+===== s_compact: $ sbt "runMain solutions.Compact data/claims_small_files service_month 1"  (exit 0)
+before:  1,408 files, 63.9 MB, about 46 KB each
+after:      66 files, 54.9 MB, about 851 KB each  (47,662 rows per file at most)
+rows 3,000,000 -> 3,000,000; total amount 3061752951.79 -> 3061752951.79; identical: true
