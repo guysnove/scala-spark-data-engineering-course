@@ -16,3 +16,7 @@ derby.log
 .env
 *.tfstate*
 .terraform/
+
+# Azure credentials: never commit
+local.env
+*.env
