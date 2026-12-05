@@ -64,7 +64,7 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:{BG};font-famil
 .term .tbar{{height:66px;display:flex;align-items:center;justify-content:center;color:#999CAD;font-size:25px;font-weight:600;position:relative}}
 .term .dots{{position:absolute;left:20px;top:22px;display:flex;gap:14px}}
 .term .dots i{{width:22px;height:22px;border-radius:11px;display:block}}
-.term pre{{margin:6px 30px 0 30px;font-family:"JetBrains Mono",monospace;color:#E8EBF2;white-space:pre-wrap;overflow-wrap:anywhere}}
+.term pre{{margin:6px 30px 0 30px;font-family:"JetBrains Mono",monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;color:#E8EBF2;white-space:pre-wrap;overflow-wrap:anywhere}}
 .term .cmd{{color:#A0CDB1}}
 /* quiz */
 .qz .pill{{position:absolute;left:0;right:0;top:170px;margin:auto;width:max-content;background:#D9702A;color:#fff;font-size:26px;font-weight:700;padding:13px 26px;border-radius:30px}}

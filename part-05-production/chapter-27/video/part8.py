@@ -4,9 +4,9 @@ SE = "Encryption and secrets"
 
 SCENES = [
 {"type": "cards", "section": SE, "title": "Encryption: at rest, in transit, and whose keys", "cols": 3,
- "cards": [{"head": "At rest", "body": "Storage, Azure SQL and cluster disks are encrypted on disk by default (AES-256). A stolen disk is noise.", "color": "blue"},
-           {"head": "In transit", "body": "Every connection uses TLS: storage, SQL, the Databricks APIs. We require TLS 1.2 as a minimum.", "color": "green"},
-           {"head": "Whose keys", "body": "Ours are Microsoft-managed. Customer-managed keys in Key Vault let you revoke access: documented only.", "color": "orange"}],
+ "cards": [{"head": "At rest", "body": "Storage, Azure SQL and cluster disks: encrypted by default (AES-256).", "color": "blue"},
+           {"head": "In transit", "body": "Every connection uses TLS; we require version 1.2 or later.", "color": "green"},
+           {"head": "Whose keys", "body": "Ours: Microsoft-managed. Customer-managed keys: documented only.", "color": "orange"}],
  "steps": [
   {"say": "Encryption, in three questions. At rest: is data encrypted on disk? In Azure, storage, Azure SQL and cluster disks are encrypted by default, with two hundred and fifty six bit A E S. A stolen disk is just noise.", "show": ["c1"]},
   {"say": "In transit: is every connection encrypted? Yes, with TLS, and we require version one point two as the minimum. And whose keys: ours are managed by Microsoft. Customer managed keys, kept in your own Key Vault, let you revoke the cloud provider's access to your data; they're common in regulated companies, and documented only in this course.", "show": ["c2", "c3"]},

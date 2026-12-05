@@ -23,7 +23,8 @@ for e in events:
     if a.who and who not in a.who.split(","): continue
     if a.action and p.get("actionName") not in a.action.split(","): continue
     if a.denied and code in (200, None): continue
-    err = (resp.get("errorMessage") or "")[:90]
+    msg = resp.get("errorMessage") or ""; i = msg.find("does not have ")
+    err = ("no " + msg[i + 14:].split(" to perform")[0].split(". ")[0]) if i >= 0 else msg[:60]
     rows.append((e["time"], who, e["category"], p.get("actionName", ""), (obj + (f"  {req['key']}" if "key" in req else ""))[:70], str(code), err))
 rows.sort()
 w = [max(len(r[i]) for r in rows) if rows else 4 for i in range(6)]

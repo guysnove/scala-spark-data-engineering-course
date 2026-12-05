@@ -12,7 +12,7 @@ SCENES = [
   {"say": "Time to practise. Four guided exercises, done together in this chapter: classify and own; least privilege, proven; protect and share; and evidence. The exercises file has every step, with what we got when we ran it.", "show": ["c1", "c2", "c3", "c4"]},
  ]},
 {"type": "cards", "section": SX, "title": "Independent exercises", "cols": 3,
- "cards": [{"head": "A · An access review", "body": "One SQL query: every grant in claims_prod with the table's classification; flag restricted data readable outside engineering.", "color": "blue"},
+ "cards": [{"head": "A · An access review", "body": "One SQL query: every grant with its table's classification; flag risky ones.", "color": "blue"},
            {"head": "B · A new detector", "body": "Teach the scanner Medicare Beneficiary Identifiers, from CMS's format; test-first.", "color": "green"},
            {"head": "C · Retention from tags", "body": "Read each table's retention tag and compute its cutoff date, in SQL.", "color": "orange"}],
  "steps": [

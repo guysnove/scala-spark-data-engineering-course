@@ -128,7 +128,7 @@ def lineage():
        show="python3 ops/lineage.py claims_prod.share.paid_by_month paid; … gold.member_month paid")
 
 def audit():
-    sh("audit", "python3 ops/audit.py --who claims-analyst,claims-engineer,claims-auditor --denied | cut -c1-190", show="python3 ops/audit.py --who claims-analyst,claims-engineer,claims-auditor --denied")
+    sh("audit", "python3 ops/audit.py --who claims-analyst,claims-engineer,claims-auditor --denied | cut -c1-150", show="python3 ops/audit.py --who claims-analyst,claims-engineer,claims-auditor --denied")
 
 def recorded():
     for f in ("grants_catalog", "tags", "analyst_gold", "engineer_silver"):
