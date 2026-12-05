@@ -87,7 +87,7 @@ def full(chdir):
         if not same:
             for k in range(1, nfade + 1):
                 x = k / nfade; x = x * x * (3 - 2 * x)
-                f = os.path.join(fr, f"f{i:04d}_{k:02d}.jpg"); Image.fromarray((A * (1 - x) + B * x).astype(np.uint8)).save(f, quality=95)
+                f = os.path.join(fr, f"f{i:04d}_{k:02d}.png"); Image.fromarray((A * (1 - x) + B * x).astype(np.uint8)).save(f, compress_level=1)   # PNG like the stills: the concat demuxer needs one image format
                 concat.append((f, 1 / FPS))
         hold = dur - (0 if same else nfade / FPS)
         concat.append((st["after"], max(hold, 1 / FPS)))

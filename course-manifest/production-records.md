@@ -9,7 +9,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 - [x] VS Code (code-server) with Scala highlighting (TextMate grammar packaged locally).
 - [x] Metals 1.72.0 (server 1.6.9, Bloop 2.1.2) installed 2026-11-28 after the user allowed `openvsx.eclipsecontent.org`; imports the sbt build and compiles. Needs the proxy JVM options and a coursier mirror (`~/.config/coursier/mirror.properties`: repo1 → repo.maven.apache.org).
 - [x] GitHub repository: https://github.com/guysnove/scala-spark-data-engineering-course (created by the user 2026-11-28; first push 2026-11-28).
-- [ ] Azure subscription / Databricks workspace: user will decide (asked 2026-11-28). Until then cloud steps are documented, not performed. User asked to work on Chapters 1–25 first.
+- [x] Azure subscription (free account, created by the user 2026-12-01; $200 credit, course cap $100) and Databricks workspace `dbw-scala-course` (2026-12-01). Chapters 26–30 must finish within the credit window (~31 Dec).
 
 ## Chapters
 | # | Title | Script | Code run | Exercises + solutions | Video rendered | Video checked | Duration |
@@ -39,6 +39,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 23 | Kafka and Spark Structured Streaming | done (63 scenes) | done (Kafka 4.4.0 KRaft broker; Scala producer/consumers, groups, lag; Structured Streaming from Kafka; output modes with MemoryStream; validation pipeline with valid/quarantine/windowed sinks; crash + checkpoint recovery, exactly-once verified; live run with monitoring listener) | done (4 guided, 3 independent, 8 quiz) | done 2026-11-29 | stills + frames checked; 15 chapter markers | 41.2 min |
 | 24 | Advanced Streaming, Stateful Processing, and Reliability (Major Project 3) | done (52 scenes) | done (transaction monitoring: 5 queries; dedupe within watermark; stream-static + stream-stream joins; flatMapGroupsWithState rules with timeouts; idempotent Delta MERGE + notifier with retries/idempotency key; MERGE conflict retries; crash replay + supervised restart, reconciled; RocksDB vs HDFS state; throughput limits; metrics + health) | done (4 guided, 3 independent, 8 quiz) | done 2026-11-29 | stills + frames checked; 14 chapter markers | 34.4 min |
 | 25 | Testing and Maintaining Production Scala/Spark Pipelines | done (60 scenes) | done (claims pipeline bronze/silver/quarantine/gold on Delta; ScalaTest suites: unit, contract/schema, property (seeded), streaming (MemoryStream), data quality, integration + incremental + idempotent re-run, golden regression; Slow tag; JUnit reports; bin/ci.sh; three deliberate breaks and which tests caught them; structured logs; review checklist; debt register; case study PHE Oct 2020) | done (4 guided, 3 independent, 8 quiz) | done 2026-11-29 | stills + frames checked; 14 chapter markers | 37.0 min |
+| 26 | Azure Databricks, ADLS Gen2, and Enterprise Cloud Data Platforms | done (76 scenes) | done (real Azure: resource group; ADLS Gen2 via managed identity + RBAC; Premium workspace without NAT gateway; Unity Catalog credential, locations, dev/prod catalogs, volumes; DBR 18 LTS JAR jobs dev/prod/bench, 6 paid runs shown from Jobs API records + delivered driver logs; Delta history; serverless SQL warehouse; Azure SQL free offer over JDBC with measured bulk-copy benchmark. Documented only: Synapse, Key Vault scope, private networking. Cost estimated: Cost Management API returned 429) | done (4 guided, 3 independent, 8 quiz) | done 2026-12-04 (video engine rebuilt after workstation reset) | stills + frames + A/V sync checked; 14 chapter markers | 48.3 min |
 | 16 | | | | | | | |
 | 17 | | | | | | | |
 | 18 | | | | | | | |
@@ -49,7 +50,6 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 23 | | | | | | | |
 | 24 | | | | | | | |
 | 25 | | | | | | | |
-| 26 | | | | | | | |
 | 27 | | | | | | | |
 | 28 | | | | | | | |
 | 29 | | | | | | | |
