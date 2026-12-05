@@ -38,6 +38,18 @@ class VS:
     def command(self, name, ms=1000):
         self.pg.keyboard.press("Control+Shift+P"); self.wait(500); self.pg.keyboard.type(name); self.wait(700); self.pg.keyboard.press("Enter"); self.wait(ms)
 
+    def panel_visible(self):
+        return self.pg.evaluate("() => { const p = document.querySelector('.part.panel'); return !!p && p.offsetHeight > 0 && getComputedStyle(p).display !== 'none'; }")
+
+    def hide_panel(self):
+        for _ in range(3):
+            if not self.panel_visible(): return
+            self.pg.keyboard.press("Control+J"); self.wait(700)
+
+    def idle(self, timeout=180):
+        t0 = time.time()
+        while time.time() - t0 < timeout and any(w in self.status() for w in ("ndexing", "ompiling", "mporting")): self.wait(1500)
+
     def open(self, rel, top=1):
         name = os.path.basename(rel)
         for attempt in range(3):
@@ -46,7 +58,7 @@ class VS:
             tab = self.pg.locator(".tabs-container .tab.active").first
             if tab.count() and name in tab.inner_text(): break
         self.pg.wait_for_selector(".editor-instance .monaco-editor .view-line", timeout=20000)
-        self.esc()
+        self.esc(); self.hide_panel(); self.idle()
         self.pg.mouse.click(1000, 500); self.pg.keyboard.press("Control+Home"); self.wait(300)
         lh = self.pg.evaluate("() => parseFloat(getComputedStyle(document.querySelector('.editor-instance .monaco-editor .view-line')).height)")
         self.pg.mouse.move(1000, 500)
@@ -80,20 +92,22 @@ class VS:
 
     def import_build(self, timeout=900):
         """Metals: import the sbt build (Bloop) and wait until compiled, as in Chapters 1-25. Returns True when ready."""
-        t0 = time.time()
-        while time.time() - t0 < 90 and not self.pg.locator(".notifications-toasts .notification-toast").count(): self.wait(1000)
-        btn = self.pg.locator(".notifications-toasts .monaco-button", has_text="Import build")
-        if btn.count(): btn.first.click()
-        else: self.command("Metals: Import build", 2000)
+        t0 = time.time(); clicked = False
+        while time.time() - t0 < 120 and not clicked:          # the prompt may sit in the notification centre, not as a toast
+            self.wait(5000); self.command("Notifications: Show Notifications", 1000)
+            btn = self.pg.locator(".notifications-center .monaco-button, .notifications-toasts .monaco-button", has_text="Import build")
+            if btn.count(): btn.first.click(); clicked = True
+        if not clicked: self.command("Metals: Import build", 2000)
+        self.command("Notifications: Hide Notifications", 500)
         while time.time() - t0 < timeout:
             st = self.status()
-            if "Bloop" in st and "ompiling" not in st and "ndexing" not in st and "mporting" not in st: self.wait(3000); break
+            if "Bloop" in st and "ompiling" not in st and "ndexing" not in st and "mporting" not in st and "no target" not in st: self.wait(3000); break
             self.wait(2000)
         else: return False
-        self.command("Notifications: Clear All Notifications", 800); self.command("View: Close Panel", 800); return True
+        self.command("Notifications: Clear All Notifications", 800); self.hide_panel(); return True
 
     def shot(self, path):
-        self.pg.mouse.move(1599, 899); self.wait(200)
+        self.hide_panel(); self.pg.mouse.move(1599, 899); self.wait(200)
         self.pg.screenshot(path=path, clip={"x": 0, "y": self.TB, "width": 1600, "height": 900})
     def close(self):
         try: self.b.close(); self.pw.stop()

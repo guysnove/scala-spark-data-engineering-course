@@ -23,3 +23,8 @@ local.env
 
 # Azure CLI sign-in cache (contains credentials): never commit
 .azure/
+
+# video build products
+__pycache__/
+**/video/build/
+**/video/shots/*.png

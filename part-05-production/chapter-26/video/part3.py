@@ -8,7 +8,7 @@ SCENES = [
            {"id": "c", "label": "storage credential", "sub": "adls_course", "pos": [1, 0], "color": "orange"},
            {"id": "l", "label": "external locations", "sub": "landing · lake", "pos": [2, 0], "color": "purple"},
            {"id": "k", "label": "catalogs", "sub": "claims_dev · claims_prod", "pos": [3, 0], "color": "blue"},
-           {"id": "t", "label": "tables", "sub": "claims_prod.silver.claims", "pos": [4, 0], "color": "green"}],
+           {"id": "t", "label": "tables", "sub": "catalog.schema.table", "pos": [4, 0], "color": "green"}],
  "edges": [["i", "c", ""], ["c", "l", ""], ["l", "k", ""], ["k", "t", ""]],
  "steps": [
   {"say": "Unity Catalog is Databricks' governance layer: one place that says which identity may read which data, for every workspace and every kind of compute. It starts from our managed identity. A storage credential wraps it, and external locations say which storage paths it may be used for: our landing and lake containers.", "show": ["i", "c", "l", "e1", "e2"]},

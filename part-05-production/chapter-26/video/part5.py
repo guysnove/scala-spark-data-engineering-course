@@ -46,9 +46,9 @@ vs(SD, "Tasks: probe, three days, and a re-run", {"s1": "c_job_tasks"}, [
  ], {"b1": ("jr_task", "a JAR task"), "b2": ("jr_tasks", "the task chain")}),
 term(SD, "Deploy: files, JAR, notebook, job", "deploy", [
   {"say": "The deploy script for dev. Landing files: already there, so nothing is uploaded. The JAR, version one point zero point four, copied to the volume, next to every earlier version. The notebook, which we'll meet later, imported to the workspace. And the job, updated to this definition: seven tasks, with the notebook and the Azure SQL publish both after the re run.", "show": ["l1"]},
- ], width=110),
+ ], width=124),
 term(SD, "The first run", "run1", [
-  {"say": "The first real run, on the first of December. The probe waited eleven minutes for its cluster: the cluster start shows up as the probe's setup time. Then every task succeeded, each day in about forty seconds, and the publish to Azure SQL took four and a half minutes. Everything green. But green doesn't mean right.", "show": ["l1"]},
+  {"say": "The first real run, on the first of December. The probe waited more than ten minutes for its cluster: six hundred and twenty three seconds of setup, the time to find and start a machine. Then every task succeeded, each day in about forty seconds, and the publish to Azure SQL took four and a half minutes. Everything green. But green doesn't mean right.", "show": ["l1"]},
  ], width=110),
 {"type": "table", "section": SD, "title": "Run 1: green, but look at 'quarantined'", "cols": ["Day", "Read", "Valid", "Quarantined", "Silver", "Gold", "Time"], "widths": [2.6, 1.6, 1.6, 1.9, 1.6, 1.4, 1.2],
  "rows": _done("run1_log"),

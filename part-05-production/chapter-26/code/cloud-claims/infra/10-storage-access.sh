@@ -35,6 +35,11 @@ az rest --method get --url "https://management.azure.com$SA_ID/providers/Microso
 
 echo "== containers (wait for RBAC to propagate)"
 for c in landing lake; do
-  for i in $(seq 1 12); do az storage fs create -n $c --account-name "$SA" --auth-mode login -o none 2>/dev/null && { echo "container $c"; break; }; sleep 15; done
+  for i in $(seq 1 12); do
+    ex=$(az storage fs exists -n $c --account-name "$SA" --auth-mode login --query exists -o tsv 2>/dev/null) || ex=""
+    if [ "$ex" = "true" ]; then echo "container $c (exists)"; break; fi
+    [ "$ex" = "false" ] && az storage fs create -n $c --account-name "$SA" --auth-mode login -o none 2>/dev/null && { echo "container $c (created)"; break; }
+    sleep 15   # no answer yet: the role assignment is still propagating
+  done
 done
 az storage fs list --account-name "$SA" --auth-mode login --query "[].name" -o tsv

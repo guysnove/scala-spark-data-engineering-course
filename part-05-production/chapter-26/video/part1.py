@@ -45,7 +45,7 @@ SCENES = [
           ["Databricks workspace", "nothing by itself", "$0 while idle", "always on"],
           ["Job cluster: 1 × D4ds_v5", "VM + DBUs, per second", "VM $0.226/h + Jobs $0.30/DBU", "~15 min a run"],
           ["SQL warehouse, serverless 2X-Small", "4 DBU/h, per second", "$0.70/DBU → $2.80/h", "minutes, auto-stop 5 min"],
-          ["Azure SQL Database (free offer)", "free monthly allowance", "$0; pauses when used up", "one small table"],
+          ["Azure SQL (free offer)", "free monthly allowance", "$0; pauses when used up", "one small table"],
           ["NAT gateway (avoided)", "every hour, always", "$0.045/h + $0.045/GB", "removed: see next"]],
  "steps": [
   {"say": "The chapter's practical rule: explain costs before provisioning anything. Here's everything we create, with list prices for East US Two. Storage: pennies for our data. The Databricks workspace itself costs nothing while idle.", "show": ["r1", "r2"]},
@@ -55,7 +55,7 @@ SCENES = [
  ]},
 {"type": "statement", "section": SC, "title": "A hidden, always-on cost (and how we found it)",
  "text": "Our first workspace came with a NAT gateway: about $0.045 an hour, every hour, whether anything ran or not. Roughly $33 a month: a third of our cap.",
- "sub": "Workspaces with 'no public IP' (secure cluster connectivity) on a managed network get a NAT gateway for outbound traffic. The setting can't be changed later, so we deleted the still-empty workspace and recreated it with enableNoPublicIp = false. Trade-off: cluster machines get public IPs while they run.",
+ "sub": "'No public IP' workspaces on a managed network get a NAT gateway. The setting can't be changed later, so we recreated the still-empty workspace with enableNoPublicIp = false. Trade-off: cluster machines get public IPs while they run.",
  "steps": [
   {"say": "We read the new workspace's parameters after creating it, and found a NAT gateway: a network component billed about four and a half cents an hour, every hour, whether anything runs or not. That's about thirty three dollars a month, a third of our whole cap, for nothing.", "show": ["s"]},
   {"say": "It comes with workspaces in 'no public I P' mode on a managed network. That setting can't be changed after creation, so we deleted the still empty workspace and created it again with no public I P set to false. The trade off, stated plainly: cluster machines get public addresses while they run. In a company you would keep no public I P and accept the gateway, or bring your own network. For a course budget, we chose the cost.", "show": ["sub"]},

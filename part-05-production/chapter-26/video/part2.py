@@ -9,6 +9,10 @@ term(SA, "The resource group: everything in one place", "rg", [
 term(SA, "ADLS Gen2: a storage account with a hierarchical namespace", "storage", [
   {"say": "The data lake. A storage account, StorageV2, locally redundant, the cheapest option. The setting that makes it Azure Data Lake Storage Gen2 is the hierarchical namespace: true. That gives real directories, so renaming a folder is one operation rather than copying every file, and it gives the abfss protocol Spark uses. Public blob access is off, and old TLS versions are refused.", "show": ["l1"]},
  ], width=110),
+term(SA, "The Databricks workspace", "workspace", [
+  {"say": "The Databricks workspace: the web application, A P Is and metadata where notebooks, jobs and clusters live. Premium tier, which Unity Catalog needs, and its own address. Databricks also created a managed resource group, which holds the network and the machines of our clusters; we can't change it, but it's billed to our subscription.", "show": ["l1"]},
+  {"say": "No public I P is false, the decision from the cost section. Our robot account, a service principal, signed in and is a workspace admin. And the catalogs it can see: our two; the workspace's default catalog; and two that Databricks provides: samples, with example data, and system, with tables such as billing and audit logs."},
+ ], width=110),
 {"type": "compare", "section": SA, "title": "Three ways to let a job read storage",
  "left": {"head": "Account key / SAS token", "color": "orange", "items": ["a secret string that grants access", "must be stored, rotated, kept out of code", "leaks = full access until rotated", "no per-identity audit"]},
  "right": {"head": "Identity + RBAC (what we use)", "color": "green", "items": ["a managed identity: Azure holds its credentials", "a service principal: an app identity, with a secret we keep in local.env", "access by role, on one scope: one storage account", "every access logged per identity"]},
@@ -22,6 +26,7 @@ vs(SA, "Step 1 script: a managed identity and two role assignments", {"s1": "c_i
  ], {"b1": ("in_connector", "managed identity carrier"), "b2": ("in_rbac", "RBAC on one account")}),
 term(SA, "Step 1, run", "storage_access", [
   {"say": "Running it. The access connector exists with a system assigned identity. Two role assignments on the storage account, for two principals, shown by object I D. And two containers: landing, for files as they arrive, and lake, for tables. Run it again and it changes nothing: that's what idempotent infrastructure scripts give you.", "show": ["l1"]},
+  {"say": "One honest note: this output is from re-running the script while recording, three days after the first run. That re-run found a bug. The old version tried to create each container, and treated the answer container already exists like a permissions delay: it waited three minutes per container before giving up. It now asks whether the container exists first. Idempotent means safe to re-run, and also quick to re-run."},
  ], width=100),
 {"type": "statement", "section": SA, "title": "Things that went wrong, and what they teach",
  "text": "Our first version of this script failed twice: once because the Azure CLI looks principals up in Microsoft Graph, which our environment can't reach; once because the role assignment already existed.",

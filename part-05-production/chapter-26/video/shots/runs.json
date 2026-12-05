@@ -1,0 +1,152 @@
+{
+ "sh": {
+  "rg": {
+   "cmd": "az group show -n rg-scala-spark-course -o table; az resource list -g rg-scala-spark-course -o table",
+   "out": "Name                   Location    State\n---------------------  ----------  ---------\nrg-scala-spark-course  eastus2     Succeeded\nName                                      Location\n----------------------------------------  ----------\nstscalacourse1a4668                       eastus2\ndbw-scala-course                          eastus2\nac-scala-course                           eastus2\nsql-scala-course-1a4668-centralus         centralus\nsql-scala-course-1a4668-centralus/master  centralus\nsql-scala-course-1a4668-centralus/claims  centralus",
+   "code": 0
+  },
+  "storage": {
+   "cmd": "az storage account show -n stscalacourse1a4668 -o table",
+   "out": "Name                 Kind       Sku           HierarchicalNamespace    PublicBlobAccess    MinTls\n-------------------  ---------  ------------  -----------------------  ------------------  --------\nstscalacourse1a4668  StorageV2  Standard_LRS  True                     False               TLS1_2",
+   "code": 0
+  },
+  "storage_access": {
+   "cmd": "infra/10-storage-access.sh",
+   "out": "== access connector (managed identity for Unity Catalog)\nName             Identity        State\n---------------  --------------  ---------\nac-scala-course  SystemAssigned  Succeeded\n== role assignments on stscalacourse1a4668 (data plane, least privilege: one storage account)\nStorage Blob Data Contributor -> access connector (Unity Catalog)\nStorage Blob Data Contributor -> deploying service principal (uploads)\n  assigned to principal 384c9275-f282-47b8-ace0-a9ddfd4926e5\n  assigned to principal 3691030f-1498-4201-b6f4-7625a8d965d4\n== containers (wait for RBAC to propagate)\ncontainer landing (exists)\ncontainer lake (exists)\nlake\nlanding",
+   "code": 0
+  },
+  "lake_files": {
+   "cmd": "az storage fs file list -f landing --path claims --account-name stscalacourse1a4668 --auth-mode login -o table",
+   "out": "File                          Bytes\n----------------------------  --------\nclaims/claims_2026-11-01.csv  19314843\nclaims/claims_2026-11-02.csv  19314189\nclaims/claims_2026-11-03.csv  19316810",
+   "code": 0
+  },
+  "sqlinfo": {
+   "cmd": "az sql db show -s sql-scala-course-1a4668-centralus -n claims -o table; az sql server firewall-rule list -s sql-scala-course-1a4668-centralus -o table",
+   "out": "Db      Location    Sku          MaxVCores    Free    WhenFreeUsedUp\n------  ----------  -----------  -----------  ------  ----------------\nclaims  centralus   GP_S_Gen5_2  2            True    AutoPause\n\nRule                From     To\n------------------  -------  -------\nAllowAzureServices  0.0.0.0  0.0.0.0",
+   "code": 0
+  },
+  "uc": {
+   "cmd": "infra/20-unity-catalog.sh",
+   "out": "== storage credential\nadls_course -> ac-scala-course\n== external locations\nlake     abfss://lake@stscalacourse1a4668.dfs.core.windows.net/\nlanding  abfss://landing@stscalacourse1a4668.dfs.core.windows.net/\n== validate: Unity Catalog reads and writes the lake through the managed identity\n  READ                             PASS\n  LIST                             PASS\n  WRITE                            PASS\n  DELETE                           PASS\n  PATH_EXISTS                      PASS\n  HIERARCHICAL_NAMESPACE_ENABLED   PASS\n== catalogs per environment, managed storage in our lake\nclaims_dev: bronze default gold ops silver  | storage abfss://lake@stscalacourse1a4668.dfs.core.windows.net/claims_dev\nclaims_prod: bronze default gold ops silver  | storage abfss://lake@stscalacourse1a4668.dfs.core.windows.net/claims_prod\nvolume claims_dev.ops.artifacts MANAGED\nvolume claims_dev.ops.logs MANAGED",
+   "code": 0
+  },
+  "runtimes": {
+   "cmd": "databricks clusters spark-versions   # without ML / Photon / GPU variants",
+   "out": "19.x-scala2.13       19 (includes Apache Spark 4.2.0, Scala 2.13)\n18.x-scala2.13       18 LTS (Scala 2.13, Spark 4.1.0)\n17.3.x-scala2.13     17.3 LTS (includes Apache Spark 4.0.0, Scala 2.13)\n16.4.x-scala2.13     16.4 LTS (includes Apache Spark 3.5.2, Scala 2.13)\n16.4.x-scala2.12     16.4 LTS (includes Apache Spark 3.5.2, Scala 2.12)\n15.4.x-scala2.12     15.4 LTS (includes Apache Spark 3.5.0, Scala 2.12)\n14.3.x-scala2.12     14.3 LTS (includes Apache Spark 3.5.0, Scala 2.12)\n13.3.x-scala2.12     13.3 LTS (includes Apache Spark 3.4.1, Scala 2.12)",
+   "code": 0
+  },
+  "tests": {
+   "cmd": "sbt test     # the Chapter 25 unit tests, against Spark 4.1.0",
+   "out": "LatestSpec:\n- the highest version wins\n- exact duplicates collapse to one row\n- BUG-17: same version twice - the later update wins, every time\n- one row per claim, and other claims are untouched\nGoldSpec:\n- claims are counted per member per month; only PAID counts towards paid\n- a member with only unpaid claims has paid = null, not 0\nValidateSpec:\n- a valid row has no issues\n- negative amount is rejected; zero is allowed (a denied claim)\n- missing member: null and empty both count\n- impossible and future dates are different problems\n- unknown status, including null\n- a row can break several rules at once, and all are reported\nParseSpec:\n- parse trims, upper-cases and types every column\n- amounts with thousands separators and currency signs are parsed\n- unparseable values become null instead of failing the job\n- null and empty inputs stay null (null handling)\nTests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "package": {
+   "cmd": "sbt package; ls -l target/*.jar; jar tf target/cloud-claims-1.0.4.jar",
+   "out": "[success] Total time: 1 s\n52263 target/cloud-claims-1.0.4.jar\n\ncloud/Args.class\ncloud/CloudPipeline.class\ncloud/Log.class\ncloud/MakeData.class\ncloud/Probe.class\ncloud/Schemas.class\ncloud/SqlBench.class\ncloud/ToSql.class\ncloud/Transform.class\ntotal entries: 24   org/apache/spark entries: 0",
+   "code": 0
+  },
+  "deploy": {
+   "cmd": "infra/30-deploy.sh dev",
+   "out": "== landing files -> abfss://landing@stscalacourse1a4668/claims/ (only new ones are uploaded)\nFile                          Bytes\n----------------------------  --------\nclaims/claims_2026-11-01.csv  19314843\nclaims/claims_2026-11-02.csv  19314189\nclaims/claims_2026-11-03.csv  19316810\n== cloud-claims-1.0.4.jar -> /Volumes/claims_dev/ops/artifacts/\ntarget/cloud-claims-1.0.4.jar -> dbfs:/Volumes/claims_dev/ops/artifacts/cloud-claims-1.0.4.jar\nFILE      46408 2026-12-01T13:41:38Z cloud-claims-1.0.0.jar\nFILE      46408 2026-12-01T13:42:15Z cloud-claims-1.0.1.jar\nFILE      51735 2026-12-01T13:54:01Z cloud-claims-1.0.2.jar\nFILE      52258 2026-12-01T14:05:48Z cloud-claims-1.0.3.jar\nFILE      52263 2026-12-04T22:48:19Z cloud-claims-1.0.4.jar\n== notebook -> /Workspace/Shared/claims/explore_claims\n  /Workspace/Shared/claims/explore_claims NOTEBOOK SCALA\n== job claims-pipeline-dev\nupdated job 636750085711164\n  task probe            after -              cloud.Probe\n  task day_1            after probe          cloud.CloudPipeline\n  task day_2            after day_1          cloud.CloudPipeline\n  task day_3            after day_2          cloud.CloudPipeline\n  task day_3_rerun      after day_3          cloud.CloudPipeline\n  task explore_notebook after day_3_rerun    /Workspace/Shared/claims/explore_claims\n  task publish_sql      after day_3_rerun    cloud.ToSql",
+   "code": 0
+  },
+  "run1": {
+   "cmd": "databricks jobs get-run 1099737371516625   # first dev run, as recorded by the Jobs API",
+   "out": "run 1099737371516625  claims-pipeline-dev  2026-12-01 13:20:53 -> 13:39:32  SUCCESS\ntask              start     end       setup    run  result\nprobe             13:20:53  13:32:06   623 s   49 s  SUCCESS\nday_1             13:32:06  13:33:02     1 s   54 s  SUCCESS\nday_2             13:33:02  13:33:46     1 s   42 s  SUCCESS\nday_3             13:33:46  13:34:23     1 s   35 s  SUCCESS\nday_3_rerun       13:34:24  13:34:57     1 s   32 s  SUCCESS\npublish_sql       13:34:58  13:39:31     1 s  272 s  SUCCESS",
+   "code": 0,
+   "recorded": true
+  },
+  "probe": {
+   "cmd": "grep <probe lines> /Volumes/claims_dev/ops/logs/1201-192806-wcvvejej/driver/stdout",
+   "out": "databricks_runtime   18.x-scala2.13\nspark                4.1.0\nscala                2.13.16\njava                 21.0.12.1 (Azul Systems, Inc.)\ndelta                bundled with the runtime (no delta-spark JAR in our build)\nmssql_jdbc_driver    12.8\nnode_type            Standard_D4ds_v5\ncores_available      4\ndriver_memory_max    7523 MB\nspark.master         local[*, 4]\ncurrent_user         3e53c245-017b-45d5-9b1e-14738b967871\ncurrent_catalog      dbw_scala_course_7405605496451992",
+   "code": 0,
+   "recorded": true
+  },
+  "run1_log": {
+   "cmd": "grep '\"event\":\"done\"' /Volumes/claims_dev/ops/logs/1201-182055-8ffpqv23/driver/stdout",
+   "out": "{\"run\":\"1099737371516625-day_1\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-01\",\"read\":300000,\"valid\":201708,\"quarantined\":98292,\"silver_rows\":201313,\"gold_rows\":42908,\"total_ms\":40602,\"validate_ms\":1547,\"merge_ms\":10208,\"bronze_ms\":7697,\"quarantine_ms\":3875,\"gold_ms\":4477,\"count_ms\":6711}\n{\"run\":\"1099737371516625-day_2\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-02\",\"read\":300000,\"valid\":205356,\"quarantined\":94644,\"silver_rows\":370962,\"gold_rows\":47692,\"total_ms\":32083,\"validate_ms\":719,\"merge_ms\":10002,\"bronze_ms\":5787,\"quarantine_ms\":2337,\"gold_ms\":4417,\"count_ms\":2487}\n{\"run\":\"1099737371516625-day_3\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":209321,\"quarantined\":90679,\"silver_rows\":542466,\"gold_rows\":52370,\"total_ms\":27622,\"validate_ms\":576,\"merge_ms\":7383,\"bronze_ms\":4101,\"quarantine_ms\":4444,\"gold_ms\":3230,\"count_ms\":2443}\n{\"run\":\"1099737371516625-day_3_rerun\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":209321,\"quarantined\":90679,\"silver_rows\":542466,\"gold_rows\":52370,\"total_ms\":24599,\"validate_ms\":1012,\"merge_ms\":5232,\"bronze_ms\":3988,\"quarantine_ms\":4589,\"gold_ms\":2943,\"count_ms\":2859}\n{\"event\":\"to_sql\",\"table\":\"dbo.member_month\",\"gold_rows\":52370,\"sql_rows\":52370,\"gold_paid\":\"338592064.29\",\"sql_paid\":\"338592064.29\",\"write_ms\":260912}",
+   "code": 0,
+   "recorded": true
+  },
+  "quarantine1": {
+   "cmd": "sql.sh \"SELECT issue, count(*) AS n FROM claims_dev.silver.claims_quarantine LATERAL VIEW explode(issues) AS issue WHERE load_day = '2026-11-01' GROUP BY issue ORDER BY n DESC\"",
+   "out": "issue                n    \n-------------------  -----\nfuture service_date  96377\nbad amount           994  \nbad service_date     540  \nmissing member       509  \nunknown status       506  \n(5 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "run2_log": {
+   "cmd": "grep '\"event\":\"done\"' /Volumes/claims_dev/ops/logs/1201-184228-v1w0rhdn/driver/stdout",
+   "out": "{\"run\":\"265242221201886-day_1\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-01\",\"read\":300000,\"valid\":297074,\"quarantined\":2926,\"silver_rows\":296473,\"gold_rows\":58700,\"total_ms\":43816,\"validate_ms\":3152,\"merge_ms\":9886,\"bronze_ms\":9844,\"quarantine_ms\":4756,\"gold_ms\":4348,\"count_ms\":4740}\n{\"run\":\"265242221201886-day_2\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-02\",\"read\":300000,\"valid\":297063,\"quarantined\":2937,\"silver_rows\":519267,\"gold_rows\":63208,\"total_ms\":29864,\"validate_ms\":1033,\"merge_ms\":9889,\"bronze_ms\":5915,\"quarantine_ms\":2291,\"gold_ms\":3614,\"count_ms\":2961}\n{\"run\":\"265242221201886-day_3\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":296995,\"quarantined\":3005,\"silver_rows\":742290,\"gold_rows\":68370,\"total_ms\":30389,\"validate_ms\":738,\"merge_ms\":7893,\"bronze_ms\":5296,\"quarantine_ms\":3957,\"gold_ms\":5207,\"count_ms\":2535}\n{\"run\":\"265242221201886-day_3_rerun\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":296995,\"quarantined\":3005,\"silver_rows\":742290,\"gold_rows\":68370,\"total_ms\":24855,\"validate_ms\":913,\"merge_ms\":6297,\"bronze_ms\":6783,\"quarantine_ms\":2047,\"gold_ms\":2957,\"count_ms\":2372}\n{\"event\":\"to_sql\",\"table\":\"dbo.member_month\",\"gold_rows\":68370,\"sql_rows\":68370,\"gold_paid\":\"463799936.46\",\"sql_paid\":\"463799936.46\",\"write_ms\":226146,\"bulk_copy\":true}",
+   "code": 0,
+   "recorded": true
+  },
+  "bench": {
+   "cmd": "grep jdbc_write|round_trip \u2026/1201-185415-vr1emn5n/driver/stdout \u2026/1201-190558-6hgnoi4b/driver/stdout",
+   "out": "{\"event\":\"round_trip\",\"median_ms\":\"38.9\",\"min_ms\":\"38.7\",\"max_ms\":\"39.1\"}\n{\"event\":\"jdbc_write\",\"variant\":\"defaults\",\"batchsize\":1000,\"connections\":1,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":197046,\"rows_per_s\":346}\n{\"event\":\"jdbc_write\",\"variant\":\"bulk_5000_x1\",\"batchsize\":5000,\"connections\":1,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":230289,\"rows_per_s\":296}\n{\"event\":\"jdbc_write\",\"variant\":\"bulk_20000_x4\",\"batchsize\":20000,\"connections\":4,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":2957,\"rows_per_s\":23121}\n{\"event\":\"round_trip\",\"median_ms\":\"34.8\",\"min_ms\":\"34.6\",\"max_ms\":\"35.0\"}\n{\"event\":\"jdbc_write\",\"variant\":\"bulk_20000_x4\",\"batchsize\":20000,\"connections\":4,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":3887,\"rows_per_s\":17589}\n{\"event\":\"jdbc_write\",\"variant\":\"bulk_20000_x1\",\"batchsize\":20000,\"connections\":1,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":138305,\"rows_per_s\":494}\n{\"event\":\"jdbc_write\",\"variant\":\"defaults_x4\",\"batchsize\":1000,\"connections\":4,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":89881,\"rows_per_s\":760}\n{\"event\":\"jdbc_write\",\"variant\":\"bulk_5000_x1\",\"batchsize\":5000,\"connections\":1,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":241770,\"rows_per_s\":282}\n{\"event\":\"jdbc_write\",\"variant\":\"defaults\",\"batchsize\":1000,\"connections\":1,\"rows\":68370,\"rows_in_sql\":68370,\"ms\":192946,\"rows_per_s\":354}",
+   "code": 0,
+   "recorded": true
+  },
+  "dev_sql": {
+   "cmd": "grep '\"event\":\"to_sql\"' /Volumes/claims_dev/ops/logs/1201-192806-wcvvejej/driver/stdout",
+   "out": "{\"event\":\"to_sql\",\"table\":\"dbo.member_month\",\"gold_rows\":68370,\"sql_rows\":68370,\"gold_paid\":\"463799936.46\",\"sql_paid\":\"463799936.46\",\"write_ms\":7349,\"bulk_copy\":true}",
+   "code": 0,
+   "recorded": true
+  },
+  "tables": {
+   "cmd": "sql.sh \"SELECT table_catalog, table_schema, table_name, data_source_format FROM system.information_schema.tables WHERE table_catalog LIKE 'claims_%' AND table_schema <> 'information_schema' ORDER BY 1,2,3\"",
+   "out": "table_catalog  table_schema  table_name         data_source_format\n-------------  ------------  -----------------  ------------------\nclaims_dev     bronze        claims_raw         DELTA             \nclaims_dev     gold          member_month       DELTA             \nclaims_dev     ops           environment        DELTA             \nclaims_dev     ops           run_log            DELTA             \nclaims_dev     silver        claims             DELTA             \nclaims_dev     silver        claims_quarantine  DELTA             \nclaims_prod    bronze        claims_raw         DELTA             \nclaims_prod    gold          member_month       DELTA             \nclaims_prod    ops           environment        DELTA             \nclaims_prod    ops           run_log            DELTA             \nclaims_prod    silver        claims             DELTA             \nclaims_prod    silver        claims_quarantine  DELTA             \n(12 rows)",
+   "code": 0
+  },
+  "detail": {
+   "cmd": "sql.sh \"DESCRIBE DETAIL claims_prod.silver.claims\"   # selected columns, one per line",
+   "out": "format             delta\nlocation           abfss://lake@stscalacourse1a4668\u2026/claims_prod/__unitystorage/catalogs/39d3bc66-16d2-4d81-acf0-158c817687c5/tables/60515ffd-7ca5-4bcf-b445-357be54bd04e\nnumFiles           1\nsizeInBytes        6766172\nminReaderVersion   3\nminWriterVersion   7",
+   "code": 0
+  },
+  "runlog": {
+   "cmd": "sql.sh \"SELECT run_id, day, read, valid, quarantined, silver_rows, gold_rows, total_ms FROM claims_prod.ops.run_log ORDER BY finished_at\"",
+   "out": "run_id                       day         read    valid   quarantined  silver_rows  gold_rows  total_ms\n---------------------------  ----------  ------  ------  -----------  -----------  ---------  --------\n522255604025134-day_1        2026-11-01  300000  297074  2926         296473       58700      39431   \n522255604025134-day_2        2026-11-02  300000  297063  2937         519267       63208      32881   \n522255604025134-day_3        2026-11-03  300000  296995  3005         742290       68370      29225   \n522255604025134-day_3_rerun  2026-11-03  300000  296995  3005         742290       68370      27551   \n(4 rows)",
+   "code": 0
+  },
+  "compare": {
+   "cmd": "sql.sh \"SELECT 'dev' AS env, count(*) AS silver_rows, sum(amount) AS amount FROM claims_dev.silver.claims UNION ALL SELECT 'prod', count(*), sum(amount) FROM claims_prod.silver.claims\"",
+   "out": "env   silver_rows  amount      \n----  -----------  ------------\ndev   742290       928188574.28\nprod  742290       928188574.28\n(2 rows)",
+   "code": 0
+  },
+  "history": {
+   "cmd": "sql.sh \"SELECT version, operation, operationMetrics.numTargetRowsInserted AS inserted, operationMetrics.numTargetRowsUpdated AS updated FROM (DESCRIBE HISTORY claims_prod.silver.claims) ORDER BY version\"",
+   "out": "version  operation     inserted  updated\n-------  ------------  --------  -------\n0        CREATE TABLE  None      None   \n1        MERGE         296473    0      \n2        MERGE         222794    49965  \n3        MERGE         223023    55656  \n4        OPTIMIZE      None      None   \n5        MERGE         0         0      \n(6 rows)",
+   "code": 0
+  },
+  "whinfo": {
+   "cmd": "databricks warehouses list",
+   "out": "name       Serverless Starter Warehouse\nsize       2X-Small (4 DBU/h)\nserverless True\nauto-stop  5 min\njdbc       jdbc:spark://adb-7405605496451992.12.azuredatabricks.net:443/default \u2026;httpPath=/sql/1.0/warehouses/5954614c51ef4a3e",
+   "code": 0
+  },
+  "sol_b1": {
+   "cmd": "sql.sh \"SELECT member_id, sum(claims) AS claims, sum(paid) AS paid FROM claims_prod.gold.member_month GROUP BY member_id ORDER BY paid DESC LIMIT 5\"",
+   "out": "member_id  claims  paid    \n---------  ------  --------\nM06237     49      50895.14\nM18589     59      47918.42\nM13165     54      47716.94\nM18322     52      47264.57\nM05180     52      47194.79\n(5 rows)",
+   "code": 0
+  },
+  "sol_b2": {
+   "cmd": "sql.sh \"SELECT 'bronze.claims_raw' AS t, (SELECT count(*) FROM claims_dev.bronze.claims_raw) AS dev, (SELECT count(*) FROM claims_prod.bronze.claims_raw) AS prod UNION ALL SELECT 'silver.claims', (SELECT count(*) FROM claims_dev.silver.claims), (SELECT count(*) FROM claims_prod.silver.claims) UNION ALL SELECT 'silver.claims_quarantine', (SELECT count(*) FROM claims_dev.silver.claims_quarantine), (SELECT count(*) FROM claims_prod.silver.claims_quarantine) UNION ALL SELECT 'gold.member_month', (SELECT count(*) FROM claims_dev.gold.member_month), (SELECT count(*) FROM claims_prod.gold.member_month)\"",
+   "out": "t                         dev     prod  \n------------------------  ------  ------\nbronze.claims_raw         900000  900000\nsilver.claims             742290  742290\nsilver.claims_quarantine  8868    8868  \ngold.member_month         68370   68370 \n(4 rows)",
+   "code": 0
+  },
+  "sol_a": {
+   "cmd": "sbt \"testOnly cloud.QualityGateSpec\"   # with the solution files added",
+   "out": "QualityGateSpec:\n- run 2, day 1 (2,926 of 300,000 quarantined) passes a 2% gate\n- run 1, day 1 (98,292 of 300,000: the generator bug) fails it\n- exactly at the limit passes; an empty day passes\n- impossible counts are refused, not silently accepted\nTests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "sol_c": {
+   "cmd": "python3 solutions/cost_estimate.py",
+   "out": "run                job                     minutes    cost\n12-01 13:20        claims-pipeline-dev        18.6   0.163\n12-01 13:42        claims-pipeline-dev         9.6   0.084\n12-01 13:54        claims-pipeline-bench       9.9   0.087\n12-01 14:05        claims-pipeline-bench      13.9   0.122\n12-01 14:21        claims-pipeline-prod        6.1   0.053\n12-01 14:28        claims-pipeline-dev         6.2   0.054\n\nprod job, 3 days of input: 6.1 min = $0.053 per run\none day of input per run (cluster start paid each time): ~3.3 min = $0.029 per run\nevery day for 30 days: $0.86 a month  (+ storage, + any SQL warehouse use)",
+   "code": 0
+  },
+  "workspace": {
+   "cmd": "az resource show -n dbw-scala-course --resource-type Microsoft.Databricks/workspaces; databricks current-user me; databricks catalogs list",
+   "out": "{\n  \"managedResourceGroup\": \"\u2026/resourceGroups/rg-scala-spark-course-dbx-managed\",\n  \"noPublicIp\": false,\n  \"sku\": \"premium\",\n  \"url\": \"adb-7405605496451992.12.azuredatabricks.net\"\n}\nsigned in as 3e53c245-017b-45d5-9b1e-14738b967871 (service principal), groups: admins, users\ncatalogs: claims_dev, claims_prod, dbw_scala_course_7405605496451992, samples, system",
+   "code": 0
+  }
+ },
+ "metals": true
+}
