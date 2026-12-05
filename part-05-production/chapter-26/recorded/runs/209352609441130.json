@@ -1,0 +1,18 @@
+{
+ "run_id": 209352609441130,
+ "job": "claims-pipeline-bench",
+ "start": "2026-12-01 13:54:13",
+ "end": "2026-12-01 14:04:07",
+ "result": "SUCCESS",
+ "tasks": [
+  {
+   "task": "sql_bench",
+   "start": "2026-12-01 13:54:13",
+   "end": "2026-12-01 14:04:07",
+   "setup_s": 112,
+   "run_s": 481,
+   "result": "SUCCESS",
+   "cluster": "1201-185415-vr1emn5n"
+  }
+ ]
+}

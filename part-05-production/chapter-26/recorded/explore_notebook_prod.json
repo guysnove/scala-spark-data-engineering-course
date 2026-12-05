@@ -1,0 +1,258 @@
+[
+ {
+  "command": "%md\n# Explore the claims tables (notebook)\nThe same tables the compiled pipeline writes, explored interactively. Notebooks are for **exploring and explaining**;\nthe pipeline itself stays a **compiled, tested JAR** (versioned, reviewed, the same code in every environment).\nThe catalog comes from a widget, so the notebook works against dev or prod.",
+  "results": null
+ },
+ {
+  "command": "dbutils.widgets.text(\"catalog\", \"claims_dev\")\nval catalog = dbutils.widgets.get(\"catalog\")\nspark.sql(s\"USE CATALOG $catalog\")\nprintln(s\"catalog: $catalog   spark: ${spark.version}   scala: ${scala.util.Properties.versionNumberString}\")",
+  "results": {
+   "type": "html",
+   "data": "<div class=\"ansiout\">catalog: claims_prod   spark: 4.1.0   scala: 2.13.16\nval catalog: String = claims_prod\n</div>",
+   "arguments": {
+    "catalog": "claims_prod"
+   },
+   "addedWidgets": {
+    "catalog": {
+     "widgetType": "text",
+     "name": "catalog",
+     "defaultValue": "claims_dev",
+     "label": null,
+     "options": {
+      "widgetType": "text",
+      "validationRegex": null,
+      "autoCreated": null
+     }
+    }
+   },
+   "removedWidgets": [],
+   "datasetInfos": [],
+   "metadata": {}
+  }
+ },
+ {
+  "command": "%md ## What did each run do?",
+  "results": null
+ },
+ {
+  "command": "display(spark.sql(\"SELECT day, read, valid, quarantined, silver_rows, gold_rows, round(total_ms/1000.0, 1) AS seconds FROM ops.run_log ORDER BY finished_at\"))",
+  "results": {
+   "type": "table",
+   "data": [
+    [
+     "2026-11-01",
+     300000,
+     297074,
+     2926,
+     296473,
+     58700,
+     "39.4"
+    ],
+    [
+     "2026-11-02",
+     300000,
+     297063,
+     2937,
+     519267,
+     63208,
+     "32.9"
+    ],
+    [
+     "2026-11-03",
+     300000,
+     296995,
+     3005,
+     742290,
+     68370,
+     "29.2"
+    ],
+    [
+     "2026-11-03",
+     300000,
+     296995,
+     3005,
+     742290,
+     68370,
+     "27.6"
+    ]
+   ],
+   "arguments": {},
+   "addedWidgets": {},
+   "removedWidgets": [],
+   "schema": [
+    {
+     "name": "day",
+     "type": "\"string\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "read",
+     "type": "\"long\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "valid",
+     "type": "\"long\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "quarantined",
+     "type": "\"long\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "silver_rows",
+     "type": "\"long\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "gold_rows",
+     "type": "\"long\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "seconds",
+     "type": "\"decimal(23,1)\"",
+     "metadata": "{}"
+    }
+   ],
+   "overflow": false,
+   "aggData": [],
+   "aggSchema": [],
+   "aggOverflow": false,
+   "aggSeriesLimitReached": false,
+   "aggError": "",
+   "aggType": "",
+   "plotOptions": null,
+   "isJsonSchema": true,
+   "dbfsResultPath": null,
+   "datasetInfos": [],
+   "columnCustomDisplayInfos": {},
+   "metadata": {}
+  }
+ },
+ {
+  "command": "%md ## Why were rows quarantined?",
+  "results": null
+ },
+ {
+  "command": "display(spark.sql(\"\"\"SELECT issue, count(*) AS rows FROM silver.claims_quarantine LATERAL VIEW explode(issues) AS issue\n                     GROUP BY issue ORDER BY rows DESC\"\"\"))",
+  "results": {
+   "type": "table",
+   "data": [
+    [
+     "bad amount",
+     2876
+    ],
+    [
+     "unknown status",
+     1540
+    ],
+    [
+     "future service_date",
+     1497
+    ],
+    [
+     "bad service_date",
+     1480
+    ],
+    [
+     "missing member",
+     1475
+    ]
+   ],
+   "arguments": {},
+   "addedWidgets": {},
+   "removedWidgets": [],
+   "schema": [
+    {
+     "name": "issue",
+     "type": "\"string\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "rows",
+     "type": "\"long\"",
+     "metadata": "{}"
+    }
+   ],
+   "overflow": false,
+   "aggData": [],
+   "aggSchema": [],
+   "aggOverflow": false,
+   "aggSeriesLimitReached": false,
+   "aggError": "",
+   "aggType": "",
+   "plotOptions": null,
+   "isJsonSchema": true,
+   "dbfsResultPath": null,
+   "datasetInfos": [],
+   "columnCustomDisplayInfos": {},
+   "metadata": {}
+  }
+ },
+ {
+  "command": "%md ## Paid per month (gold)",
+  "results": null
+ },
+ {
+  "command": "display(spark.sql(\"\"\"SELECT month, sum(claims) AS claims, round(sum(paid), 2) AS paid FROM gold.member_month\n                     GROUP BY month ORDER BY month\"\"\"))",
+  "results": {
+   "type": "table",
+   "data": [
+    [
+     "2026-08",
+     127806,
+     "79415024.83"
+    ],
+    [
+     "2026-09",
+     297402,
+     "186335145.14"
+    ],
+    [
+     "2026-10",
+     306240,
+     "191262032.01"
+    ],
+    [
+     "2026-11",
+     10842,
+     "6787734.48"
+    ]
+   ],
+   "arguments": {},
+   "addedWidgets": {},
+   "removedWidgets": [],
+   "schema": [
+    {
+     "name": "month",
+     "type": "\"string\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "claims",
+     "type": "\"long\"",
+     "metadata": "{}"
+    },
+    {
+     "name": "paid",
+     "type": "\"decimal(33,2)\"",
+     "metadata": "{}"
+    }
+   ],
+   "overflow": false,
+   "aggData": [],
+   "aggSchema": [],
+   "aggOverflow": false,
+   "aggSeriesLimitReached": false,
+   "aggError": "",
+   "aggType": "",
+   "plotOptions": null,
+   "isJsonSchema": true,
+   "dbfsResultPath": null,
+   "datasetInfos": [],
+   "columnCustomDisplayInfos": {},
+   "metadata": {}
+  }
+ }
+]

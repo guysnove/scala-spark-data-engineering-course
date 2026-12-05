@@ -1,0 +1,1010 @@
+CONF_DRIVER_JAVA_OPTS = -Djava.io.tmpdir=/local_disk0/tmp -XX:-OmitStackTraceInFastThrow -Djava.security.properties=/databricks/spark/dbconf/java/extra.security -XX:-UseContainerSupport -XX:+PrintFlagsFinal -Xlog:gc,gc+heap=info,gc+metaspace=info:stdout:time,uptime,level,tags -Xss4m -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/databricks/native -Dcom.datalogics.PDFL.JavaSDK.resourcePath=/databricks/apdfl/Resources -Djavax.xml.datatype.DatatypeFactory=com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl -Djavax.xml.validation.SchemaFactory:http://www.w3.org/2001/XMLSchema=com.sun.org.apache.xerces.internal.jaxp.validation.XMLSchemaFactory -Dorg.xml.sax.driver=com.sun.org.apache.xerces.internal.parsers.SAXParser -Dorg.w3c.dom.DOMImplementationSourceList=com.sun.org.apache.xerces.internal.dom.DOMXSImplementationSourceImpl -Djavax.net.ssl.sessionCacheSize=10000 -Dscala.reflect.runtime.disable.typetag.cache=true -Dcom.google.cloud.spark.bigquery.repackaged.io.netty.tryReflectionSetAccessible=true -Dio.netty.tryReflectionSetAccessible=true -Dlog4j2.formatMsgNoLookups=true  -XX:+UseBiasedLocking  -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal.consumer=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal=ALL-UNNAMED --add-opens=java.management/sun.management=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=jdk.naming.dns/com.sun.jndi.dns=java.naming --add-opens=java.xml.crypto/com.sun.org.apache.xml.internal.security.utils=ALL-UNNAMED -Djdk.reflect.useDirectMethodHandle=false -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE -Djava.security.manager=allow --enable-native-access=ALL-UNNAMED -XX:StartFlightRecording=duration=1s,filename=/dev/null -XX:+UseParallelGC  -Ddatabricks.serviceName=driver-1 -Xms7850m -Xmx7850m -Dspark.ui.port=40001
+CONF_EXECUTOR_JAVA_OPTS = -Dspark.executor.extraJavaOptions="-Djava.io.tmpdir=/local_disk0/tmp -XX:ReservedCodeCacheSize=512m -XX:+UseCodeCacheFlushing -XX:PerMethodRecompilationCutoff=-1 -XX:PerBytecodeRecompilationCutoff=-1 -Djava.security.properties=/databricks/spark/dbconf/java/extra.security -XX:-UseContainerSupport -XX:+PrintFlagsFinal -Xlog:gc,gc+heap=info,gc+metaspace=info:stdout:time,uptime,level,tags -Xss4m -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/databricks/native -Dcom.datalogics.PDFL.JavaSDK.resourcePath=/databricks/apdfl/Resources -Djavax.xml.datatype.DatatypeFactory=com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl -Djavax.xml.validation.SchemaFactory:http://www.w3.org/2001/XMLSchema=com.sun.org.apache.xerces.internal.jaxp.validation.XMLSchemaFactory -Dorg.xml.sax.driver=com.sun.org.apache.xerces.internal.parsers.SAXParser -Dorg.w3c.dom.DOMImplementationSourceList=com.sun.org.apache.xerces.internal.dom.DOMXSImplementationSourceImpl -Djavax.net.ssl.sessionCacheSize=10000 -Dscala.reflect.runtime.disable.typetag.cache=true -Dcom.google.cloud.spark.bigquery.repackaged.io.netty.tryReflectionSetAccessible=true -Dio.netty.tryReflectionSetAccessible=true -Dlog4j2.formatMsgNoLookups=true  -XX:+UseBiasedLocking   -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal.consumer=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal=ALL-UNNAMED --add-opens=java.management/sun.management=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=jdk.naming.dns/com.sun.jndi.dns=java.naming --add-opens=java.xml.crypto/com.sun.org.apache.xml.internal.security.utils=ALL-UNNAMED -Djdk.reflect.useDirectMethodHandle=false -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE -Djava.security.manager=allow --enable-native-access=ALL-UNNAMED -XX:StartFlightRecording=duration=1s,filename=/dev/null -XX:+UseParallelGC  -Ddatabricks.serviceName=spark-executor-1" -Dspark.executor.memory=8874m
+JAVA_OPTS =   -Djava.io.tmpdir=/local_disk0/tmp -XX:-OmitStackTraceInFastThrow -Djava.security.properties=/databricks/spark/dbconf/java/extra.security -XX:-UseContainerSupport -XX:+PrintFlagsFinal -Xlog:gc,gc+heap=info,gc+metaspace=info:stdout:time,uptime,level,tags -Xss4m -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/databricks/native -Dcom.datalogics.PDFL.JavaSDK.resourcePath=/databricks/apdfl/Resources -Djavax.xml.datatype.DatatypeFactory=com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl -Djavax.xml.validation.SchemaFactory:http://www.w3.org/2001/XMLSchema=com.sun.org.apache.xerces.internal.jaxp.validation.XMLSchemaFactory -Dorg.xml.sax.driver=com.sun.org.apache.xerces.internal.parsers.SAXParser -Dorg.w3c.dom.DOMImplementationSourceList=com.sun.org.apache.xerces.internal.dom.DOMXSImplementationSourceImpl -Djavax.net.ssl.sessionCacheSize=10000 -Dscala.reflect.runtime.disable.typetag.cache=true -Dcom.google.cloud.spark.bigquery.repackaged.io.netty.tryReflectionSetAccessible=true -Dio.netty.tryReflectionSetAccessible=true -Dlog4j2.formatMsgNoLookups=true  -XX:+UseBiasedLocking  -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal.consumer=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal=ALL-UNNAMED --add-opens=java.management/sun.management=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=jdk.naming.dns/com.sun.jndi.dns=java.naming --add-opens=java.xml.crypto/com.sun.org.apache.xml.internal.security.utils=ALL-UNNAMED -Djdk.reflect.useDirectMethodHandle=false -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE -Djava.security.manager=allow --enable-native-access=ALL-UNNAMED -XX:StartFlightRecording=duration=1s,filename=/dev/null -XX:+UseParallelGC  -Ddatabricks.serviceName=driver-1 -Xms7850m -Xmx7850m -Dspark.ui.port=40001 -Dspark.executor.extraJavaOptions="-Djava.io.tmpdir=/local_disk0/tmp -XX:ReservedCodeCacheSize=512m -XX:+UseCodeCacheFlushing -XX:PerMethodRecompilationCutoff=-1 -XX:PerBytecodeRecompilationCutoff=-1 -Djava.security.properties=/databricks/spark/dbconf/java/extra.security -XX:-UseContainerSupport -XX:+PrintFlagsFinal -Xlog:gc,gc+heap=info,gc+metaspace=info:stdout:time,uptime,level,tags -Xss4m -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/databricks/native -Dcom.datalogics.PDFL.JavaSDK.resourcePath=/databricks/apdfl/Resources -Djavax.xml.datatype.DatatypeFactory=com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl -Djavax.xml.validation.SchemaFactory:http://www.w3.org/2001/XMLSchema=com.sun.org.apache.xerces.internal.jaxp.validation.XMLSchemaFactory -Dorg.xml.sax.driver=com.sun.org.apache.xerces.internal.parsers.SAXParser -Dorg.w3c.dom.DOMImplementationSourceList=com.sun.org.apache.xerces.internal.dom.DOMXSImplementationSourceImpl -Djavax.net.ssl.sessionCacheSize=10000 -Dscala.reflect.runtime.disable.typetag.cache=true -Dcom.google.cloud.spark.bigquery.repackaged.io.netty.tryReflectionSetAccessible=true -Dio.netty.tryReflectionSetAccessible=true -Dlog4j2.formatMsgNoLookups=true  -XX:+UseBiasedLocking   -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal.consumer=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal=ALL-UNNAMED --add-opens=java.management/sun.management=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=jdk.naming.dns/com.sun.jndi.dns=java.naming --add-opens=java.xml.crypto/com.sun.org.apache.xml.internal.security.utils=ALL-UNNAMED -Djdk.reflect.useDirectMethodHandle=false -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE -Djava.security.manager=allow --enable-native-access=ALL-UNNAMED -XX:StartFlightRecording=duration=1s,filename=/dev/null -XX:+UseParallelGC  -Ddatabricks.serviceName=spark-executor-1" -Dspark.executor.memory=8874m -Dspark.executor.extraClassPath=/databricks/hadoop-safety-jars/*:/databricks/jars/*:/databricks/spark/dbconf/log4j/executor:/databricks/spark/dbconf/jets3t/:/databricks/spark/dbconf/hadoop:/databricks/hive/conf
+Using Spark master local[4]
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_CHECKSUM_MISMATCH_FILE="/tmp/driver-appcds-checksum-mismatches"
+declare -- DRIVER_CLASSPATH_FILE="/tmp/driver-classpath"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_CHECKSUM_MISMATCH_FILE="/tmp/driver-appcds-checksum-mismatches"
+declare -- DRIVER_CLASSPATH_FILE="/tmp/driver-classpath"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- DRIVER_PRELOAD_CLASSLIST_FILE="/databricks/driver/preload_class.lst"
+declare -- EXECUTOR_PRELOAD_CLASSLIST_FILE="/databricks/executor/executor_preload_class.lst"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_CHECKSUM_MISMATCH_FILE="/tmp/driver-appcds-checksum-mismatches"
+declare -- DRIVER_CLASSPATH_FILE="/tmp/driver-classpath"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- DRIVER_PRELOAD_CLASSLIST_FILE="/databricks/driver/preload_class.lst"
+declare -- EXECUTOR_PRELOAD_CLASSLIST_FILE="/databricks/executor/executor_preload_class.lst"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_CHECKSUM_MISMATCH_FILE="/tmp/driver-appcds-checksum-mismatches"
+declare -- DRIVER_CLASSPATH_FILE="/tmp/driver-classpath"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- DRIVER_PRELOAD_CLASSLIST_FILE="/databricks/driver/preload_class.lst"
+declare -- EXECUTOR_PRELOAD_CLASSLIST_FILE="/databricks/executor/executor_preload_class.lst"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_CHECKSUM_MISMATCH_FILE="/tmp/driver-appcds-checksum-mismatches"
+declare -- DRIVER_CLASSPATH_FILE="/tmp/driver-classpath"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- DRIVER_PRELOAD_CLASSLIST_FILE="/databricks/driver/preload_class.lst"
+declare -- EXECUTOR_PRELOAD_CLASSLIST_FILE="/databricks/executor/executor_preload_class.lst"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+declare -- APPCDS_CONSTANTS_SCRIPT="/databricks/spark/scripts/appcds/constants.sh"
+declare -- APPCDS_SCRIPT_DIR="/databricks/spark/scripts/appcds"
+declare -- BUILD_ALL_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_all_appcds_resources.sh"
+declare -- BUILD_RESOURCES_SCRIPT="/databricks/spark/scripts/appcds/build_appcds_resources.sh"
+declare -- CHECKSUM_FILE_SUFFIX=".md5"
+declare -- CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/classpath_checksum.sh"
+declare -- DRIVER_CHECKSUM_MISMATCH_FILE="/tmp/driver-appcds-checksum-mismatches"
+declare -- DRIVER_CLASSPATH_FILE="/tmp/driver-classpath"
+declare -- DRIVER_EXECUTOR_ARCHIVE_FILE="/databricks/appcds/driver_executor_archive.jsa"
+declare -- DRIVER_EXECUTOR_CHECKSUM_FILE="/databricks/appcds/driver_executor_archive.jsa.md5"
+declare -- DRIVER_EXECUTOR_CLASSPATH_PREFIX="/databricks/hadoop-safety-jars/*:/databricks/jars/*"
+declare -- DRIVER_PRELOAD_CLASSLIST_FILE="/databricks/driver/preload_class.lst"
+declare -- EXECUTOR_PRELOAD_CLASSLIST_FILE="/databricks/executor/executor_preload_class.lst"
+declare -- EXPAND_CLASSPATH_SCRIPT="/databricks/spark/scripts/appcds/expand_classpath.sh"
+declare -- JAVA_VERSION_SUFFIX_SCRIPT="/databricks/spark/scripts/appcds/java_version_suffix.sh"
+declare -- VALIDATE_CLASSPATH_CHECKSUM_SCRIPT="/databricks/spark/scripts/appcds/validate_classpath_checksum.sh"
+Classpath for AppCDS, before expansion: /databricks/hadoop-safety-jars/*:/databricks/jars/*:/databricks/spark/dbconf/jets3t/:/databricks/spark/dbconf/log4j/driver:/databricks/hive/conf:/databricks/spark/dbconf/hadoop
+AppCDS enabled.
+Tue Dec  1 18:55:34 UTC 2026
+Starting driver
+Driver command is /usr/lib/jvm/zulu21-ca-amd64//bin/java   -Djava.io.tmpdir=/local_disk0/tmp -XX:-OmitStackTraceInFastThrow -Djava.security.properties=/databricks/spark/dbconf/java/extra.security -XX:-UseContainerSupport -XX:+PrintFlagsFinal -Xlog:gc,gc+heap=info,gc+metaspace=info:stdout:time,uptime,level,tags -Xss4m -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/databricks/native -Dcom.datalogics.PDFL.JavaSDK.resourcePath=/databricks/apdfl/Resources -Djavax.xml.datatype.DatatypeFactory=com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl -Djavax.xml.validation.SchemaFactory:http://www.w3.org/2001/XMLSchema=com.sun.org.apache.xerces.internal.jaxp.validation.XMLSchemaFactory -Dorg.xml.sax.driver=com.sun.org.apache.xerces.internal.parsers.SAXParser -Dorg.w3c.dom.DOMImplementationSourceList=com.sun.org.apache.xerces.internal.dom.DOMXSImplementationSourceImpl -Djavax.net.ssl.sessionCacheSize=10000 -Dscala.reflect.runtime.disable.typetag.cache=true -Dcom.google.cloud.spark.bigquery.repackaged.io.netty.tryReflectionSetAccessible=true -Dio.netty.tryReflectionSetAccessible=true -Dlog4j2.formatMsgNoLookups=true  -XX:+UseBiasedLocking  -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal.consumer=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal=ALL-UNNAMED --add-opens=java.management/sun.management=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=jdk.naming.dns/com.sun.jndi.dns=java.naming --add-opens=java.xml.crypto/com.sun.org.apache.xml.internal.security.utils=ALL-UNNAMED -Djdk.reflect.useDirectMethodHandle=false -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE -Djava.security.manager=allow --enable-native-access=ALL-UNNAMED -XX:StartFlightRecording=duration=1s,filename=/dev/null -XX:+UseParallelGC  -Ddatabricks.serviceName=driver-1 -Xms7850m -Xmx7850m -Dspark.ui.port=40001 -Dspark.executor.extraJavaOptions="-Djava.io.tmpdir=/local_disk0/tmp -XX:ReservedCodeCacheSize=512m -XX:+UseCodeCacheFlushing -XX:PerMethodRecompilationCutoff=-1 -XX:PerBytecodeRecompilationCutoff=-1 -Djava.security.properties=/databricks/spark/dbconf/java/extra.security -XX:-UseContainerSupport -XX:+PrintFlagsFinal -Xlog:gc,gc+heap=info,gc+metaspace=info:stdout:time,uptime,level,tags -Xss4m -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/databricks/native -Dcom.datalogics.PDFL.JavaSDK.resourcePath=/databricks/apdfl/Resources -Djavax.xml.datatype.DatatypeFactory=com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl -Djavax.xml.validation.SchemaFactory:http://www.w3.org/2001/XMLSchema=com.sun.org.apache.xerces.internal.jaxp.validation.XMLSchemaFactory -Dorg.xml.sax.driver=com.sun.org.apache.xerces.internal.parsers.SAXParser -Dorg.w3c.dom.DOMImplementationSourceList=com.sun.org.apache.xerces.internal.dom.DOMXSImplementationSourceImpl -Djavax.net.ssl.sessionCacheSize=10000 -Dscala.reflect.runtime.disable.typetag.cache=true -Dcom.google.cloud.spark.bigquery.repackaged.io.netty.tryReflectionSetAccessible=true -Dio.netty.tryReflectionSetAccessible=true -Dlog4j2.formatMsgNoLookups=true  -XX:+UseBiasedLocking   -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal.consumer=ALL-UNNAMED --add-opens=jdk.jfr/jdk.jfr.internal=ALL-UNNAMED --add-opens=java.management/sun.management=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=jdk.naming.dns/com.sun.jndi.dns=java.naming --add-opens=java.xml.crypto/com.sun.org.apache.xml.internal.security.utils=ALL-UNNAMED -Djdk.reflect.useDirectMethodHandle=false -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE -Djava.security.manager=allow --enable-native-access=ALL-UNNAMED -XX:StartFlightRecording=duration=1s,filename=/dev/null -XX:+UseParallelGC  -Ddatabricks.serviceName=spark-executor-1" -Dspark.executor.memory=8874m -Dspark.executor.extraClassPath=/databricks/hadoop-safety-jars/*:/databricks/jars/*:/databricks/spark/dbconf/log4j/executor:/databricks/spark/dbconf/jets3t/:/databricks/spark/dbconf/hadoop:/databricks/hive/conf -Xlog:cds -Xshare:auto -XX:SharedArchiveFile=/databricks/appcds/driver_executor_archive.jsa  -XX:UseAVX=2 -cp @/tmp/driver-classpath com.databricks.backend.daemon.driver.DriverDaemon &
+Working directory is /databricks/driver
+[0.002s][info][cds] optimized module handling: disabled due to incompatible property: jdk.module.addmods.1=jdk.jfr
+[0.005s][info][gc ] Using Parallel
+[0.017s][info][cds] trying to map /databricks/appcds/driver_executor_archive.jsa
+[0.017s][info][cds] Opened archive /databricks/appcds/driver_executor_archive.jsa.
+[0.017s][info][cds] Archive was created with UseCompressedOops = 1, UseCompressedClassPointers = 1
+[0.017s][info][cds] full module graph: disabled because archive was created without full module graph
+[0.017s][info][cds] Core region alignment: 4096
+[0.017s][info][cds] Archive(s) were created with -XX:SharedBaseAddress=0. Always map at os-selected address.
+[0.017s][info][cds] Try to map archive(s) at an alternative address
+[0.017s][info][cds] Reserved archive_space_rs [0x0000787d3d000000 - 0x0000787d73000000] (905969664) bytes
+[0.017s][info][cds] Reserved class_space_rs   [0x0000787d73000000 - 0x0000787db3000000] (1073741824) bytes
+[0.017s][info][cds] Mapped static  region #0 at base 0x0000787d3d000000 top 0x0000787d503ee000 (ReadWrite)
+[0.017s][info][cds] Mapped static  region #1 at base 0x0000787d503ee000 top 0x0000787d72bb1000 (ReadOnly)
+[0.017s][info][cds] Mapped static  region #2 at base 0x0000787d3c291000 top 0x0000787d3d000000 (Bitmap)
+[0.525s][info][cds] optimized module handling: disabled
+[0.525s][info][cds] full module graph: disabled
+[0.525s][info][gc,metaspace] CDS archive(s) mapped at: [0x0000787d3d000000-0x0000787d72bb1000-0x0000787d72bb1000), size 901451776, SharedBaseAddress: 0x0000787d3d000000, ArchiveRelocationMode: 1.
+[0.525s][info][gc,metaspace] Compressed class space mapped at: 0x0000787d73000000-0x0000787db3000000, reserved size: 1073741824
+[0.525s][info][gc,metaspace] Narrow klass base: 0x0000787d3d000000, Narrow klass shift: 0, Narrow klass range: 0x100000000
+[0.526s][info][cds         ] Unmapping region #2 at base 0x0000787d3c291000 (Bitmap)
+[Global flags]
+      int ActiveProcessorCount                     = -1                                        {product} {default}
+    uintx AdaptiveSizeDecrementScaleFactor         = 4                                         {product} {default}
+    uintx AdaptiveSizeMajorGCDecayTimeScale        = 10                                        {product} {default}
+    uintx AdaptiveSizePolicyCollectionCostMargin   = 50                                        {product} {default}
+    uintx AdaptiveSizePolicyInitializingSteps      = 20                                        {product} {default}
+    uintx AdaptiveSizePolicyOutputInterval         = 0                                         {product} {default}
+    uintx AdaptiveSizePolicyWeight                 = 10                                        {product} {default}
+    uintx AdaptiveSizeThroughPutPolicy             = 0                                         {product} {default}
+    uintx AdaptiveTimeWeight                       = 25                                        {product} {default}
+     bool AdjustStackSizeForTLS                    = false                                     {product} {default}
+     bool AggressiveHeap                           = false                                     {product} {default}
+     bool AlignVector                              = false                                  {C2 product} {default}
+    ccstr AllocateHeapAt                           =                                           {product} {default}
+     intx AllocateInstancePrefetchLines            = 1                                         {product} {default}
+     intx AllocatePrefetchDistance                 = 192                                       {product} {default}
+     intx AllocatePrefetchInstr                    = 3                                         {product} {default}
+     intx AllocatePrefetchLines                    = 4                                         {product} {default}
+     intx AllocatePrefetchStepSize                 = 64                                        {product} {default}
+     intx AllocatePrefetchStyle                    = 1                                         {product} {default}
+     bool AllowParallelDefineClass                 = false                                     {product} {default}
+     bool AllowRedefinitionToAddDeleteMethods      = false                                     {product} {default}
+     bool AllowUserSignalHandlers                  = false                                     {product} {default}
+     bool AllowVectorizeOnDemand                   = true                                   {C2 product} {default}
+     bool AlwaysActAsServerClassMachine            = false                                     {product} {default}
+     bool AlwaysCompileLoopMethods                 = false                                     {product} {default}
+     bool AlwaysPreTouch                           = false                                     {product} {default}
+     bool AlwaysRestoreFPU                         = false                                     {product} {default}
+     bool AlwaysTenure                             = false                                     {product} {default}
+    ccstr ArchiveClassesAtExit                     =                                     {JVMCI product} {default}
+     intx ArrayCopyLoadStoreMaxElem                = 8                                         {product} {default}
+   size_t AsyncLogBufferSize                       = 2097152                                   {product} {default}
+     intx AutoBoxCacheMax                          = 128                                    {C2 product} {default}
+     bool AutoCreateSharedArchive                  = false                               {JVMCI product} {default}
+     intx BCEATraceLevel                           = 0                                         {product} {default}
+     bool BackgroundCompilation                    = true                                   {pd product} {default}
+   size_t BaseFootPrintEstimate                    = 268435456                                 {product} {default}
+     bool BlockLayoutByFrequency                   = true                                   {C2 product} {default}
+     intx BlockLayoutMinDiamondPercentage          = 20                                     {C2 product} {default}
+     bool BlockLayoutRotateLoops                   = true                                   {C2 product} {default}
+     intx C1InlineStackLimit                       = 5                                      {C1 product} {default}
+     intx C1MaxInlineLevel                         = 9                                      {C1 product} {default}
+     intx C1MaxInlineSize                          = 35                                     {C1 product} {default}
+     intx C1MaxRecursiveInlineLevel                = 1                                      {C1 product} {default}
+     intx C1MaxTrivialSize                         = 6                                      {C1 product} {default}
+     bool C1OptimizeVirtualCallProfiling           = true                                   {C2 product} {default}
+     bool C1ProfileBranches                        = true                                   {C2 product} {default}
+     bool C1ProfileCalls                           = true                                   {C2 product} {default}
+     bool C1ProfileCheckcasts                      = true                                   {C2 product} {default}
+     bool C1ProfileInlinedCalls                    = true                                   {C2 product} {default}
+     bool C1ProfileVirtualCalls                    = true                                   {C2 product} {default}
+     bool C1UpdateMethodData                       = true                                   {C2 product} {default}
+     intx CICompilerCount                          = 3                                         {product} {ergonomic}
+     bool CICompilerCountPerCPU                    = true                                      {product} {default}
+     bool CITime                                   = false                                     {product} {default}
+     bool CheckJNICalls                            = false                                     {product} {default}
+     bool ClassUnloading                           = true                                      {product} {default}
+     bool ClassUnloadingWithConcurrentMark         = true                                      {product} {default}
+     bool ClipInlining                             = true                                      {product} {default}
+    uintx CodeCacheExpansionSize                   = 65536                                  {pd product} {default}
+     bool CompactStrings                           = true                                   {pd product} {default}
+    ccstr CompilationMode                          = default                                   {product} {default}
+ccstrlist CompileCommand                           =                                           {product} {default}
+    ccstr CompileCommandFile                       =                                           {product} {default}
+ccstrlist CompileOnly                              =                                           {product} {default}
+     intx CompileThreshold                         = 10000                                  {pd product} {default}
+   double CompileThresholdScaling                  = 1.000000                                  {product} {default}
+      int CompilerThreadPriority                   = -1                                        {product} {default}
+     intx CompilerThreadStackSize                  = 1024                                   {pd product} {default}
+   size_t CompressedClassSpaceSize                 = 1073741824                                {product} {default}
+     uint ConcGCThreads                            = 0                                         {product} {default}
+     intx ConditionalMoveLimit                     = 3                                   {C2 pd product} {default}
+     intx ContendedPaddingWidth                    = 128                                       {product} {default}
+     bool CrashOnOutOfMemoryError                  = false                                     {product} {default}
+     bool CreateCoredumpOnCrash                    = true                                      {product} {default}
+     bool DTraceAllocProbes                        = false                                     {product} {default}
+     bool DTraceMethodProbes                       = false                                     {product} {default}
+     bool DTraceMonitorProbes                      = false                                     {product} {default}
+     bool DisableAttachMechanism                   = false                                     {product} {default}
+     bool DisableExplicitGC                        = false                                     {product} {default}
+     bool DisplayVMOutputToStderr                  = false                                     {product} {default}
+     bool DisplayVMOutputToStdout                  = false                                     {product} {default}
+     bool DoEscapeAnalysis                         = true                                   {C2 product} {default}
+     bool DoReserveCopyInSuperWord                 = true                                   {C2 product} {default}
+     bool DontCompileHugeMethods                   = true                                      {product} {default}
+     bool DontYieldALot                            = false                                  {pd product} {default}
+    ccstr DumpLoadedClassList                      =                                     {JVMCI product} {default}
+     bool DumpReplayDataOnError                    = true                                      {product} {default}
+     bool EagerXrunInit                            = false                                     {product} {default}
+     intx EliminateAllocationArraySizeLimit        = 64                                     {C2 product} {default}
+     bool EliminateAllocations                     = true                                   {C2 product} {default}
+     bool EliminateAutoBox                         = true                                   {C2 product} {default}
+     bool EliminateLocks                           = true                                   {C2 product} {default}
+     bool EliminateNestedLocks                     = true                                   {C2 product} {default}
+     bool EnableContended                          = true                                      {product} {default}
+     bool EnableDynamicAgentLoading                = true                                      {product} {default}
+   size_t ErgoHeapSizeLimit                        = 0                                         {product} {default}
+    ccstr ErrorFile                                =                                           {product} {default}
+     bool ErrorFileToStderr                        = false                                     {product} {default}
+     bool ErrorFileToStdout                        = false                                     {product} {default}
+ uint64_t ErrorLogTimeout                          = 120                                       {product} {default}
+   double EscapeAnalysisTimeout                    = 20.000000                              {C2 product} {default}
+     bool EstimateArgEscape                        = true                                      {product} {default}
+     bool ExecutingUnitTests                       = false                                     {product} {default}
+     bool ExitOnOutOfMemoryError                   = false                                     {product} {default}
+     bool ExplicitGCInvokesConcurrent              = false                                     {product} {default}
+     bool ExtensiveErrorReports                    = false                                     {product} {default}
+    ccstr ExtraSharedClassListFile                 =                                     {JVMCI product} {default}
+     bool FlightRecorder                           = false                                     {product} {default}
+    ccstr FlightRecorderOptions                    =                                           {product} {default}
+     bool ForceTimeHighResolution                  = false                                     {product} {default}
+     intx FreqInlineSize                           = 325                                 {C2 pd product} {default}
+   double G1ConcMarkStepDurationMillis             = 10.000000                                 {product} {default}
+     uint G1ConcRefinementThreads                  = 0                                         {product} {default}
+    uintx G1ConfidencePercent                      = 50                                        {product} {default}
+   size_t G1HeapRegionSize                         = 0                                         {product} {default}
+    uintx G1HeapWastePercent                       = 5                                         {product} {default}
+    uintx G1MixedGCCountTarget                     = 8                                         {product} {default}
+    uintx G1PeriodicGCInterval                     = 0                                      {manageable} {default}
+     bool G1PeriodicGCInvokesConcurrent            = true                                      {product} {default}
+   double G1PeriodicGCSystemLoadThreshold          = 0.000000                               {manageable} {default}
+     intx G1RSetUpdatingPauseTimePercent           = 10                                        {product} {default}
+     uint G1RefProcDrainInterval                   = 1000                                      {product} {default}
+    uintx G1ReservePercent                         = 10                                        {product} {default}
+    uintx G1SATBBufferEnqueueingThresholdPercent   = 60                                        {product} {default}
+   size_t G1SATBBufferSize                         = 1024                                      {product} {default}
+   size_t G1UpdateBufferSize                       = 256                                       {product} {default}
+     bool G1UseAdaptiveIHOP                        = true                                      {product} {default}
+     uint GCCardSizeInBytes                        = 512                                       {product} {default}
+    uintx GCDrainStackTargetSize                   = 64                                        {product} {default}
+    uintx GCHeapFreeLimit                          = 2                                         {product} {default}
+    uintx GCLockerEdenExpansionPercent             = 5                                         {product} {default}
+    uintx GCPauseIntervalMillis                    = 0                                         {product} {default}
+    uintx GCTimeLimit                              = 98                                        {product} {default}
+    uintx GCTimeRatio                              = 99                                        {product} {default}
+   size_t HeapBaseMinAddress                       = 2147483648                             {pd product} {default}
+     bool HeapDumpAfterFullGC                      = false                                  {manageable} {default}
+     bool HeapDumpBeforeFullGC                     = false                                  {manageable} {default}
+     intx HeapDumpGzipLevel                        = 0                                      {manageable} {default}
+     bool HeapDumpOnOutOfMemoryError               = false                                  {manageable} {default}
+    ccstr HeapDumpPath                             =                                        {manageable} {default}
+    uintx HeapFirstMaximumCompactionCount          = 3                                         {product} {default}
+    uintx HeapMaximumCompactionInterval            = 20                                        {product} {default}
+    uintx HeapSearchSteps                          = 3                                         {product} {default}
+   size_t HeapSizePerGCThread                      = 43620760                                  {product} {default}
+     bool IgnoreEmptyClassPaths                    = false                                     {product} {default}
+     bool IgnoreUnrecognizedVMOptions              = true                                      {product} {command line}
+    uintx IncreaseFirstTierCompileThresholdAt      = 50                                        {product} {default}
+     bool IncrementalInline                        = true                                   {C2 product} {default}
+    uintx InitialCodeCacheSize                     = 2555904                                {pd product} {default}
+   size_t InitialHeapSize                          = 8231321600                                {product} {command line}
+    uintx InitialRAMFraction                       = 64                                        {product} {default}
+   double InitialRAMPercentage                     = 1.562500                                  {product} {default}
+    uintx InitialSurvivorRatio                     = 8                                         {product} {default}
+    uintx InitialTenuringThreshold                 = 7                                         {product} {default}
+    uintx InitiatingHeapOccupancyPercent           = 45                                        {product} {default}
+     bool Inline                                   = true                                      {product} {default}
+    ccstr InlineDataFile                           =                                           {product} {default}
+     intx InlineSmallCode                          = 2500                                {C2 pd product} {default}
+     bool InlineSynchronizedMethods                = true                                   {C1 product} {default}
+     intx InteriorEntryAlignment                   = 16                                  {C2 pd product} {default}
+     intx InterpreterProfilePercentage             = 33                                        {product} {default}
+     bool JavaMonitorsInStackTrace                 = true                                      {product} {default}
+      int JavaPriority10_To_OSPriority             = -1                                        {product} {default}
+      int JavaPriority1_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority2_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority3_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority4_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority5_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority6_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority7_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority8_To_OSPriority              = -1                                        {product} {default}
+      int JavaPriority9_To_OSPriority              = -1                                        {product} {default}
+   size_t LargePageHeapSizeThreshold               = 134217728                                 {product} {default}
+   size_t LargePageSizeInBytes                     = 0                                         {product} {default}
+     intx LiveNodeCountInliningCutoff              = 40000                                  {C2 product} {default}
+     bool LoadExecStackDllInVMThread               = true                                      {product} {default}
+     intx LoopMaxUnroll                            = 16                                     {C2 product} {default}
+     intx LoopOptsCount                            = 43                                     {C2 product} {default}
+     intx LoopPercentProfileLimit                  = 10                                  {C2 pd product} {default}
+    uintx LoopStripMiningIter                      = 0                                         {product} {default}
+    uintx LoopStripMiningIterShortLoop             = 0                                         {product} {default}
+     intx LoopUnrollLimit                          = 60                                  {C2 pd product} {default}
+     intx LoopUnrollMin                            = 4                                      {C2 product} {default}
+     bool LoopUnswitching                          = true                                   {C2 product} {default}
+     bool ManagementServer                         = false                                     {product} {default}
+   size_t MarkStackSize                            = 4194304                                   {product} {default}
+   size_t MarkStackSizeMax                         = 536870912                                 {product} {default}
+     uint MarkSweepAlwaysCompactCount              = 4                                         {product} {default}
+    uintx MarkSweepDeadRatio                       = 1                                         {product} {default}
+     intx MaxBCEAEstimateLevel                     = 5                                         {product} {default}
+     intx MaxBCEAEstimateSize                      = 150                                       {product} {default}
+ uint64_t MaxDirectMemorySize                      = 0                                         {product} {default}
+     bool MaxFDLimit                               = true                                      {product} {default}
+    uintx MaxGCMinorPauseMillis                    = 18446744073709551615                      {product} {default}
+    uintx MaxGCPauseMillis                         = 18446744073709551614                      {product} {default}
+    uintx MaxHeapFreeRatio                         = 100                                    {manageable} {default}
+   size_t MaxHeapSize                              = 8231321600                                {product} {command line}
+     intx MaxInlineLevel                           = 15                                     {C2 product} {default}
+     intx MaxInlineSize                            = 35                                     {C2 product} {default}
+     intx MaxJNILocalCapacity                      = 65536                                     {product} {default}
+     intx MaxJavaStackTraceDepth                   = 1024                                      {product} {default}
+     intx MaxJumpTableSize                         = 65000                                  {C2 product} {default}
+     intx MaxJumpTableSparseness                   = 5                                      {C2 product} {default}
+     intx MaxLabelRootDepth                        = 1100                                   {C2 product} {default}
+     intx MaxLoopPad                               = 11                                     {C2 product} {default}
+   size_t MaxMetaspaceExpansion                    = 5439488                                   {product} {default}
+    uintx MaxMetaspaceFreeRatio                    = 70                                        {product} {default}
+   size_t MaxMetaspaceSize                         = 18446744073709551615                      {product} {default}
+   size_t MaxNewSize                               = 2743599104                                {product} {ergonomic}
+     intx MaxNodeLimit                             = 80000                                  {C2 product} {default}
+ uint64_t MaxRAM                                   = 137438953472                           {pd product} {default}
+    uintx MaxRAMFraction                           = 4                                         {product} {default}
+   double MaxRAMPercentage                         = 25.000000                                 {product} {default}
+     intx MaxRecursiveInlineLevel                  = 1                                      {C2 product} {default}
+    uintx MaxTenuringThreshold                     = 15                                        {product} {default}
+     intx MaxTrivialSize                           = 6                                      {C2 product} {default}
+     intx MaxVectorSize                            = 32                                     {C2 product} {default}
+   size_t MetaspaceSize                            = 22020096                                  {product} {default}
+     bool MethodFlushing                           = true                                      {product} {default}
+   size_t MinHeapDeltaBytes                        = 524288                                    {product} {ergonomic}
+    uintx MinHeapFreeRatio                         = 0                                      {manageable} {default}
+   size_t MinHeapSize                              = 8231321600                                {product} {command line}
+     intx MinJumpTableSize                         = 10                                  {C2 pd product} {default}
+   size_t MinMetaspaceExpansion                    = 327680                                    {product} {default}
+    uintx MinMetaspaceFreeRatio                    = 40                                        {product} {default}
+    uintx MinRAMFraction                           = 2                                         {product} {default}
+   double MinRAMPercentage                         = 50.000000                                 {product} {default}
+    uintx MinSurvivorRatio                         = 3                                         {product} {default}
+   size_t MinTLABSize                              = 2048                                      {product} {default}
+     intx MultiArrayExpandLimit                    = 6                                      {C2 product} {default}
+    uintx NUMAChunkResizeWeight                    = 20                                        {product} {default}
+   size_t NUMAInterleaveGranularity                = 2097152                                   {product} {default}
+    uintx NUMAPageScanRate                         = 256                                       {product} {default}
+   size_t NUMASpaceResizeRate                      = 1073741824                                {product} {default}
+     bool NUMAStats                                = false                                     {product} {default}
+    ccstr NativeMemoryTracking                     = off                                       {product} {default}
+     bool NeverActAsServerClassMachine             = false                                  {pd product} {default}
+     bool NeverTenure                              = false                                     {product} {default}
+    uintx NewRatio                                 = 2                                         {product} {default}
+   size_t NewSize                                  = 2743599104                                {product} {ergonomic}
+   size_t NewSizeThreadIncrease                    = 5320                                   {pd product} {default}
+     intx NmethodSweepActivity                     = 4                                         {product} {default}
+     intx NodeLimitFudgeFactor                     = 2000                                   {C2 product} {default}
+    uintx NonNMethodCodeHeapSize                   = 5832780                                {pd product} {ergonomic}
+    uintx NonProfiledCodeHeapSize                  = 122912730                              {pd product} {ergonomic}
+     intx NumberOfLoopInstrToAlign                 = 4                                      {C2 product} {default}
+      int ObjectAlignmentInBytes                   = 8                              {product lp64_product} {default}
+   size_t OldPLABSize                              = 1024                                      {product} {default}
+   size_t OldSize                                  = 5487722496                                {product} {ergonomic}
+     bool OmitStackTraceInFastThrow                = false                                     {product} {command line}
+ccstrlist OnError                                  =                                           {product} {default}
+ccstrlist OnOutOfMemoryError                       =                                           {product} {default}
+     intx OnStackReplacePercentage                 = 140                                    {pd product} {default}
+     bool OptimizeFill                             = false                                  {C2 product} {default}
+     bool OptimizePtrCompare                       = true                                   {C2 product} {default}
+     bool OptimizeStringConcat                     = true                                   {C2 product} {default}
+     bool OptoBundling                             = false                               {C2 pd product} {default}
+     intx OptoLoopAlignment                        = 16                                     {pd product} {default}
+     bool OptoRegScheduling                        = true                                {C2 pd product} {default}
+     bool OptoScheduling                           = false                               {C2 pd product} {default}
+    uintx PLABWeight                               = 75                                        {product} {default}
+     bool PSChunkLargeArrays                       = true                                      {product} {default}
+      int ParGCArrayScanChunk                      = 50                                        {product} {default}
+    uintx ParallelGCBufferWastePct                 = 10                                        {product} {default}
+     uint ParallelGCThreads                        = 4                                         {product} {default}
+   size_t ParallelOldDeadWoodLimiterMean           = 50                                        {product} {default}
+   size_t ParallelOldDeadWoodLimiterStdDev         = 80                                        {product} {default}
+     bool ParallelRefProcBalancingEnabled          = true                                      {product} {default}
+     bool ParallelRefProcEnabled                   = true                                      {product} {default}
+     bool PartialPeelAtUnsignedTests               = true                                   {C2 product} {default}
+     bool PartialPeelLoop                          = true                                   {C2 product} {default}
+     intx PartialPeelNewPhiDelta                   = 0                                      {C2 product} {default}
+    uintx PausePadding                             = 1                                         {product} {default}
+     intx PerBytecodeRecompilationCutoff           = 200                                       {product} {default}
+     intx PerBytecodeTrapLimit                     = 4                                         {product} {default}
+     intx PerMethodRecompilationCutoff             = 400                                       {product} {default}
+     intx PerMethodTrapLimit                       = 100                                       {product} {default}
+     bool PerfAllowAtExitRegistration              = false                                     {product} {default}
+     bool PerfBypassFileSystemCheck                = false                                     {product} {default}
+      int PerfDataMemorySize                       = 32768                                     {product} {default}
+     intx PerfDataSamplingInterval                 = 50                                        {product} {default}
+    ccstr PerfDataSaveFile                         =                                           {product} {default}
+     bool PerfDataSaveToFile                       = false                                     {product} {default}
+     bool PerfDisableSharedMem                     = false                                     {product} {default}
+      int PerfMaxStringConstLength                 = 1024                                      {product} {default}
+   size_t PreTouchParallelChunkSize                = 4194304                                {pd product} {default}
+     bool PreferInterpreterNativeStubs             = false                                  {pd product} {default}
+     intx PrefetchCopyIntervalInBytes              = 576                                       {product} {default}
+     intx PrefetchScanIntervalInBytes              = 576                                       {product} {default}
+     bool PreserveAllAnnotations                   = false                                     {product} {default}
+     bool PreserveFramePointer                     = false                                  {pd product} {default}
+   size_t PretenureSizeThreshold                   = 0                                         {product} {default}
+     bool PrintClassHistogram                      = false                                  {manageable} {default}
+     bool PrintCodeCache                           = false                                     {product} {default}
+     bool PrintCodeCacheOnCompilation              = false                                     {product} {default}
+     bool PrintCommandLineFlags                    = false                                     {product} {default}
+     bool PrintCompilation                         = false                                     {product} {default}
+     bool PrintConcurrentLocks                     = false                                  {manageable} {default}
+     bool PrintExtendedThreadInfo                  = false                                     {product} {default}
+     bool PrintFlagsFinal                          = true                                      {product} {command line}
+     bool PrintFlagsInitial                        = false                                     {product} {default}
+     bool PrintFlagsRanges                         = false                                     {product} {default}
+     bool PrintGC                                  = false                                     {product} {default}
+     bool PrintGCDetails                           = false                                     {product} {default}
+     bool PrintHeapAtSIGBREAK                      = true                                      {product} {default}
+     bool PrintSharedArchiveAndExit                = false                               {JVMCI product} {default}
+     bool PrintStringTableStatistics               = false                                     {product} {default}
+     bool PrintTieredEvents                        = false                                     {product} {default}
+     bool PrintVMOptions                           = false                                     {product} {default}
+     bool PrintWarnings                            = true                                      {product} {default}
+    uintx ProcessDistributionStride                = 4                                         {product} {default}
+     bool ProfileInterpreter                       = true                                   {pd product} {default}
+     intx ProfileMaturityPercentage                = 20                                        {product} {default}
+    uintx ProfiledCodeHeapSize                     = 122912730                              {pd product} {ergonomic}
+    uintx PromotedPadding                          = 3                                         {product} {default}
+    uintx QueuedAllocationWarningCount             = 0                                         {product} {default}
+      int RTMRetryCount                            = 5                                    {ARCH product} {default}
+     bool RangeCheckElimination                    = true                                      {product} {default}
+     bool ReassociateInvariants                    = true                                   {C2 product} {default}
+     bool RecordDynamicDumpInfo                    = false                               {JVMCI product} {default}
+     bool ReduceBulkZeroing                        = true                                   {C2 product} {default}
+     bool ReduceFieldZeroing                       = true                                   {C2 product} {default}
+     bool ReduceInitialCardMarks                   = true                                   {C2 product} {default}
+     bool ReduceSignalUsage                        = false                                     {product} {default}
+     bool RegisterFinalizersAtInit                 = true                                      {product} {default}
+     bool RelaxAccessControlCheck                  = false                                     {product} {default}
+    ccstr ReplayDataFile                           =                                           {product} {default}
+    uintx ReservedCodeCacheSize                    = 251658240                              {pd product} {ergonomic}
+     bool ResizePLAB                               = true                                      {product} {default}
+     bool ResizeTLAB                               = true                                      {product} {default}
+     bool RestoreMXCSROnJNICalls                   = false                                     {product} {default}
+     bool RestrictContended                        = true                                      {product} {default}
+     bool RestrictReservedStack                    = true                                      {product} {default}
+     bool RewriteBytecodes                         = true                                   {pd product} {default}
+     bool RewriteFrequentPairs                     = true                                   {pd product} {default}
+     bool SafepointTimeout                         = false                                     {product} {default}
+     intx SafepointTimeoutDelay                    = 10000                                     {product} {default}
+     bool ScavengeBeforeFullGC                     = true                                      {product} {default}
+     bool SegmentedCodeCache                       = true                                      {product} {ergonomic}
+   double SelfDestructTimer                        = 0.000000                                  {product} {default}
+    ccstr SharedArchiveConfigFile                  =                                     {JVMCI product} {default}
+    ccstr SharedArchiveFile                        = /databricks/appcds/driver_executor_archive.jsa      {JVMCI product} {command line}
+   size_t SharedBaseAddress                        = 132479289655296                     {JVMCI product} {default}
+    ccstr SharedClassListFile                      =                                     {JVMCI product} {default}
+     uint SharedSymbolTableBucketSize              = 4                                   {JVMCI product} {default}
+    ccstr ShenandoahGCHeuristics                   = adaptive                                  {product} {default}
+    ccstr ShenandoahGCMode                         = satb                                      {product} {default}
+     bool ShowCodeDetailsInExceptionMessages       = true                                   {manageable} {default}
+     bool ShowMessageBoxOnError                    = false                                     {product} {default}
+     bool ShrinkHeapInSteps                        = true                                      {product} {default}
+   size_t SoftMaxHeapSize                          = 8231321600                             {manageable} {ergonomic}
+     intx SoftRefLRUPolicyMSPerMB                  = 1000                                      {product} {default}
+     bool SplitIfBlocks                            = true                                   {C2 product} {default}
+     intx StackRedPages                            = 1                                      {pd product} {default}
+     intx StackReservedPages                       = 1                                      {pd product} {default}
+     intx StackShadowPages                         = 20                                     {pd product} {default}
+     bool StackTraceInThrowable                    = true                                      {product} {default}
+     intx StackYellowPages                         = 2                                      {pd product} {default}
+    uintx StartAggressiveSweepingAt                = 10                                        {product} {default}
+     bool StartAttachListener                      = false                                     {product} {default}
+    ccstr StartFlightRecording                     = duration=1s,filename=/dev/null            {product} {command line}
+     uint StringDeduplicationAgeThreshold          = 3                                         {product} {default}
+    uintx StringTableSize                          = 65536                                     {product} {default}
+     bool SuperWordLoopUnrollAnalysis              = true                                {C2 pd product} {default}
+     bool SuperWordReductions                      = true                                   {C2 product} {default}
+     bool SuppressFatalErrorMessage                = false                                     {product} {default}
+    uintx SurvivorPadding                          = 3                                         {product} {default}
+    uintx SurvivorRatio                            = 8                                         {product} {default}
+   double SweeperThreshold                         = 15.000000                                 {product} {default}
+    uintx TLABAllocationWeight                     = 35                                        {product} {default}
+    uintx TLABRefillWasteFraction                  = 64                                        {product} {default}
+   size_t TLABSize                                 = 0                                         {product} {default}
+     bool TLABStats                                = true                                      {product} {default}
+    uintx TLABWasteIncrement                       = 4                                         {product} {default}
+    uintx TLABWasteTargetPercent                   = 1                                         {product} {default}
+    uintx TargetPLABWastePct                       = 10                                        {product} {default}
+    uintx TargetSurvivorRatio                      = 50                                        {product} {default}
+    uintx TenuredGenerationSizeIncrement           = 20                                        {product} {default}
+    uintx TenuredGenerationSizeSupplement          = 80                                        {product} {default}
+    uintx TenuredGenerationSizeSupplementDecay     = 2                                         {product} {default}
+      int ThreadPriorityPolicy                     = 0                                         {product} {default}
+     bool ThreadPriorityVerbose                    = false                                     {product} {default}
+     intx ThreadStackSize                          = 4096                                   {pd product} {command line}
+    uintx ThresholdTolerance                       = 10                                        {product} {default}
+     intx Tier0BackedgeNotifyFreqLog               = 10                                        {product} {default}
+     intx Tier0InvokeNotifyFreqLog                 = 7                                         {product} {default}
+     intx Tier0ProfilingStartPercentage            = 200                                       {product} {default}
+     intx Tier23InlineeNotifyFreqLog               = 20                                        {product} {default}
+     intx Tier2BackEdgeThreshold                   = 0                                         {product} {default}
+     intx Tier2BackedgeNotifyFreqLog               = 14                                        {product} {default}
+     intx Tier2CompileThreshold                    = 0                                         {product} {default}
+     intx Tier2InvokeNotifyFreqLog                 = 11                                        {product} {default}
+     intx Tier3BackEdgeThreshold                   = 60000                                     {product} {default}
+     intx Tier3BackedgeNotifyFreqLog               = 13                                        {product} {default}
+     intx Tier3CompileThreshold                    = 2000                                      {product} {default}
+     intx Tier3DelayOff                            = 2                                         {product} {default}
+     intx Tier3DelayOn                             = 5                                         {product} {default}
+     intx Tier3InvocationThreshold                 = 200                                       {product} {default}
+     intx Tier3InvokeNotifyFreqLog                 = 10                                        {product} {default}
+     intx Tier3LoadFeedback                        = 5                                         {product} {default}
+     intx Tier3MinInvocationThreshold              = 100                                       {product} {default}
+     intx Tier4BackEdgeThreshold                   = 40000                                     {product} {default}
+     intx Tier4CompileThreshold                    = 15000                                     {product} {default}
+     intx Tier4InvocationThreshold                 = 5000                                      {product} {default}
+     intx Tier4LoadFeedback                        = 3                                         {product} {default}
+     intx Tier4MinInvocationThreshold              = 600                                       {product} {default}
+     bool TieredCompilation                        = true                                   {pd product} {default}
+     intx TieredCompileTaskTimeout                 = 50                                        {product} {default}
+     intx TieredRateUpdateMaxTime                  = 25                                        {product} {default}
+     intx TieredRateUpdateMinTime                  = 1                                         {product} {default}
+     intx TieredStopAtLevel                        = 4                                         {product} {default}
+     bool TimeLinearScan                           = false                                  {C1 product} {default}
+    ccstr TraceJVMTI                               =                                           {product} {default}
+     intx TrackedInitializationLimit               = 50                                     {C2 product} {default}
+     bool TrapBasedNullChecks                      = false                                  {pd product} {default}
+     bool TrapBasedRangeChecks                     = false                                  {pd product} {default}
+     uint TrimNativeHeapInterval                   = 0                                         {product} {default}
+     intx TypeProfileArgsLimit                     = 2                                         {product} {default}
+     uint TypeProfileLevel                         = 111                                    {pd product} {default}
+     intx TypeProfileMajorReceiverPercent          = 90                                     {C2 product} {default}
+     intx TypeProfileParmsLimit                    = 2                                         {product} {default}
+     intx TypeProfileWidth                         = 2                                         {product} {default}
+      int UnguardOnExecutionViolation              = 0                                         {product} {default}
+     bool UseAES                                   = true                                      {product} {default}
+      int UseAVX                                   = 2                                    {ARCH product} {command line}
+     bool UseAdaptiveGenerationSizePolicyAtMajorCollection  = true                             {product} {default}
+     bool UseAdaptiveGenerationSizePolicyAtMinorCollection  = true                             {product} {default}
+     bool UseAdaptiveNUMAChunkSizing               = true                                      {product} {default}
+     bool UseAdaptiveSizeDecayMajorGCCost          = true                                      {product} {default}
+     bool UseAdaptiveSizePolicy                    = true                                      {product} {default}
+     bool UseAdaptiveSizePolicyFootprintGoal       = true                                      {product} {default}
+     bool UseAdaptiveSizePolicyWithSystemGC        = false                                     {product} {default}
+     bool UseAddressNop                            = true                                 {ARCH product} {default}
+     bool UseBASE64Intrinsics                      = true                                      {product} {default}
+     bool UseBMI1Instructions                      = true                                 {ARCH product} {default}
+     bool UseBMI2Instructions                      = true                                 {ARCH product} {default}
+     bool UseBimorphicInlining                     = true                                   {C2 product} {default}
+     bool UseCLMUL                                 = true                                 {ARCH product} {default}
+     bool UseCMoveUnconditionally                  = false                                  {C2 product} {default}
+     bool UseCodeCacheFlushing                     = true                                      {product} {default}
+     bool UseCompiler                              = true                                      {product} {default}
+     bool UseCompressedClassPointers               = true                           {product lp64_product} {default}
+     bool UseCompressedOops                        = true                           {product lp64_product} {ergonomic}
+     bool UseCondCardMark                          = false                                     {product} {default}
+     bool UseContainerSupport                      = false                                     {product} {command line}
+     bool UseCountLeadingZerosInstruction          = true                                 {ARCH product} {default}
+     bool UseCountTrailingZerosInstruction         = true                                 {ARCH product} {default}
+     bool UseCountedLoopSafepoints                 = false                                  {C2 product} {default}
+     bool UseCounterDecay                          = true                                      {product} {default}
+     bool UseDivMod                                = true                                   {C2 product} {default}
+     bool UseDynamicNumberOfCompilerThreads        = true                                      {product} {default}
+     bool UseDynamicNumberOfGCThreads              = true                                      {product} {default}
+     bool UseEmptySlotsInSupers                    = true                                      {product} {default}
+     bool UseFMA                                   = true                                      {product} {default}
+     bool UseFPUForSpilling                        = true                                   {C2 product} {default}
+     bool UseFastJNIAccessors                      = true                                      {product} {default}
+     bool UseFastStosb                             = false                                {ARCH product} {default}
+     bool UseG1GC                                  = false                                     {product} {default}
+     bool UseGCOverheadLimit                       = true                                      {product} {default}
+     bool UseHugeTLBFS                             = false                                     {product} {default}
+     bool UseInlineCaches                          = true                                      {product} {default}
+     bool UseInterpreter                           = true                                      {product} {default}
+     bool UseJumpTables                            = true                                   {C2 product} {default}
+     bool UseLargePages                            = false                                  {pd product} {default}
+     bool UseLargePagesIndividualAllocation        = false                                  {pd product} {default}
+     bool UseLinuxPosixThreadCPUClocks             = true                                      {product} {default}
+     bool UseLoopCounter                           = true                                      {product} {default}
+     bool UseLoopInvariantCodeMotion               = true                                   {C1 product} {default}
+     bool UseLoopPredicate                         = true                                   {C2 product} {default}
+     bool UseMaximumCompactionOnSystemGC           = true                                      {product} {default}
+     bool UseNUMA                                  = false                                     {product} {default}
+     bool UseNUMAInterleaving                      = false                                     {product} {default}
+     bool UseNewLongLShift                         = false                                {ARCH product} {default}
+     bool UseNotificationThread                    = true                                      {product} {default}
+     bool UseOnStackReplacement                    = true                                   {pd product} {default}
+     bool UseOnlyInlinedBimorphic                  = true                                   {C2 product} {default}
+     bool UseOprofile                              = false                                     {product} {default}
+     bool UsePSAdaptiveSurvivorSizePolicy          = true                                      {product} {default}
+     bool UseParallelGC                            = true                                      {product} {command line}
+     bool UsePerfData                              = true                                      {product} {default}
+     bool UsePopCountInstruction                   = true                                      {product} {default}
+     bool UseProfiledLoopPredicate                 = true                                      {product} {default}
+     bool UseRTMDeopt                              = false                                {ARCH product} {default}
+     bool UseRTMLocking                            = false                                {ARCH product} {default}
+     bool UseSHA                                   = true                                      {product} {default}
+     bool UseSHM                                   = false                                     {product} {default}
+      int UseSSE                                   = 4                                    {ARCH product} {default}
+     bool UseSSE42Intrinsics                       = true                                 {ARCH product} {default}
+     bool UseSerialGC                              = false                                     {product} {default}
+     bool UseShenandoahGC                          = false                                     {product} {default}
+     bool UseSignalChaining                        = true                                      {product} {default}
+     bool UseStoreImmI16                           = false                                {ARCH product} {default}
+     bool UseStringDeduplication                   = false                                     {product} {default}
+     bool UseSubwordForMaxVector                   = true                                   {C2 product} {default}
+     bool UseSuperWord                             = true                                   {C2 product} {default}
+     bool UseSystemMemoryBarrier                   = false                                     {product} {default}
+     bool UseTLAB                                  = true                                      {product} {default}
+     bool UseThreadPriorities                      = true                                   {pd product} {default}
+     bool UseTransparentHugePages                  = false                                     {product} {default}
+     bool UseTypeProfile                           = true                                      {product} {default}
+     bool UseTypeSpeculation                       = true                                      {product} {default}
+     bool UseUnalignedLoadStores                   = true                                 {ARCH product} {default}
+     bool UseVectorCmov                            = false                                  {C2 product} {default}
+     bool UseXMMForArrayCopy                       = true                                      {product} {default}
+     bool UseXMMForObjInit                         = true                                 {ARCH product} {default}
+     bool UseXmmI2D                                = false                                {ARCH product} {default}
+     bool UseXmmI2F                                = false                                {ARCH product} {default}
+     bool UseXmmLoadAndClearUpper                  = true                                 {ARCH product} {default}
+     bool UseXmmRegToRegMoveAll                    = true                                 {ARCH product} {default}
+     bool UseZGC                                   = false                                     {product} {default}
+      int VMThreadPriority                         = -1                                        {product} {default}
+     intx VMThreadStackSize                        = 1024                                   {pd product} {default}
+     intx ValueMapInitialSize                      = 11                                     {C1 product} {default}
+     intx ValueMapMaxLoopSize                      = 8                                      {C1 product} {default}
+     intx ValueSearchLimit                         = 1000                                   {C2 product} {default}
+     bool VerifySharedSpaces                       = false                               {JVMCI product} {default}
+    uintx YoungGenerationSizeIncrement             = 20                                        {product} {default}
+    uintx YoungGenerationSizeSupplement            = 80                                        {product} {default}
+    uintx YoungGenerationSizeSupplementDecay       = 8                                         {product} {default}
+   size_t YoungPLABSize                            = 4096                                      {product} {default}
+   double ZAllocationSpikeTolerance                = 2.000000                                  {product} {default}
+   double ZCollectionInterval                      = 0.000000                                  {product} {default}
+   double ZCollectionIntervalMajor                 = -1.000000                                 {product} {default}
+   double ZCollectionIntervalMinor                 = -1.000000                                 {product} {default}
+     bool ZCollectionIntervalOnly                  = false                                     {product} {default}
+   double ZFragmentationLimit                      = 0.000000                                  {product} {default}
+     bool ZGenerational                            = false                                     {product} {default}
+   size_t ZMarkStackSpaceLimit                     = 8589934592                                {product} {default}
+     bool ZProactive                               = true                                      {product} {default}
+     bool ZUncommit                                = true                                      {product} {default}
+    uintx ZUncommitDelay                           = 300                                       {product} {default}
+   double ZYoungCompactionLimit                    = 25.000000                                 {product} {default}
+     bool ZeroTLAB                                 = false                                     {product} {default}
+[2.131s][info][jfr,startup ] Started recording 1. The result will be written to:
+[2.131s][info][jfr,startup ] 
+[2.131s][info][jfr,startup ] /dev/null
+2026-12-01T18:55:37.422272354Z main WARN The use of package scanning to locate Log4j plugins is deprecated.
+Please remove the `packages` attribute from your configuration file.
+See https://logging.apache.org/log4j/2.x/faq.html#package-scanning for details.
+2026-12-01T18:55:37.445658112Z main WARN Some custom `Core` Log4j plugins are not properly registered:
+	com.databricks.logging.log4j.ServiceRewriteAppender
+	com.databricks.logging.log4j.ServiceLogRateLimitingFilterLog4j2
+Please consider reporting this to the maintainers of these plugins.
+See https://logging.apache.org/log4j/2.x/manual/plugins.html#plugin-registry for details.
+2026-12-01T18:55:37.460716872Z main WARN RollingFileAppender 'publicFile.rolling': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.468500233Z main WARN RollingFileAppender 'privateFile.rolling': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.474453721Z main WARN RollingFileAppender 'com.databricks.UsageLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.477523775Z main WARN RollingFileAppender 'com.databricks.EventLoggingStats.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.480133682Z main WARN RollingFileAppender 'com.databricks.ProductLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.482582062Z main WARN RollingFileAppender 'com.databricks.LineageLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.484613008Z main WARN RollingFileAppender 'com.databricks.MetricsLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.486554766Z main WARN RollingFileAppender 'com.databricks.StacktraceLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.488010281Z main WARN RollingFileAppender 'dltExecution.rolling': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:55:37.497128231Z main INFO Starting configuration XmlConfiguration[location=/databricks/spark/dbconf/log4j/driver/log4j2.xml, lastModified=2026-12-01T18:23:08.132Z]...
+2026-12-01T18:55:37.497283147Z main INFO Start watching for changes to /databricks/spark/dbconf/log4j/driver/log4j2.xml every 0 seconds
+2026-12-01T18:55:37.497493501Z main INFO Configuration XmlConfiguration[location=/databricks/spark/dbconf/log4j/driver/log4j2.xml, lastModified=2026-12-01T18:23:08.132Z] started.
+2026-12-01T18:55:37.498735873Z main INFO Stopping configuration org.apache.logging.log4j.core.config.DefaultConfiguration@6d6039df...
+2026-12-01T18:55:37.499167646Z main INFO Configuration org.apache.logging.log4j.core.config.DefaultConfiguration@6d6039df stopped.
+2026-12-01T18:55:37.500496564Z main WARN RollingFileAppender 'com.databricks.logging.structured.HttpAccessLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.501999794Z main WARN RollingFileAppender 'com.databricks.logging.structured.ClassicDpMetricsLogPrime.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.503404664Z main WARN RollingFileAppender 'com.databricks.logging.structured.ObjectStorageLibraryLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.504705702Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceRequestLogShadowVector.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.507623928Z main WARN RollingFileAppender 'com.databricks.logging.structured.PantheonRangeQueryLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.509081781Z main WARN RollingFileAppender 'com.databricks.logging.structured.CmvOneEventDetailLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.510787351Z main WARN RollingFileAppender 'com.databricks.logging.structured.Span.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.511880767Z main WARN RollingFileAppender 'com.databricks.logging.structured.IntegrationTestLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.512821436Z main WARN RollingFileAppender 'com.databricks.logging.structured.ObjectStorageLibraryLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.513967865Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceRequestLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.515235911Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrActivityLogHighVolumeLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.516383356Z main WARN RollingFileAppender 'com.databricks.logging.structured.MetricToLogPrimeLiquid.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.517533600Z main WARN RollingFileAppender 'com.databricks.logging.structured.AwsStorageInventoryManifestLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.518774285Z main WARN RollingFileAppender 'com.databricks.logging.structured.GcpStorageUsageLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.519703256Z main WARN RollingFileAppender 'com.databricks.logging.structured.AzureStorageResourceLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.520588402Z main WARN RollingFileAppender 'com.databricks.logging.structured.GcpStorageInventoryManifestLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.521448664Z main WARN RollingFileAppender 'com.databricks.logging.structured.QueryProfileLogShadowVectorLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.522623975Z main WARN RollingFileAppender 'com.databricks.logging.structured.RatelimitClientStructuredLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.523953192Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbfsClientRequestLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.525051791Z main WARN RollingFileAppender 'com.databricks.logging.structured.Trace.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.525999536Z main WARN RollingFileAppender 'com.databricks.logging.structured.IngestionEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.527111673Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.528235802Z main WARN RollingFileAppender 'com.databricks.logging.structured.EstoreRequestLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.529177661Z main WARN RollingFileAppender 'com.databricks.logging.structured.TraceLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.529940074Z main WARN RollingFileAppender 'com.databricks.logging.structured.InboundNetworkEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.530703645Z main WARN RollingFileAppender 'com.databricks.logging.structured.AzureStorageResourceLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.531565199Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventPrimeLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.532591906Z main WARN RollingFileAppender 'com.databricks.logging.structured.AlerthubServiceLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.533435863Z main WARN RollingFileAppender 'com.databricks.logging.structured.ClassicDpMetricsLogPrimeLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.534536436Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrActivityLogHighVolume.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.535645292Z main WARN RollingFileAppender 'com.databricks.logging.structured.SettingsLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.536781384Z main WARN RollingFileAppender 'com.databricks.logging.structured.WorkspaceStateOperationRecordLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.537972703Z main WARN RollingFileAppender 'com.databricks.logging.structured.FlowStatsServerless.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.539135109Z main WARN RollingFileAppender 'com.databricks.logging.structured.GcpStorageAuditLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.540194503Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesAuditLogsSox.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.541214466Z main WARN RollingFileAppender 'com.databricks.logging.structured.ProductEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.542421449Z main WARN RollingFileAppender 'com.databricks.logging.structured.CleanRoomActivityLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.543766565Z main WARN RollingFileAppender 'com.databricks.logging.structured.ApplicationMetaLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.545358687Z main WARN RollingFileAppender 'com.databricks.logging.structured.SettingsLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.548700251Z main WARN RollingFileAppender 'com.databricks.logging.structured.WorkspaceStateOperationRecordLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.549974697Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventZorderLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.551045821Z main WARN RollingFileAppender 'com.databricks.logging.structured.GcpStorageAuditLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.552259958Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.553709371Z main WARN RollingFileAppender 'com.databricks.logging.structured.GcpStorageUsageLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.554959990Z main WARN RollingFileAppender 'com.databricks.logging.structured.AlertmanagerLogs.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.555977496Z main WARN RollingFileAppender 'com.databricks.logging.structured.PantheonRangeQueryLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.557040516Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.558209902Z main WARN RollingFileAppender 'com.databricks.logging.structured.DpHmrNonQueryEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.559265500Z main WARN RollingFileAppender 'com.databricks.logging.structured.FlowStatsServerlessLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.560291387Z main WARN RollingFileAppender 'com.databricks.logging.structured.BackgroundActivityLogShadow.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.561457752Z main WARN RollingFileAppender 'com.databricks.logging.structured.LumberjackLineageEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.562426718Z main WARN RollingFileAppender 'com.databricks.logging.structured.EventplatformTimeseriesLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.563674479Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrErrorLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.564879561Z main WARN RollingFileAppender 'com.databricks.logging.structured.QueryProfileLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.566041428Z main WARN RollingFileAppender 'com.databricks.logging.structured.EncryptionEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.566975772Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrErrorLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.568094589Z main WARN RollingFileAppender 'com.databricks.logging.structured.SparkConnectRpcMetricsLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.569269647Z main WARN RollingFileAppender 'com.databricks.logging.structured.BrickindexUsageLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.570323942Z main WARN RollingFileAppender 'com.databricks.logging.structured.DatabaseClientQueryLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.571327410Z main WARN RollingFileAppender 'com.databricks.logging.structured.RatelimitClientStructuredLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.572365521Z main WARN RollingFileAppender 'com.databricks.logging.structured.HydraMetadataServerless.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.573105783Z main WARN RollingFileAppender 'com.databricks.logging.structured.InboundNetworkEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.573900020Z main WARN RollingFileAppender 'com.databricks.logging.structured.ClassicDpMetricsLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.574682920Z main WARN RollingFileAppender 'com.databricks.logging.structured.AwsStorageAccessLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.575460256Z main WARN RollingFileAppender 'com.databricks.logging.structured.BouncerClientLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.576402397Z main WARN RollingFileAppender 'com.databricks.logging.structured.AzureStorageInventoryManifest.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.577400815Z main WARN RollingFileAppender 'com.databricks.logging.structured.MoneySettingsLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.578450123Z main WARN RollingFileAppender 'com.databricks.logging.structured.HydraMetadataServerlessLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.579482996Z main WARN RollingFileAppender 'com.databricks.logging.structured.MetricToLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.580385092Z main WARN RollingFileAppender 'com.databricks.logging.structured.ClassicDpMetricsLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.581168865Z main WARN RollingFileAppender 'com.databricks.logging.structured.SparkConnectRpcMetricsLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.582230111Z main WARN RollingFileAppender 'com.databricks.logging.structured.RequestActivityLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.583061134Z main WARN RollingFileAppender 'com.databricks.logging.structured.FlowStatsControlplaneLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.583887944Z main WARN RollingFileAppender 'com.databricks.logging.structured.FrontendLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.584938856Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesAuditLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.585720464Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesObjectLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.586452469Z main WARN RollingFileAppender 'com.databricks.logging.structured.FrontendLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.587142933Z main WARN RollingFileAppender 'com.databricks.logging.structured.MetricToLogPrimeLiquidLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.588216373Z main WARN RollingFileAppender 'com.databricks.logging.structured.MetricToLogPrimeLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.589894823Z main WARN RollingFileAppender 'com.databricks.logging.structured.LakeflowConnectCdcEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.591108204Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbfsClientRequestLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.592013245Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventZorder.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.593280839Z main WARN RollingFileAppender 'com.databricks.logging.structured.DroppedMetricLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.594287472Z main WARN RollingFileAppender 'com.databricks.logging.structured.CleanRoomActivityLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.595587658Z main WARN RollingFileAppender 'com.databricks.logging.structured.EstoreRequestLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.596529028Z main WARN RollingFileAppender 'com.databricks.logging.structured.CachingTeamLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.599899035Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventPrime.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.600845770Z main WARN RollingFileAppender 'com.databricks.logging.structured.CachingTeamLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.601834733Z main WARN RollingFileAppender 'com.databricks.logging.structured.PrometheusMetricsSnapshotLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.602830588Z main WARN RollingFileAppender 'com.databricks.logging.structured.CleanRoomBillingLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.603824536Z main WARN RollingFileAppender 'com.databricks.logging.structured.LakeflowConnectSaasEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.604792772Z main WARN RollingFileAppender 'com.databricks.logging.structured.EncryptionEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.605806528Z main WARN RollingFileAppender 'com.databricks.logging.structured.DetailedReplicationPlanEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.606695350Z main WARN RollingFileAppender 'com.databricks.logging.structured.ForwardEtlActivity.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.607584247Z main WARN RollingFileAppender 'com.databricks.logging.structured.AwsStorageInventoryManifest.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.608673006Z main WARN RollingFileAppender 'com.databricks.logging.structured.MetricToLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.609797595Z main WARN RollingFileAppender 'com.databricks.logging.structured.AppComputeUsageLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.610751025Z main WARN RollingFileAppender 'com.databricks.logging.structured.SpanLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.611721006Z main WARN RollingFileAppender 'com.databricks.logging.structured.AppComputeUsageLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.612646064Z main WARN RollingFileAppender 'com.databricks.logging.structured.AlertmanagerLogsLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.613539860Z main WARN RollingFileAppender 'com.databricks.logging.structured.DatabaseClientQueryLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.614464473Z main WARN RollingFileAppender 'com.databricks.logging.structured.PipelineEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.615429348Z main WARN RollingFileAppender 'com.databricks.logging.structured.TidbPhysicalClusterStatsLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.616502493Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceRequestLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.617416337Z main WARN RollingFileAppender 'com.databricks.logging.structured.AwsStorageAccessLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.618351670Z main WARN RollingFileAppender 'com.databricks.logging.structured.AccountsAdminLogsSox.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.619327067Z main WARN RollingFileAppender 'com.databricks.logging.structured.AccountsAdminLogsSoxLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.620267012Z main WARN RollingFileAppender 'com.databricks.logging.structured.FlowStatsControlplane.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.621260596Z main WARN RollingFileAppender 'com.databricks.logging.structured.BackgroundActivityLogShadowLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.622164947Z main WARN RollingFileAppender 'com.databricks.logging.structured.NimbusEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.623127346Z main WARN RollingFileAppender 'com.databricks.logging.structured.IntegrationTestLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.624005132Z main WARN RollingFileAppender 'com.databricks.logging.structured.AiProductsEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.624986055Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrActivityLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.625844327Z main WARN RollingFileAppender 'com.databricks.logging.structured.RequestActivityLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.626826504Z main WARN RollingFileAppender 'com.databricks.logging.structured.HttpAccessLogShadowAgent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.627772547Z main WARN RollingFileAppender 'com.databricks.logging.structured.CleanRoomBillingLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.628776067Z main WARN RollingFileAppender 'com.databricks.logging.structured.DpHmrNonQueryEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.629699606Z main WARN RollingFileAppender 'com.databricks.logging.structured.PantheonInstantQueryLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.630657488Z main WARN RollingFileAppender 'com.databricks.logging.structured.PipelineEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.631359300Z main WARN RollingFileAppender 'com.databricks.logging.structured.ReplicationPlanEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.632035064Z main WARN RollingFileAppender 'com.databricks.logging.structured.ReplicationPlanEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.632831391Z main WARN RollingFileAppender 'com.databricks.logging.structured.CmvOneEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.633631431Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.634213081Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventLcLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.634932112Z main WARN RollingFileAppender 'com.databricks.logging.structured.OsdGeneralLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.635625568Z main WARN RollingFileAppender 'com.databricks.logging.structured.NimbusDomainPoolSnapshotLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.636288219Z main WARN RollingFileAppender 'com.databricks.logging.structured.CmvOneEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.636986145Z main WARN RollingFileAppender 'com.databricks.logging.structured.LakeflowConnectCdcEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.637679187Z main WARN RollingFileAppender 'com.databricks.logging.structured.ApplicationMetaLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.638378315Z main WARN RollingFileAppender 'com.databricks.logging.structured.DbrActivityLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.639040677Z main WARN RollingFileAppender 'com.databricks.logging.structured.ChangeEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.639669845Z main WARN RollingFileAppender 'com.databricks.logging.structured.HttpAccessLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.640533680Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEvent.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.641386318Z main WARN RollingFileAppender 'com.databricks.logging.structured.MetricToLogPrime.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.642164287Z main WARN RollingFileAppender 'com.databricks.logging.structured.EngineActivityLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.643128287Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceHealthEventLc.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.644015652Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServiceRequestLogShadowVectorLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.644988920Z main WARN RollingFileAppender 'com.databricks.logging.structured.PantheonInstantQueryLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.645863226Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesObjectLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.646830731Z main WARN RollingFileAppender 'com.databricks.logging.structured.ServerlessSlotBasedBillingLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.647936911Z main WARN RollingFileAppender 'com.databricks.logging.structured.PrometheusMetricsSnapshot.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.648845916Z main WARN RollingFileAppender 'com.databricks.logging.structured.QueryProfileLogShadowVector.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.649741630Z main WARN RollingFileAppender 'com.databricks.logging.structured.QueryProfileLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.650384761Z main WARN RollingFileAppender 'com.databricks.logging.structured.NimbusDomainPoolSnapshotLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.650925184Z main WARN RollingFileAppender 'com.databricks.logging.structured.ShadowedServiceRequestLogPipelinedExecution.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.651704215Z main WARN RollingFileAppender 'com.databricks.logging.structured.ProductEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.652511714Z main WARN RollingFileAppender 'com.databricks.logging.structured.ForwardEtlActivityLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.653148449Z main WARN RollingFileAppender 'com.databricks.logging.structured.NimbusEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.653717094Z main WARN RollingFileAppender 'com.databricks.logging.structured.AppStateLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.654431445Z main WARN RollingFileAppender 'com.databricks.logging.structured.AiProductsEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.655106301Z main WARN RollingFileAppender 'com.databricks.logging.structured.BouncerClientLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.655707143Z main WARN RollingFileAppender 'com.databricks.logging.structured.AzureStorageInventoryManifestLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.656455977Z main WARN RollingFileAppender 'com.databricks.logging.structured.ShadowedServiceRequestLogPipelinedExecutionLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.657110759Z main WARN RollingFileAppender 'com.databricks.logging.structured.DetailedReplicationPlanEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.657723685Z main WARN RollingFileAppender 'com.databricks.logging.structured.LakeflowConnectSaasEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.658315729Z main WARN RollingFileAppender 'com.databricks.logging.structured.AlerthubServiceLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.658893091Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesAuditLogsSoxLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.659504425Z main WARN RollingFileAppender 'com.databricks.logging.structured.ChangeEventLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.660117203Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesAuditLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.661089137Z main WARN RollingFileAppender 'com.databricks.logging.structured.MoneySettingsLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.662033841Z main WARN RollingFileAppender 'com.databricks.logging.structured.GcpStorageInventoryManifest.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.662935392Z main WARN RollingFileAppender 'com.databricks.logging.structured.IngestionEventLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.663684382Z main WARN RollingFileAppender 'com.databricks.logging.structured.AppStateLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.664424369Z main WARN RollingFileAppender 'com.databricks.logging.structured.EngineActivity.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.665087155Z main WARN RollingFileAppender 'com.databricks.logging.structured.BackgroundActivityLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.666165621Z main WARN RollingFileAppender 'com.databricks.logging.structured.BrickindexUsageLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.666852955Z main WARN RollingFileAppender 'com.databricks.logging.structured.DroppedMetricLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.667458503Z main WARN RollingFileAppender 'com.databricks.logging.structured.KubernetesEventLogLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.668019398Z main WARN RollingFileAppender 'com.databricks.logging.structured.CmvOneEventDetail.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.668596505Z main WARN RollingFileAppender 'com.databricks.logging.structured.HttpAccessLogShadowAgentLaMigration.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:37.669175592Z main WARN RollingFileAppender 'com.databricks.logging.structured.BackgroundActivityLog.appender': The bufferSize is set to 128000 but bufferedIO is not true
+2026-12-01T18:55:39.159100248Z UptimeLogger:driver WARN RollingFileAppender 'com.databricks.UsageLogging.appender': The bufferSize is set to 128000 but bufferedIO is not true
+[6.534s][info][gc,heap     ] GC(0) PSYoungGen: 1849992K(2344448K)->244515K(2344448K) Eden: 1849992K(2009600K)->0K(2009600K) From: 0K(334848K)->244515K(334848K)
+[6.534s][info][gc,heap     ] GC(0) ParOldGen: 0K(5359104K)->159K(5359104K)
+[6.534s][info][gc,metaspace] GC(0) Metaspace: 21092K(21504K)->21092K(21504K) NonClass: 18062K(18304K)->18062K(18304K) Class: 3029K(3200K)->3029K(3200K)
+[6.534s][info][gc          ] GC(0) Pause Young (Metadata GC Threshold) 1806M->238M(7523M) 117.153ms
+[6.808s][info][gc,heap     ] GC(1) PSYoungGen: 244515K(2344448K)->0K(2344448K) Eden: 0K(2009600K)->0K(2009600K) From: 244515K(334848K)->0K(334848K)
+[6.808s][info][gc,heap     ] GC(1) ParOldGen: 159K(5359104K)->241548K(5359104K)
+[6.808s][info][gc,metaspace] GC(1) Metaspace: 21092K(21504K)->21092K(21504K) NonClass: 18062K(18304K)->18062K(18304K) Class: 3029K(3200K)->3029K(3200K)
+[6.808s][info][gc          ] GC(1) Pause Full (Metadata GC Threshold) 238M->235M(7523M) 274.385ms
+2026-12-01T18:55:42.072473550Z main WARN RollingFileAppender 'spark_usage': The bufferSize is set to 128000 but bufferedIO is not true
+[9.815s][info][gc,heap     ] GC(2) PSYoungGen: 1108752K(2344448K)->251076K(2344448K) Eden: 1108752K(2009600K)->0K(2009600K) From: 0K(334848K)->251076K(334848K)
+[9.815s][info][gc,heap     ] GC(2) ParOldGen: 241548K(5359104K)->241556K(5359104K)
+[9.815s][info][gc,metaspace] GC(2) Metaspace: 35189K(35840K)->35189K(35840K) NonClass: 29575K(29952K)->29575K(29952K) Class: 5613K(5888K)->5613K(5888K)
+[9.815s][info][gc          ] GC(2) Pause Young (Metadata GC Threshold) 1318M->481M(7523M) 177.321ms
+[10.303s][info][gc,heap     ] GC(3) PSYoungGen: 251076K(2344448K)->0K(2344448K) Eden: 0K(2009600K)->0K(2009600K) From: 251076K(334848K)->0K(334848K)
+[10.303s][info][gc,heap     ] GC(3) ParOldGen: 241556K(5359104K)->488113K(5359104K)
+[10.303s][info][gc,metaspace] GC(3) Metaspace: 35189K(35840K)->35186K(35840K) NonClass: 29575K(29952K)->29573K(29952K) Class: 5613K(5888K)->5612K(5888K)
+[10.303s][info][gc          ] GC(3) Pause Full (Metadata GC Threshold) 481M->476M(7523M) 488.017ms
+[15.372s][info][gc,heap     ] GC(4) PSYoungGen: 1882622K(2344448K)->166112K(2344448K) Eden: 1882622K(2009600K)->0K(2009600K) From: 0K(334848K)->166112K(334848K)
+[15.372s][info][gc,heap     ] GC(4) ParOldGen: 488113K(5359104K)->488121K(5359104K)
+[15.372s][info][gc,metaspace] GC(4) Metaspace: 58861K(59776K)->58861K(59776K) NonClass: 49328K(49856K)->49328K(49856K) Class: 9533K(9920K)->9533K(9920K)
+[15.372s][info][gc          ] GC(4) Pause Young (Metadata GC Threshold) 2315M->638M(7523M) 76.996ms
+[15.953s][info][gc,heap     ] GC(5) PSYoungGen: 166112K(2344448K)->0K(2344448K) Eden: 0K(2009600K)->0K(2009600K) From: 166112K(334848K)->0K(334848K)
+[15.953s][info][gc,heap     ] GC(5) ParOldGen: 488121K(5359104K)->652926K(5359104K)
+[15.953s][info][gc,metaspace] GC(5) Metaspace: 58861K(59776K)->58856K(59776K) NonClass: 49328K(49856K)->49324K(49856K) Class: 9533K(9920K)->9531K(9920K)
+[15.953s][info][gc          ] GC(5) Pause Full (Metadata GC Threshold) 638M->637M(7523M) 581.019ms
+[25.202s][info][gc,heap     ] GC(6) PSYoungGen: 884341K(2344448K)->31271K(2344448K) Eden: 884341K(2009600K)->0K(2009600K) From: 0K(334848K)->31271K(334848K)
+[25.202s][info][gc,heap     ] GC(6) ParOldGen: 652926K(5359104K)->652942K(5359104K)
+[25.202s][info][gc,metaspace] GC(6) Metaspace: 98402K(99648K)->98402K(99648K) NonClass: 83107K(83840K)->83107K(83840K) Class: 15294K(15808K)->15294K(15808K)
+[25.202s][info][gc          ] GC(6) Pause Young (Metadata GC Threshold) 1501M->668M(7523M) 26.324ms
+[25.474s][info][gc,heap     ] GC(7) PSYoungGen: 31271K(2344448K)->0K(2344448K) Eden: 0K(2009600K)->0K(2009600K) From: 31271K(334848K)->0K(334848K)
+[25.474s][info][gc,heap     ] GC(7) ParOldGen: 652942K(5359104K)->325224K(5359104K)
+[25.474s][info][gc,metaspace] GC(7) Metaspace: 98402K(99648K)->98384K(99648K) NonClass: 83107K(83840K)->83095K(83840K) Class: 15294K(15808K)->15289K(15808K)
+[25.474s][info][gc          ] GC(7) Pause Full (Metadata GC Threshold) 668M->317M(7523M) 272.380ms
+2026-12-01T18:56:00.715146506Z stacktrace-logger-executor-0 WARN RollingFileAppender 'com.databricks.StacktraceLogging.appender': The bufferSize is set to 128000 but bufferedIO is not true
+Tue Dec 1 18:56:13 UTC 2026 Starting R processing from BASH
+Tue Dec 1 18:56:13 UTC 2026 R script: /local_disk0/tmp/_rServeScript.r432112193577476839resource.r
+Tue Dec 1 18:56:13 UTC 2026 Port number: 1100
+Tue Dec 1 18:56:13 UTC 2026 cgroup: None
+2026-12-01 18:56:13.501398 R process started with pid 1518 
+-- running Rserve in this R session (pid=1518), 1 server(s) --
+(This session will block until Rserve is shut down)
+Spark package found in SPARK_HOME: /databricks/spark
+DATABRICKS_STDOUT_END-661161ac-438f-42e9-8710-7f50b1983d5e-1796151375371
+2026-12-01T18:56:29.475239712Z WRAPPER-ReplId-38f20-d7bcd-81c WARN The use of package scanning to locate Log4j plugins is deprecated.
+Please remove the `packages` attribute from your configuration file.
+See https://logging.apache.org/log4j/2.x/faq.html#package-scanning for details.
+2026-12-01T18:56:29.475813112Z WRAPPER-ReplId-38f20-d7bcd-81c WARN Some custom `Core` Log4j plugins are not properly registered:
+	com.databricks.logging.log4j.ServiceRewriteAppender
+	com.databricks.logging.log4j.ServiceLogRateLimitingFilterLog4j2
+Please consider reporting this to the maintainers of these plugins.
+See https://logging.apache.org/log4j/2.x/manual/plugins.html#plugin-registry for details.
+2026-12-01T18:56:29.481422816Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'publicFile.rolling': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.482828763Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'privateFile.rolling': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.484551873Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.UsageLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.485770449Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.EventLoggingStats.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.486875090Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.ProductLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.488171005Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.LineageLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.490286576Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.MetricsLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.491490457Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.StacktraceLogging.appender': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.492294502Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'dltExecution.rolling': The bufferSize is set to 8192 but bufferedIO is not true
+2026-12-01T18:56:29.495584776Z WRAPPER-ReplId-38f20-d7bcd-81c INFO Starting configuration XmlConfiguration[location=/databricks/spark/dbconf/log4j/driver/log4j2.xml, lastModified=2026-12-01T18:23:08.132Z]...
+2026-12-01T18:56:29.495795003Z WRAPPER-ReplId-38f20-d7bcd-81c INFO Start watching for changes to /databricks/spark/dbconf/log4j/driver/log4j2.xml every 0 seconds
+2026-12-01T18:56:29.496022363Z WRAPPER-ReplId-38f20-d7bcd-81c INFO Configuration XmlConfiguration[location=/databricks/spark/dbconf/log4j/driver/log4j2.xml, lastModified=2026-12-01T18:23:08.132Z] started.
+2026-12-01T18:56:29.496251366Z WRAPPER-ReplId-38f20-d7bcd-81c INFO Stopping configuration org.apache.logging.log4j.core.config.DefaultConfiguration@46abf84d...
+2026-12-01T18:56:29.496498044Z WRAPPER-ReplId-38f20-d7bcd-81c INFO Configuration org.apache.logging.log4j.core.config.DefaultConfiguration@46abf84d stopped.
+[56.584s][info][gc,heap     ] GC(8) PSYoungGen: 1137012K(2344448K)->107174K(2344448K) Eden: 1137012K(2009600K)->0K(2009600K) From: 0K(334848K)->107174K(334848K)
+[56.584s][info][gc,heap     ] GC(8) ParOldGen: 325224K(5359104K)->325232K(5359104K)
+[56.584s][info][gc,metaspace] GC(8) Metaspace: 164465K(166080K)->164465K(166080K) NonClass: 142268K(143232K)->142268K(143232K) Class: 22197K(22848K)->22197K(22848K)
+[56.584s][info][gc          ] GC(8) Pause Young (Metadata GC Threshold) 1427M->422M(7523M) 38.150ms
+[56.979s][info][gc,heap     ] GC(9) PSYoungGen: 107174K(2344448K)->0K(2344448K) Eden: 0K(2009600K)->0K(2009600K) From: 107174K(334848K)->0K(334848K)
+[56.979s][info][gc,heap     ] GC(9) ParOldGen: 325232K(5359104K)->424542K(5359104K)
+[56.979s][info][gc,metaspace] GC(9) Metaspace: 164465K(166080K)->164465K(166080K) NonClass: 142268K(143232K)->142268K(143232K) Class: 22197K(22848K)->22197K(22848K)
+[56.979s][info][gc          ] GC(9) Pause Full (Metadata GC Threshold) 422M->414M(7523M) 394.830ms
+Executing command, time = 1796151390834.
+{"event":"round_trip","median_ms":"38.9","min_ms":"38.7","max_ms":"39.1"}
+[68.693s][info][gc,heap     ] GC(10) PSYoungGen: 1692730K(2344448K)->311777K(2131968K) Eden: 1692730K(2009600K)->0K(1820160K) From: 0K(334848K)->311777K(311808K)
+[68.693s][info][gc,heap     ] GC(10) ParOldGen: 424542K(5359104K)->524875K(5359104K)
+[68.693s][info][gc,metaspace] GC(10) Metaspace: 190892K(192960K)->190892K(192960K) NonClass: 164998K(166208K)->164998K(166208K) Class: 25893K(26752K)->25893K(26752K)
+[68.693s][info][gc          ] GC(10) Pause Young (CodeCache GC Threshold) 2067M->817M(7315M) 273.361ms
+[69.713s][info][gc,heap     ] GC(11) PSYoungGen: 311777K(2131968K)->0K(2131968K) Eden: 0K(1820160K)->0K(1820160K) From: 311777K(311808K)->0K(311808K)
+[69.713s][info][gc,heap     ] GC(11) ParOldGen: 524875K(5359104K)->832926K(5359104K)
+[69.713s][info][gc,metaspace] GC(11) Metaspace: 190892K(192960K)->190892K(192960K) NonClass: 164998K(166208K)->164998K(166208K) Class: 25893K(26752K)->25893K(26752K)
+[69.713s][info][gc          ] GC(11) Pause Full (CodeCache GC Threshold) 817M->813M(7315M) 1019.979ms
+2026-12-01T18:56:46.290452800Z WRAPPER-ReplId-38f20-d7bcd-81c WARN RollingFileAppender 'com.databricks.LineageLogging.appender': The bufferSize is set to 128000 but bufferedIO is not true
+[107.761s][info][gc,heap     ] GC(12) PSYoungGen: 1246905K(2131968K)->39112K(1859584K) Eden: 1246905K(1820160K)->0K(1820160K) From: 0K(311808K)->39112K(39424K)
+[107.761s][info][gc,heap     ] GC(12) ParOldGen: 832926K(5359104K)->832934K(5359104K)
+[107.761s][info][gc,metaspace] GC(12) Metaspace: 242484K(246016K)->242484K(246016K) NonClass: 209733K(211712K)->209733K(211712K) Class: 32751K(34304K)->32751K(34304K)
+[107.761s][info][gc          ] GC(12) Pause Young (CodeCache GC Threshold) 2031M->851M(7049M) 38.195ms
+[108.463s][info][gc,heap     ] GC(13) PSYoungGen: 39112K(1859584K)->0K(1859584K) Eden: 0K(1820160K)->0K(1820160K) From: 39112K(39424K)->0K(39424K)
+[108.463s][info][gc,heap     ] GC(13) ParOldGen: 832934K(5359104K)->865542K(5359104K)
+[108.463s][info][gc,metaspace] GC(13) Metaspace: 242484K(246016K)->241916K(246016K) NonClass: 209733K(211712K)->209306K(211712K) Class: 32751K(34304K)->32610K(34304K)
+[108.463s][info][gc          ] GC(13) Pause Full (CodeCache GC Threshold) 851M->845M(7049M) 701.664ms
+{"event":"jdbc_write","variant":"defaults","batchsize":1000,"connections":1,"rows":68370,"rows_in_sql":68370,"ms":197046,"rows_per_s":346}
+[432.570s][info][gc,heap     ] GC(14) PSYoungGen: 1820160K(1859584K)->17768K(2244096K) Eden: 1820160K(1820160K)->0K(1810944K) From: 0K(39424K)->17768K(433152K)
+[432.570s][info][gc,heap     ] GC(14) ParOldGen: 865542K(5359104K)->865550K(5359104K)
+[432.570s][info][gc,metaspace] GC(14) Metaspace: 248172K(251392K)->248172K(251392K) NonClass: 215193K(216960K)->215193K(216960K) Class: 32979K(34432K)->32979K(34432K)
+[432.570s][info][gc          ] GC(14) Pause Young (Allocation Failure) 2622M->862M(7425M) 14.289ms
+[436.332s][info][gc,heap     ] GC(15) PSYoungGen: 53140K(2244096K)->16212K(2245120K) Eden: 35371K(1810944K)->0K(1810944K) From: 17768K(433152K)->16212K(434176K)
+[436.332s][info][gc,heap     ] GC(15) ParOldGen: 865550K(5359104K)->865558K(5359104K)
+[436.332s][info][gc,metaspace] GC(15) Metaspace: 248194K(251456K)->248194K(251456K) NonClass: 215215K(217024K)->215215K(217024K) Class: 32979K(34432K)->32979K(34432K)
+[436.332s][info][gc          ] GC(15) Pause Young (CodeCache GC Threshold) 897M->861M(7426M) 9.347ms
+[436.910s][info][gc,heap     ] GC(16) PSYoungGen: 16212K(2245120K)->0K(2245120K) Eden: 0K(1810944K)->0K(1810944K) From: 16212K(434176K)->0K(434176K)
+[436.910s][info][gc,heap     ] GC(16) ParOldGen: 865558K(5359104K)->872650K(5359104K)
+[436.910s][info][gc,metaspace] GC(16) Metaspace: 248194K(251456K)->248155K(251456K) NonClass: 215215K(217024K)->215186K(217024K) Class: 32979K(34432K)->32968K(34432K)
+[436.910s][info][gc          ] GC(16) Pause Full (CodeCache GC Threshold) 861M->852M(7426M) 577.858ms
+{"event":"jdbc_write","variant":"bulk_5000_x1","batchsize":5000,"connections":1,"rows":68370,"rows_in_sql":68370,"ms":230289,"rows_per_s":296}
+{"event":"jdbc_write","variant":"bulk_20000_x4","batchsize":20000,"connections":4,"rows":68370,"rows_in_sql":68370,"ms":2957,"rows_per_s":23121}
+Cleaning the wrapper ReplInfo(driverReplId=ReplId-38f20-d7bcd-81c, chauffeurReplId=ReplId-38f20-d7bcd-81c,
+ executionContextId=Some(ExecutionContextIdV2(session-7405605496451992-561332673011439)), lazyInfoInitialized=true) (currently in status Idle(ReplId-38f20-d7bcd-81c))
+sending shutdown signal for REPL ReplInfo(driverReplId=ReplId-38f20-d7bcd-81c, chauffeurReplId=ReplId-38f20-d7bcd-81c,
+ executionContextId=Some(ExecutionContextIdV2(session-7405605496451992-561332673011439)), lazyInfoInitialized=true)
+sending the interrupt signal for REPL ReplInfo(driverReplId=ReplId-38f20-d7bcd-81c, chauffeurReplId=ReplId-38f20-d7bcd-81c,
+ executionContextId=Some(ExecutionContextIdV2(session-7405605496451992-561332673011439)), lazyInfoInitialized=true)
+waiting for localThread to stop for REPL ReplInfo(driverReplId=ReplId-38f20-d7bcd-81c, chauffeurReplId=ReplId-38f20-d7bcd-81c,
+ executionContextId=Some(ExecutionContextIdV2(session-7405605496451992-561332673011439)), lazyInfoInitialized=true)
+Calling JVM finalization...
+Calling JVM finalization done.

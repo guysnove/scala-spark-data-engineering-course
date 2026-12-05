@@ -1,0 +1,72 @@
+{
+ "run_id": 457012554090377,
+ "job": "claims-pipeline-dev",
+ "start": "2026-12-01 14:28:05",
+ "end": "2026-12-01 14:34:16",
+ "result": "SUCCESS",
+ "tasks": [
+  {
+   "task": "probe",
+   "start": "2026-12-01 14:28:05",
+   "end": "2026-12-01 14:30:53",
+   "setup_s": 111,
+   "run_s": 56,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  },
+  {
+   "task": "day_1",
+   "start": "2026-12-01 14:30:53",
+   "end": "2026-12-01 14:31:51",
+   "setup_s": 1,
+   "run_s": 57,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  },
+  {
+   "task": "day_2",
+   "start": "2026-12-01 14:31:52",
+   "end": "2026-12-01 14:32:34",
+   "setup_s": 1,
+   "run_s": 41,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  },
+  {
+   "task": "day_3",
+   "start": "2026-12-01 14:32:35",
+   "end": "2026-12-01 14:33:14",
+   "setup_s": 1,
+   "run_s": 38,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  },
+  {
+   "task": "day_3_rerun",
+   "start": "2026-12-01 14:33:15",
+   "end": "2026-12-01 14:33:51",
+   "setup_s": 1,
+   "run_s": 35,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  },
+  {
+   "task": "explore_notebook",
+   "start": "2026-12-01 14:33:52",
+   "end": "2026-12-01 14:34:13",
+   "setup_s": 1,
+   "run_s": 20,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  },
+  {
+   "task": "publish_sql",
+   "start": "2026-12-01 14:33:52",
+   "end": "2026-12-01 14:34:16",
+   "setup_s": 1,
+   "run_s": 22,
+   "result": "SUCCESS",
+   "cluster": "1201-192806-wcvvejej"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+issue                n    
+-------------------  -----
+future service_date  96377
+bad amount           994  
+bad service_date     540  
+missing member       509  
+unknown status       506  
+(5 rows)
