@@ -54,12 +54,20 @@
 - Cluster start-up took 562 s for each of the two governance runs, against about 112 s on 1 December. Not investigated.
 - The auditor's refused read of silver does not appear in the collected audit categories.
 
-## Costs (estimates, from list prices)
-- Job clusters: about 23 minutes in total. 23/60 × ($0.226 VM + 1 DBU × $0.30) ≈ $0.20.
-- Remote data filtering for the masked reads is billed as serverless compute; the amount is unknown.
-- SQL warehouse (2X-Small, $2.80/h while running): this chapter's many short queries kept it on for an estimated 2–3 hours, about $6–8.
-- Key Vault and the audit storage account: cents.
-- The Cost Management API is still not readable (HTTP 429), so these are not billed amounts.
+## Costs
+- **Billed (Azure Cost Management, read on 5 December):** resource group `rg-scala-spark-course`, 1–4 December 2026:
+  - Azure Databricks: $1.36 on 1 December and $0.13 on 4 December;
+  - Storage: $0.01;
+  - **total $1.50**.
+- **What that total doesn't include:**
+  - 5 December, this chapter's day: Cost Management data arrives with a delay of about a day.
+  - The cluster VMs, which are billed to Databricks' managed resource group `rg-scala-spark-course-dbx-managed`. The deploy identity can't read costs there; the query was refused.
+  - For the complete figure, see *Cost Management → Cost analysis* in the portal at subscription level.
+- **This chapter's estimates (list prices):**
+  - job clusters about 23 minutes, about $0.20 including VMs;
+  - SQL warehouse time about 2–3 hours at $2.80/h, at most about $8. The billed Databricks amounts above suggest the real warehouse cost is lower than this estimate;
+  - Key Vault and audit storage: cents.
+- The Cost Management API had returned HTTP 429 on every attempt until 5 December. Chapter 26's figures were therefore estimates.
 
 ## Nothing left running
 After recording, clusters are terminated and the warehouse auto-stops after 5 minutes.
