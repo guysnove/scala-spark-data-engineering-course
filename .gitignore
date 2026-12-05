@@ -28,3 +28,5 @@ local.env
 __pycache__/
 **/video/build/
 **/video/shots/*.png
+**/video/*.mp4
+**/video/*.srt
