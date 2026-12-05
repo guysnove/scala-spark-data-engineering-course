@@ -1,0 +1,148 @@
+$ tofu plan -var env=qa -out qa.tfplan
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # databricks_catalog.env will be created
+  + resource "databricks_catalog" "env" {
+      + catalog_type                   = (known after apply)
+      + comment                        = "Claims platform, qa environment (managed by OpenTofu: infra/tofu)"
+      + created_at                     = (known after apply)
+      + created_by                     = (known after apply)
+      + enable_predictive_optimization = (known after apply)
+      + force_destroy                  = false
+      + full_name                      = (known after apply)
+      + id                             = (known after apply)
+      + isolation_mode                 = (known after apply)
+      + metastore_id                   = (known after apply)
+      + name                           = "claims_qa"
+      + owner                          = (known after apply)
+      + properties                     = {
+          + "environment" = "qa"
+          + "managed_by"  = "opentofu"
+        }
+      + securable_type                 = (known after apply)
+      + storage_location               = (known after apply)
+      + storage_root                   = "abfss://lake@stscalacourse1a4668.dfs.core.windows.net/claims_qa"
+      + updated_at                     = (known after apply)
+      + updated_by                     = (known after apply)
+
+      + effective_predictive_optimization_flag (known after apply)
+
+      + provider_config (known after apply)
+
+      + provisioning_info (known after apply)
+    }
+
+  # databricks_schema.layer["bronze"] will be created
+  + resource "databricks_schema" "layer" {
+      + catalog_name                   = "claims_qa"
+      + comment                        = "Claim records exactly as received"
+      + enable_predictive_optimization = (known after apply)
+      + force_destroy                  = false
+      + id                             = (known after apply)
+      + metastore_id                   = (known after apply)
+      + name                           = "bronze"
+      + owner                          = (known after apply)
+      + schema_id                      = (known after apply)
+
+      + provider_config (known after apply)
+    }
+
+  # databricks_schema.layer["gold"] will be created
+  + resource "databricks_schema" "layer" {
+      + catalog_name                   = "claims_qa"
+      + comment                        = "Aggregates for reporting"
+      + enable_predictive_optimization = (known after apply)
+      + force_destroy                  = false
+      + id                             = (known after apply)
+      + metastore_id                   = (known after apply)
+      + name                           = "gold"
+      + owner                          = (known after apply)
+      + schema_id                      = (known after apply)
+
+      + provider_config (known after apply)
+    }
+
+  # databricks_schema.layer["ops"] will be created
+  + resource "databricks_schema" "layer" {
+      + catalog_name                   = "claims_qa"
+      + comment                        = "Run logs, environment facts, scan results, artifacts and cluster logs"
+      + enable_predictive_optimization = (known after apply)
+      + force_destroy                  = false
+      + id                             = (known after apply)
+      + metastore_id                   = (known after apply)
+      + name                           = "ops"
+      + owner                          = (known after apply)
+      + schema_id                      = (known after apply)
+
+      + provider_config (known after apply)
+    }
+
+  # databricks_schema.layer["silver"] will be created
+  + resource "databricks_schema" "layer" {
+      + catalog_name                   = "claims_qa"
+      + comment                        = "Validated, deduplicated claims and members"
+      + enable_predictive_optimization = (known after apply)
+      + force_destroy                  = false
+      + id                             = (known after apply)
+      + metastore_id                   = (known after apply)
+      + name                           = "silver"
+      + owner                          = (known after apply)
+      + schema_id                      = (known after apply)
+
+      + provider_config (known after apply)
+    }
+
+  # databricks_volume.ops["artifacts"] will be created
+  + resource "databricks_volume" "ops" {
+      + catalog_name = "claims_qa"
+      + comment      = "Versioned JARs deployed by CI/CD"
+      + id           = (known after apply)
+      + name         = "artifacts"
+      + owner        = (known after apply)
+      + schema_name  = "ops"
+      + volume_path  = (known after apply)
+      + volume_type  = "MANAGED"
+
+      + provider_config (known after apply)
+    }
+
+  # databricks_volume.ops["logs"] will be created
+  + resource "databricks_volume" "ops" {
+      + catalog_name = "claims_qa"
+      + comment      = "Cluster logs delivered by Databricks"
+      + id           = (known after apply)
+      + name         = "logs"
+      + owner        = (known after apply)
+      + schema_name  = "ops"
+      + volume_path  = (known after apply)
+      + volume_type  = "MANAGED"
+
+      + provider_config (known after apply)
+    }
+
+Plan: 7 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + catalog = "claims_qa"
+  + schemas = [
+      + "bronze",
+      + "gold",
+      + "ops",
+      + "silver",
+    ]
+  + volumes = [
+      + "ops.artifacts",
+      + "ops.logs",
+    ]
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: qa.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    tofu apply "qa.tfplan"

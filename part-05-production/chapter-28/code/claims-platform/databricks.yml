@@ -1,0 +1,98 @@
+# Chapter 28: the claims platform as a Declarative Automation Bundle (Databricks' bundles).
+# One definition, three targets. Each target is deployed BY that environment's CI/CD identity, and its jobs run AS that
+# identity. What differs per environment is only variables: the catalog and the identity.
+#   databricks bundle validate -t dev          (no changes; checks the configuration)
+#   databricks bundle plan     -t qa           (what would change)
+#   databricks bundle deploy   -t prod --var version=1.2.0
+bundle:
+  name: claims-platform
+
+sync:                     # upload only what the jobs need, not sources and build output
+  include: []
+  exclude: ["src/**", "project/**", "target/**", "infra/**", "notebooks/**"]
+
+variables:
+  catalog:
+    description: Unity Catalog catalog of this environment
+  pipeline_sp:
+    description: Application id of the environment's CI/CD identity (deploys, and runs the jobs)
+  version:
+    description: The JAR version to deploy (from build.sbt; CI passes it)
+    default: 1.2.0
+  cluster_policy_id:
+    description: The only kind of cluster the CI/CD identities may create (infra/55-cluster-policy.sh)
+    lookup:
+      cluster_policy: claims-job-policy
+
+workspace:
+  host: https://adb-7405605496451992.12.azuredatabricks.net
+  # the bundle's files live in the deploying identity's own folder (not /Workspace/Shared, which everyone can write)
+  root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+  # the JAR is uploaded to this environment's Unity Catalog volume
+  artifact_path: /Volumes/${var.catalog}/ops/artifacts/bundle
+
+artifacts:
+  claims_jar:
+    type: jar
+    files:
+      - source: ./target/claims-platform-${var.version}.jar    # built by sbt before deploying (CI's build job)
+
+run_as:
+  service_principal_name: ${var.pipeline_sp}
+
+resources:
+  jobs:
+    claims_pipeline:
+      name: claims-platform-${bundle.target}
+      tags: {course: scala-spark, chapter: "28", environment: "${bundle.target}", version: "${var.version}"}
+      max_concurrent_runs: 1
+      job_clusters:
+        - job_cluster_key: single_node
+          new_cluster:
+            policy_id: ${var.cluster_policy_id}
+            apply_policy_default_values: true
+            spark_version: 18.x-scala2.13              # Databricks Runtime 18 LTS: Spark 4.1.0, Scala 2.13, JDK 21
+            node_type_id: Standard_D4ds_v5
+            num_workers: 0
+            spark_conf:
+              spark.master: "local[*, 4]"
+              spark.databricks.cluster.profile: singleNode
+              spark.sql.shuffle.partitions: "8"
+            custom_tags: {ResourceClass: SingleNode, cost_center: claims-platform, course: scala-spark, environment: "${bundle.target}"}
+            data_security_mode: SINGLE_USER
+            single_user_name: ${var.pipeline_sp}
+            azure_attributes: {availability: ON_DEMAND_AZURE}
+            cluster_log_conf:
+              volumes: {destination: "/Volumes/${var.catalog}/ops/logs"}
+      tasks:
+        - task_key: probe
+          job_cluster_key: single_node
+          spark_jar_task: {main_class_name: cloud.Probe, parameters: ["--catalog=${var.catalog}"]}
+          libraries: [{jar: "./target/claims-platform-${var.version}.jar"}]
+        - task_key: day_1
+          depends_on: [{task_key: probe}]
+          job_cluster_key: single_node
+          spark_jar_task: {main_class_name: cloud.CloudPipeline, parameters: ["--catalog=${var.catalog}", "--landing=abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims", "--day=2026-11-01", "--as_of=2026-11-01", "--run_id={{job.run_id}}-{{task.name}}"]}
+          libraries: [{jar: "./target/claims-platform-${var.version}.jar"}]
+        - task_key: day_2
+          depends_on: [{task_key: day_1}]
+          job_cluster_key: single_node
+          spark_jar_task: {main_class_name: cloud.CloudPipeline, parameters: ["--catalog=${var.catalog}", "--landing=abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims", "--day=2026-11-02", "--as_of=2026-11-02", "--run_id={{job.run_id}}-{{task.name}}"]}
+          libraries: [{jar: "./target/claims-platform-${var.version}.jar"}]
+        - task_key: day_3
+          depends_on: [{task_key: day_2}]
+          job_cluster_key: single_node
+          spark_jar_task: {main_class_name: cloud.CloudPipeline, parameters: ["--catalog=${var.catalog}", "--landing=abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims", "--day=2026-11-03", "--as_of=2026-11-03", "--run_id={{job.run_id}}-{{task.name}}"]}
+          libraries: [{jar: "./target/claims-platform-${var.version}.jar"}]
+
+targets:
+  dev:
+    default: true
+    variables: {catalog: claims_dev, pipeline_sp: 30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e}     # claims-cicd-nonprod
+  qa:
+    variables: {catalog: claims_qa, pipeline_sp: 30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e}      # claims-cicd-nonprod
+  prod:
+    mode: production
+    variables: {catalog: claims_prod, pipeline_sp: 9000130e-94a0-4fa9-af6d-779868d27cdd}    # claims-cicd-prod
+    workspace:      # one fixed place, so there is only ever one production copy
+      root_path: /Workspace/Users/9000130e-94a0-4fa9-af6d-779868d27cdd/.bundle/claims-platform/prod

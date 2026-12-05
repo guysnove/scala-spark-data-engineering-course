@@ -1,0 +1,31 @@
+$ tofu apply qa.tfplan
+databricks_catalog.env: Creating...
+databricks_catalog.env: Creation complete after 4s [id=claims_qa]
+databricks_schema.layer["gold"]: Creating...
+databricks_schema.layer["ops"]: Creating...
+databricks_schema.layer["silver"]: Creating...
+databricks_schema.layer["bronze"]: Creating...
+databricks_schema.layer["silver"]: Creation complete after 0s [id=claims_qa.silver]
+databricks_schema.layer["ops"]: Creation complete after 0s [id=claims_qa.ops]
+databricks_schema.layer["gold"]: Creation complete after 0s [id=claims_qa.gold]
+databricks_volume.ops["logs"]: Creating...
+databricks_volume.ops["artifacts"]: Creating...
+databricks_schema.layer["bronze"]: Creation complete after 0s [id=claims_qa.bronze]
+databricks_volume.ops["artifacts"]: Creation complete after 1s [id=claims_qa.ops.artifacts]
+databricks_volume.ops["logs"]: Creation complete after 1s [id=claims_qa.ops.logs]
+
+Apply complete! Resources: 7 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+catalog = "claims_qa"
+schemas = tolist([
+  "bronze",
+  "gold",
+  "ops",
+  "silver",
+])
+volumes = tolist([
+  "ops.artifacts",
+  "ops.logs",
+])
