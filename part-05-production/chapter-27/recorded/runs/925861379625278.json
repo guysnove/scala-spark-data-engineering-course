@@ -1,0 +1,50 @@
+{
+ "run_id": 925861379625278,
+ "job": "claims-governance-prod",
+ "start": "2026-12-05 00:47:52",
+ "end": "2026-12-05 01:33:07",
+ "result": "SUCCESS",
+ "cluster": "1205-054754-w5ftxgvv",
+ "tasks": [
+  {
+   "task": "make_members",
+   "start": "2026-12-05 00:47:52",
+   "end": "2026-12-05 00:58:32",
+   "setup_s": 562,
+   "run_s": 77,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "{\"event\":\"members\",\"table\":\"claims_prod.silver.members\",\"rows\":20000}"
+  },
+  {
+   "task": "deidentify",
+   "start": "2026-12-05 00:58:32",
+   "end": "2026-12-05 00:59:00",
+   "setup_s": 1,
+   "run_s": 26,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "{\"event\":\"deidentify\",\"member_rows\":68370,\"cells\":18,\"suppressed_cells\":0,\"min_cell\":11}"
+  },
+  {
+   "task": "scan",
+   "start": "2026-12-05 00:59:00",
+   "end": "2026-12-05 00:59:37",
+   "setup_s": 1,
+   "run_s": 35,
+   "result": "FAILED",
+   "error": "IllegalStateException: 11 sensitive column(s) not tagged: bronze.claims_raw.member_id, silver.claims.member_id, silver.claims_quarantine.member_id, silver.members.member_id, silver.members.first_name, silver.members.last_name, silver.members.birth_date, silver.members.zip, silver.members.phone, silver.members.email, gold.member_month.member_id",
+   "logs": "{\"event\":\"scan\",\"column\":\"bronze.claims_raw.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.claims.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.claims_quarantine.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.first_name\",\"detected\":\"name\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.last_name\",\"detected\":\"name\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.birth_date\",\"detected\":\"birth_date\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.zip\",\"detected\":\"zip\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.phone\",\"detected\":\"phone\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.email\",\"detected\":\"email\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"gold.member_month.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan_done\",\"columns\":50,\"sensitive\":11,\"untagged\":11}"
+  },
+  {
+   "task": "scan",
+   "start": "2026-12-05 01:22:03",
+   "end": "2026-12-05 01:33:07",
+   "setup_s": 562,
+   "run_s": 101,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "{\"event\":\"scan\",\"column\":\"bronze.claims_raw.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.claims.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.claims_quarantine.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.first_name\",\"detected\":\"name\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.last_name\",\"detected\":\"name\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.birth_date\",\"detected\":\"birth_date\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.zip\",\"detected\":\"zip\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.phone\",\"detected\":\"phone\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.email\",\"detected\":\"email\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"gold.member_month.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan_done\",\"columns\":50,\"sensitive\":11,\"untagged\":0}"
+  }
+ ]
+}

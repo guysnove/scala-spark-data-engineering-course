@@ -1,0 +1,4 @@
+$ sql.sh "SHOW GRANTS ON CATALOG claims_prod"
+Principal  ActionType  ObjectType  ObjectKey
+---------  ----------  ----------  ---------
+(0 rows)

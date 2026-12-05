@@ -1,0 +1,11 @@
+26/12/05 06:32:07 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: ad56a309-e45f-4897-ad2b-ade6e903d7dd
+26/12/05 06:32:18 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 26c22d9a-4107-4a81-afc2-e7cd15fd1a58
+26/12/05 06:32:37 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: bd81f2a0-2bc4-4c9b-a9a7-34c4556d1632
+26/12/05 06:32:44 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 6c5d7571-871d-4124-8aac-b18e184ebc23
+26/12/05 06:32:45 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: a85cfcb2-9499-4738-8869-5abb798de7b1
+26/12/05 06:32:47 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 74629806-418b-448a-aabc-b92bbe9dd2ff
+26/12/05 06:32:48 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 4e99da25-3845-4a16-bc0d-6b5448096f8d
+26/12/05 06:32:50 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 9ddae94b-33aa-4e5b-94fa-41f6a78834b4
+26/12/05 06:32:51 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: e5833b35-b059-41ec-babf-b38f002170cf
+26/12/05 06:32:53 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 154a1f2b-b650-466c-920f-bbceeddec3ab
+26/12/05 06:32:54 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 84ec5a86-cbc8-4eb1-a07f-1bb836fee4ca

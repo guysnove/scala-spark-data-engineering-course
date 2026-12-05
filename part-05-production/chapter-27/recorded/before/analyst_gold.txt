@@ -1,0 +1,3 @@
+$ sql_as.sh claims-analyst "SELECT count(*) FROM claims_prod.gold.member_month"
+FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:
+Principal 'claims-analyst' does not have USE CATALOG on Catalog 'claims_prod'. SQLSTATE: 42501

@@ -1,0 +1,5 @@
+$ sql.sh "SELECT count(*) AS tagged_columns FROM claims_prod.information_schema.column_tags"
+tagged_columns
+--------------
+0             
+(1 row)

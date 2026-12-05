@@ -1,0 +1,3 @@
+$ sql_as.sh claims-engineer "SELECT count(*) FROM claims_prod.silver.claims"
+FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:
+Principal 'claims-engineer' does not have USE CATALOG on Catalog 'claims_prod'. SQLSTATE: 42501
