@@ -1,0 +1,16 @@
+$ sbt "testOnly gov.PolicySpec"     # after reclassifying share.member_month_deid as confidential
+PolicySpec:
+- the claims policy keeps every rule *** FAILED ***
+  List("prod: claims-analyst can read confidential table share.member_month_deid") did not equal List() (PolicySpec.scala:10)
+- a direct identifier without a mask is a violation *** FAILED ***
+  List("silver.members.phone: direct identifier without a mask", "prod: claims-analyst can read confidential table share.member_month_deid") did not equal List("silver.members.phone: direct identifier
+- giving analysts gold (member-level, confidential) is a violation *** FAILED ***
+  List("prod: claims-analyst can read confidential table share.member_month_deid", "prod: claims-analyst can read confidential table gold.member_month") did not equal List("prod: claims-analyst can re
+- write access in prod is a violation: only the pipeline writes *** FAILED ***
+  List("prod: claims-analyst can read confidential table share.member_month_deid", "prod: claims-engineer can modify data (only the pipeline may)") did not equal List("prod: claims-engineer can modify
+- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply) *** FAILED ***
+  List("prod: claims-analyst can read confidential table share.member_month_deid", "silver.members: column masks and CHECK constraints can't be combined") did not equal List("silver.members: column ma
+- analysts get the share schema in prod and nothing else
+- masks and the row filter are compiled for the members table only
+- quotes in comments are escaped
+Tests: succeeded 3, failed 5, canceled 0, ignored 0, pending 0

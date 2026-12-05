@@ -70,3 +70,16 @@ object Render {
     Sql.all(cat, env, ClaimsPolicy.policy, ClaimsPolicy.roles.map(r => r.name -> ids(r.name)).toMap, ids(ClaimsPolicy.Owner)).foreach(println)
   }
 }
+
+/** sbt "runMain gov.Desired <catalog> <env> <roles-file>": the grants the policy wants, one per line as
+  * principal|PRIVILEGE|securable, for drift detection (ops/drift.sh compares them with what Unity Catalog holds). */
+object Desired {
+  def main(argv: Array[String]): Unit = {
+    val Array(cat, env, rolesFile) = argv
+    val ids = scala.io.Source.fromFile(rolesFile).getLines().filter(_.contains("=")).map(_.split("=", 2)).map(a => a(0).trim -> a(1).trim).toMap
+    val G = """GRANT (.+) ON (CATALOG|SCHEMA|TABLE) (\S+) TO `(.+)`""".r
+    Sql.grants(cat, env, ClaimsPolicy.policy, ClaimsPolicy.roles.map(r => r.name -> ids(r.name)).toMap).foreach {
+      case G(priv, _, obj, who) => println(s"$who|$priv|$obj")
+    }
+  }
+}

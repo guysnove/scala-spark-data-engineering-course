@@ -1,0 +1,263 @@
+{
+ "sh": {
+  "before_grants_catalog": {
+   "cmd": "sql.sh \"SHOW GRANTS ON CATALOG claims_prod\"",
+   "out": "Principal  ActionType  ObjectType  ObjectKey\n---------  ----------  ----------  ---------\n(0 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "before_tags": {
+   "cmd": "sql.sh \"SELECT count(*) AS tagged_columns FROM claims_prod.information_schema.column_tags\"",
+   "out": "tagged_columns\n--------------\n0             \n(1 row)",
+   "code": 0,
+   "recorded": true
+  },
+  "before_analyst_gold": {
+   "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.gold.member_month\"",
+   "out": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have USE CATALOG on Catalog 'claims_prod'. SQLSTATE: 42501",
+   "code": 0,
+   "recorded": true
+  },
+  "before_engineer_silver": {
+   "cmd": "sql_as.sh claims-engineer \"SELECT count(*) FROM claims_prod.silver.claims\"",
+   "out": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-engineer' does not have USE CATALOG on Catalog 'claims_prod'. SQLSTATE: 42501",
+   "code": 0,
+   "recorded": true
+  },
+  "gov_runs": {
+   "cmd": "databricks jobs get-run 925861379625278 --include-history   # the run, then its repair",
+   "out": "run 925861379625278  claims-governance-prod\ntask           start (UTC-5)        setup    run  result\nmake_members   2026-12-05 00:47:52   562 s   77 s  SUCCESS\ndeidentify     2026-12-05 00:58:32     1 s   26 s  SUCCESS\nscan           2026-12-05 00:59:00     1 s   35 s  FAILED\nscan           2026-12-05 01:22:03   562 s  101 s  SUCCESS",
+   "code": 0,
+   "recorded": true
+  },
+  "members_log": {
+   "cmd": "task make_members: driver output",
+   "out": "{\"event\":\"members\",\"table\":\"claims_prod.silver.members\",\"rows\":20000}",
+   "code": 0,
+   "recorded": true
+  },
+  "deid_log": {
+   "cmd": "task deidentify: driver output",
+   "out": "{\"event\":\"deidentify\",\"member_rows\":68370,\"cells\":18,\"suppressed_cells\":0,\"min_cell\":11}",
+   "code": 0,
+   "recorded": true
+  },
+  "scan1": {
+   "cmd": "task scan (first run): error and driver output",
+   "out": "ERROR: IllegalStateException: 11 sensitive column(s) not tagged: bronze.claims_raw.member_id, silver.claims.member_id, silver.claims_quarantine.member_id, silver.members.member_id, silver.members.first_name, silver.members.last_name, silver.members.birth_date, silver.members.zip, silver.members.phone, silv\n{\"event\":\"scan\",\"column\":\"silver.members.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.first_name\",\"detected\":\"name\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.last_name\",\"detected\":\"name\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.birth_date\",\"detected\":\"birth_date\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.zip\",\"detected\":\"zip\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.phone\",\"detected\":\"phone\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.email\",\"detected\":\"email\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan_done\",\"columns\":50,\"sensitive\":11,\"untagged\":11}",
+   "code": 0,
+   "recorded": true
+  },
+  "scan2": {
+   "cmd": "task scan (repair run, after the policy was applied): driver output",
+   "out": "{\"event\":\"scan\",\"column\":\"silver.members.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.first_name\",\"detected\":\"name\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.last_name\",\"detected\":\"name\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.birth_date\",\"detected\":\"birth_date\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.zip\",\"detected\":\"zip\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.phone\",\"detected\":\"phone\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.email\",\"detected\":\"email\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan_done\",\"columns\":50,\"sensitive\":11,\"untagged\":0}",
+   "code": 0,
+   "recorded": true
+  },
+  "remote": {
+   "cmd": "grep remoteFilteringId \u2026/1205-062204-wou9p70b/driver/log4j-active.log   # the repair run's driver",
+   "out": "26/12/05 06:32:07 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: ad56a309-e45f-4897-ad2b-ade6e903d7dd\n26/12/05 06:32:18 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 26c22d9a-4107-4a81-afc2-e7cd15fd1a58\n26/12/05 06:32:37 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: bd81f2a0-2bc4-4c9b-a9a7-34c4556d1632\n26/12/05 06:32:44 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-c1b5-4e73-a277-1e4ec352a069,remoteFilteringId: 6c5d7571-871d-4124-8aac-b18e184ebc23\n\u2026  (11 lines)",
+   "code": 0,
+   "recorded": true
+  },
+  "roles": {
+   "cmd": "infra/35-roles.sh",
+   "out": "claims-engineer  exists   application id 91cd9113-7b5d-4a36-8660-80397deb0076\nclaims-analyst   exists   application id 810efe89-0978-4d06-8da7-3cc42a784a14\nclaims-auditor   exists   application id 9df42969-e5f5-46fc-ab4e-3629c357950b\n== warehouse permission: CAN_USE for each role (run queries; not manage or stop it)\n  claims-analyst     CAN_USE\n  users              CAN_USE\n  claims-engineer    CAN_USE\n  claims-auditor     CAN_USE\n  admins             CAN_MANAGE",
+   "code": 0
+  },
+  "kv": {
+   "cmd": "infra/45-key-vault.sh",
+   "out": "== key vault kv-scala-course-1a4668 (standard tier: billed per operation, about $0.03 per 10,000)\nName                    Sku       SoftDelete    SoftDeleteDays    PublicNetwork\n----------------------  --------  ------------  ----------------  ---------------\nkv-scala-course-1a4668  standard  True          7                 Enabled\n== pseudonymisation key: 32 random bytes, generated here and written straight to the vault\nSecret      Enabled    Purpose\n----------  ---------  ----------------\npseudo-key  True       pseudonymisation\n== a Key Vault-backed secret scope (Databricks reads the vault directly)\n  scope claims DATABRICKS\n  scope claims-kv AZURE_KEYVAULT\n== who may read secrets (scope ACLs; workspace admins can always manage scopes)\n  claims     claims-data-owner    MANAGE\n  claims-kv  claims-data-owner    MANAGE\nSecrets in 'claims-kv' are read from kv-scala-course-1a4668; Databricks holds get/list on the vault (access policy added when the scope was created):\nObjectId                              Secrets\n------------------------------------  -------------------\n3691030f-1498-4201-b6f4-7625a8d965d4  get,list,set,delete\n72096c2e-be94-4f7b-9017-c571ebbd5a89  get,list",
+   "code": 0
+  },
+  "audit_setup": {
+   "cmd": "infra/46-audit-logs.sh",
+   "out": "== audit storage account staudit1a4668 (separate from the data lake; LRS; logs are small: cents per month)\n== retention: audit logs are deleted after 365 days (lifecycle rule)\n== diagnostic setting on the workspace: which event categories are kept\n{\n  \"categories\": \"unityCatalog, databrickssql, secrets, accounts, jobs, clusters, notebook, workspace, sqlPermissions\",\n  \"destination\": \"\u2026/resourceGroups/rg-scala-spark-course/providers/Microsoft.Storage/storageAccounts/staudit1a4668\",\n  \"name\": \"audit-to-storage\"\n}\n== who may read the audit logs: the platform team (here the deploy identity), read-only\nStorage Blob Data Reader -> deploying service principal (no write, no delete: logs can't be altered by the reader)",
+   "code": 0
+  },
+  "retention": {
+   "cmd": "infra/47-retention.sh",
+   "out": "== lifecycle rule on the landing container\nRule                    Prefix           Cool_after_days    Delete_after_days\n----------------------  ---------------  -----------------  -------------------\nlanding-claims-7-years  landing/claims/  30.0               2555.0\n== quarantine: rows older than 90 days (dry run: count only; the scheduled job runs the DELETE)\nrows_due  oldest_load_day  cutoff    \n--------  ---------------  ----------\n0         None             2026-09-06\n(1 row)\n== Delta time travel window and VACUUM (dry run lists the files it would delete)\nkey                                                       value                                                       \n--------------------------------------------------------  ------------------------------------------------------------\ndelta.deletedFileRetentionDuration                        interval 7 days                                             \ndelta.logRetentionDuration                                interval 30 days                                            \npath\n----\n(0 rows)",
+   "code": 0
+  },
+  "encryption": {
+   "cmd": "az storage account show -n stscalacourse1a4668 (encryption); az sql db tde show -d claims; az sql server show (TLS)",
+   "out": "{\n  \"account\": \"stscalacourse1a4668\",\n  \"blob\": true,\n  \"file\": true,\n  \"httpsOnly\": true,\n  \"infrastructureEncryption\": null,\n  \"keySource\": \"Microsoft.Storage\",\n  \"minTls\": \"TLS1_2\"\n}\n{\n  \"database\": null,\n  \"transparentDataEncryption\": \"Enabled\"\n}\n{\n  \"minimalTlsVersion\": \"1.2\",\n  \"sqlServer\": \"sql-scala-course-1a4668-centralus\"\n}",
+   "code": 0
+  },
+  "tests": {
+   "cmd": "sbt \"testOnly gov.*\"     # the governance tests",
+   "out": "PolicySpec:\n- the claims policy keeps every rule\n- a direct identifier without a mask is a violation\n- giving analysts gold (member-level, confidential) is a violation\n- write access in prod is a violation: only the pipeline writes\n- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply)\n- analysts get the aggregate share in prod and nothing else\n- masks and the row filter are compiled for the members table only\n- quotes in comments are escaped\nMakeMembersSpec:\n- one row per member id M00000-M19999\n- only fictional contact details: 555-01xx phones, example.com emails\n- about 1% restricted members, and the same data every time (seeded)\nDetectSpec:\n- values are recognised by their shape\n- a few matches are not enough (80% of the non-empty samples must match)\n- names and dates of birth are found by the column name; amounts are not sensitive\n- empty and null samples are ignored\n- verdicts\nDeidentifySpec:\n- paid bands, including members with no paid claims\nPseudonymSpec:\n- HMAC-SHA256 matches RFC 4231 test case 2 (first 12 bytes)\n- same key and id: same pseudonym; another key: another pseudonym\nTests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "render": {
+   "cmd": "sbt \"runMain gov.Render claims_prod prod ops/roles.txt\"   # a few of the statements",
+   "out": "99 statements\n5:CREATE OR REPLACE FUNCTION claims_prod.gov.mask_phone(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = '3e53\n28:COMMENT ON TABLE claims_prod.silver.members IS 'Synthetic member directory (no real people)'\n41:ALTER TABLE claims_prod.silver.members ALTER COLUMN phone SET TAGS ('pii' = 'direct')\n67:ALTER TABLE claims_prod.silver.claims ADD CONSTRAINT amount_not_negative CHECK (amount >= 0)\n81:ALTER TABLE claims_prod.silver.members ALTER COLUMN phone SET MASK claims_prod.gov.mask_phone\n83:ALTER TABLE claims_prod.silver.members SET ROW FILTER claims_prod.gov.hide_restricted_members ON (restricted)\n94:GRANT USE SCHEMA ON SCHEMA claims_prod.share TO `claims-analyst`",
+   "code": 0
+  },
+  "sol_b": {
+   "cmd": "sbt \"testOnly gov.MbiSpec gov.DetectSpec\"   # with the solution files",
+   "out": "MbiSpec:\n- CMS's published example, with and without dashes\n- letters CMS never uses (S, L, O, I, B, Z) don't match\n- a member id is still a member id, not an MBI\n- found by column name too\nDetectSpec:\n- values are recognised by their shape\n- a few matches are not enough (80% of the non-empty samples must match)\n- names and dates of birth are found by the column name; amounts are not sensitive\n- empty and null samples are ignored\n- verdicts\nTests: succeeded 9, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "review1": {
+   "cmd": "sbt \"testOnly gov.PolicySpec\"     # after reclassifying share.member_month_deid as confidential",
+   "out": "PolicySpec:\n- the claims policy keeps every rule *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\") did not equal List() (PolicySpec.scala:10)\n- a direct identifier without a mask is a violation *** FAILED ***\n  List(\"silver.members.phone: direct identifier without a mask\", \"prod: claims-analyst can read confidential table share.member_month_deid\") did not equal List(\"silver.members.phone: direct identifier\n- giving analysts gold (member-level, confidential) is a violation *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\", \"prod: claims-analyst can read confidential table gold.member_month\") did not equal List(\"prod: claims-analyst can re\n- write access in prod is a violation: only the pipeline writes *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\", \"prod: claims-engineer can modify data (only the pipeline may)\") did not equal List(\"prod: claims-engineer can modify\n- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply) *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\", \"silver.members: column masks and CHECK constraints can't be combined\") did not equal List(\"silver.members: column ma\n- analysts get the share schema in prod and nothing else\n- masks and the row filter are compiled for the members table only\n- quotes in comments are escaped\nTests: succeeded 3, failed 5, canceled 0, ignored 0, pending 0",
+   "code": 0,
+   "recorded": true
+  },
+  "review2": {
+   "cmd": "sbt \"testOnly gov.PolicySpec\"     # after narrowing the analyst to share.paid_by_month",
+   "out": "PolicySpec:\n- the claims policy keeps every rule\n- a direct identifier without a mask is a violation\n- giving analysts gold (member-level, confidential) is a violation\n- write access in prod is a violation: only the pipeline writes\n- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply)\n- analysts get the aggregate share in prod and nothing else\n- masks and the row filter are compiled for the members table only\n- quotes in comments are escaped\nTests: succeeded 8, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0,
+   "recorded": true
+  },
+  "review3": {
+   "cmd": "ops/drift.sh prod",
+   "out": "claims_prod: 16 grants wanted, 17 held\n  EXTRA    claims-analyst|SELECT|claims_prod.share",
+   "code": 0,
+   "recorded": true
+  },
+  "review4": {
+   "cmd": "ops/drift.sh prod --fix",
+   "out": "claims_prod: 16 grants wanted, 17 held\n  EXTRA    claims-analyst|SELECT|claims_prod.share\n  revoked  claims-analyst|SELECT|claims_prod.share  OK\n\n$ ops/drift.sh prod\nclaims_prod: 16 grants wanted, 16 held\n  no drift",
+   "code": 0,
+   "recorded": true
+  },
+  "apply": {
+   "cmd": "infra/40-governance.sh prod     # run again: every statement is idempotent",
+   "out": "policy rules: passed; 99 statements for claims_prod\n  ok      CREATE SCHEMA IF NOT EXISTS claims_prod.gov COMMENT 'Governance functions: masks and row filters'\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_text(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner'\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_birth_date(v DATE) RETURNS DATE RETURN CASE WHEN current_user() = '3e53c245-017b-45d5-9b1e-14738b96787\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_zip(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner' \n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_phone(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_email(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.hide_restricted_members(restricted BOOLEAN) RETURNS BOOLEAN RETURN current_user() = '3e53c245-017b-45d5-9b1\n  \u2026\n  ok      GRANT BROWSE ON CATALOG claims_prod TO `claims-auditor`\n  ok      GRANT USE SCHEMA ON SCHEMA claims_prod.ops TO `claims-auditor`\n  ok      GRANT SELECT ON SCHEMA claims_prod.ops TO `claims-auditor`\nclaims_prod: 99 statements applied, 0 skipped (table or schema not in this catalog), 0 failed\n== drift: grants held but no longer in the policy (revoke with ops/drift.sh prod --fix)\nclaims_prod: 16 grants wanted, 16 held\n  no drift",
+   "code": 0
+  },
+  "grants": {
+   "cmd": "sql.sh \"SHOW GRANTS ON SCHEMA claims_prod.share\"",
+   "out": "Principal                             ActionType  ObjectType  ObjectKey        \n------------------------------------  ----------  ----------  -----------------\nclaims-analyst  USE SCHEMA  SCHEMA      claims_prod.share\n(1 row)",
+   "code": 0
+  },
+  "grants_cat": {
+   "cmd": "sql.sh \"SHOW GRANTS ON CATALOG claims_prod\"",
+   "out": "Principal                             ActionType   ObjectType  ObjectKey  \n------------------------------------  -----------  ----------  -----------\nclaims-analyst  USE CATALOG  CATALOG     claims_prod\nclaims-engineer  USE CATALOG  CATALOG     claims_prod\nclaims-auditor  BROWSE       CATALOG     claims_prod\nclaims-auditor  USE CATALOG  CATALOG     claims_prod\n(4 rows)",
+   "code": 0
+  },
+  "table_tags": {
+   "cmd": "sql.sh \"SELECT schema_name, table_name, tag_name, tag_value FROM claims_prod.information_schema.table_tags WHERE tag_name IN ('classification', 'steward', 'retention') ORDER BY schema_name, table_name, tag_name\"",
+   "out": "schema_name  table_name           tag_name        tag_value                  \n-----------  -------------------  --------------  ---------------------------\nbronze       claims_raw           classification  restricted                 \nbronze       claims_raw           retention       7 years                    \nbronze       claims_raw           steward         claims operations          \ngold         member_month         classification  confidential               \ngold         member_month         retention       7 years                    \ngold         member_month         steward         finance analytics          \nops          classification_scan  classification  internal                   \nops          classification_scan  retention       2 years                    \nops          classification_scan  steward         platform                   \nops          run_log              classification  internal                   \nops          run_log              retention       2 years                    \nops          run_log              steward         platform                   \nshare        member_month_deid    classification  confidential               \nshare        member_month_deid    retention       3 years                    \nshare        member_month_deid    steward         finance analytics          \nshare        paid_by_month        classification  internal                   \nshare        paid_by_month        retention       3 years                    \nshare        paid_by_month        steward         finance analytics          \nsilver       claims               classification  restricted                 \nsilver       claims               retention       7 years                    \nsilver       claims               steward         claims operations          \nsilver       claims_quarantine    classification  restricted                 \nsilver       claims_quarantine    retention       90 days                    \nsilver       claims_quarantine    steward         data quality               \nsilver       members              classification  restricted                 \nsilver       members              retention       7 years after coverage ends\nsilver       members              steward         member services            \n(27 rows)",
+   "code": 0
+  },
+  "col_tags": {
+   "cmd": "sql.sh \"SELECT schema_name, table_name, column_name, tag_name, tag_value FROM claims_prod.information_schema.column_tags ORDER BY schema_name, table_name, column_name, tag_name\"",
+   "out": "schema_name  table_name         column_name   tag_name  tag_value\n-----------  -----------------  ------------  --------  ---------\nbronze       claims_raw         member_id     phi       true     \nbronze       claims_raw         member_id     pii       direct   \nbronze       claims_raw         service_date  phi       true     \ngold         member_month       member_id     phi       true     \ngold         member_month       member_id     pii       direct   \nshare        member_month_deid  member_key    pii       pseudonym\nsilver       claims             member_id     phi       true     \nsilver       claims             member_id     pii       direct   \nsilver       claims             service_date  phi       true     \nsilver       claims_quarantine  member_id     phi       true     \nsilver       claims_quarantine  member_id     pii       direct   \nsilver       members            birth_date    phi       true     \nsilver       members            birth_date    pii       quasi    \nsilver       members            email         pii       direct   \nsilver       members            first_name    pii       direct   \nsilver       members            last_name     pii       direct   \nsilver       members            member_id     phi       true     \nsilver       members            member_id     pii       direct   \nsilver       members            phone         pii       direct   \nsilver       members            zip           pii       quasi    \n(20 rows)",
+   "code": 0
+  },
+  "describe": {
+   "cmd": "sql.sh \"DESCRIBE TABLE claims_prod.silver.members\"",
+   "out": "col_name                  data_type  comment                                                           \n------------------------  ---------  ------------------------------------------------------------------\nmember_id                 string     Health plan member identifier                                     \nfirst_name                string     Given name                                                        \nlast_name                 string     Family name                                                       \nbirth_date                date       Date of birth                                                     \nzip                       string     5-digit ZIP code                                                  \nphone                     string     Phone number                                                      \nemail                     string     Email address                                                     \nplan                      string     Line of business                                                  \nrestricted                boolean    Confidential member (e.g. a plan employee): hidden by a row filter\n# Clustering Information                                                                               \n# col_name                data_type  comment                                                           \n(11 rows)",
+   "code": 0
+  },
+  "constraints": {
+   "cmd": "sql.sh \"SHOW TBLPROPERTIES claims_prod.silver.claims\"",
+   "out": "key                                                       value                                                       \n--------------------------------------------------------  ------------------------------------------------------------\ndelta.constraints.amount_not_negative                     amount >= 0                                                 \ndelta.constraints.status_known                            status IN ('SUBMITTED', 'APPROVED', 'PAID', 'DENIED')       ",
+   "code": 0
+  },
+  "owner_members": {
+   "cmd": "sql.sh \"SELECT member_id, first_name, last_name, birth_date, zip, phone, email, plan FROM claims_prod.silver.members ORDER BY member_id LIMIT 3\"",
+   "out": "member_id  first_name  last_name  birth_date  zip    phone         email                        plan              \n---------  ----------  ---------  ----------  -----  ------------  ---------------------------  ------------------\nM00000     Sam         Kowalski   1973-12-10  64358  871-555-0196  sam.kowalski.0@example.com   MEDICARE_ADVANTAGE\nM00001     Casey       Silva      1971-01-27  56869  720-555-0167  casey.silva.1@example.com    COMMERCIAL        \nM00002     Jordan      Mensah     1982-12-09  14445  496-555-0178  jordan.mensah.2@example.com  COMMERCIAL        \n(3 rows)",
+   "code": 0
+  },
+  "deid_sample": {
+   "cmd": "sql.sh \"SELECT member_key, month, claims, paid FROM claims_prod.share.member_month_deid ORDER BY member_key, month LIMIT 5\"",
+   "out": "member_key                month    claims  paid    \n------------------------  -------  ------  --------\n000210bad6735797716aceed  2026-08  6       3722.82 \n000210bad6735797716aceed  2026-09  18      16284.57\n000210bad6735797716aceed  2026-10  21      6154.69 \n0002cfd02da5f3ca518c208d  2026-08  5       3552.45 \n0002cfd02da5f3ca518c208d  2026-09  16      8632.04 \n(5 rows)",
+   "code": 0
+  },
+  "owner_count": {
+   "cmd": "sql.sh \"SELECT count(*) AS members, count_if(restricted) AS restricted FROM claims_prod.silver.members\"",
+   "out": "members  restricted\n-------  ----------\n20000    199       \n(1 row)",
+   "code": 0
+  },
+  "sol_a": {
+   "cmd": "sql.sh \"SELECT p.grantee, p.table_schema, p.table_name, p.privilege_type, t.tag_value AS classification, CASE WHEN t.tag_value = 'restricted' AND p.grantee <> '91cd9113-7b5d-4a36-8660-80397deb0076' THEN 'REVIEW' ELSE 'ok' END AS verdict FROM claims_prod.information_schema.table_privileges p LEFT JOIN claims_prod.information_schema.table_tags t ON t.schema_name = p.table_schema AND t.table_name = p.table_name AND t.tag_name = 'classification' WHERE p.table_schema NOT IN ('information_schema') AND p.grantee <> '3e53c245-017b-45d5-9b1e-14738b967871' ORDER BY verdict DESC, p.grantee, p.table_schema, p.table_name\"",
+   "out": "grantee                               table_schema  table_name           privilege_type  classification  verdict\n------------------------------------  ------------  -------------------  --------------  --------------  -------\nclaims-analyst  share         paid_by_month        SELECT          internal        ok     \nclaims-engineer  gold          member_month         SELECT          confidential    ok     \nclaims-engineer  ops           classification_scan  SELECT          internal        ok     \nclaims-engineer  ops           environment          SELECT          None            ok     \nclaims-engineer  ops           run_log              SELECT          internal        ok     \nclaims-engineer  silver        claims               SELECT          restricted      ok     \nclaims-engineer  silver        claims_quarantine    SELECT          restricted      ok     \nclaims-engineer  silver        members              SELECT          restricted      ok     \nclaims-auditor  ops           classification_scan  SELECT          internal        ok     \nclaims-auditor  ops           environment          SELECT          None            ok     \nclaims-auditor  ops           run_log              SELECT          internal        ok     \n(11 rows)",
+   "code": 0
+  },
+  "sol_c": {
+   "cmd": "sql.sh \"SELECT schema_name, table_name, tag_value AS retention, add_months(current_date(), -12 * cast(split(tag_value, ' ')[0] AS INT)) AS cutoff FROM claims_prod.information_schema.table_tags WHERE tag_name = 'retention' AND tag_value RLIKE '^[0-9]+ years$' ORDER BY schema_name, table_name\"",
+   "out": "schema_name  table_name           retention  cutoff    \n-----------  -------------------  ---------  ----------\nbronze       claims_raw           7 years    2019-12-05\ngold         member_month         7 years    2019-12-05\nops          classification_scan  2 years    2024-12-05\nops          run_log              2 years    2024-12-05\nshare        member_month_deid    3 years    2023-12-05\nshare        paid_by_month        3 years    2023-12-05\nsilver       claims               7 years    2019-12-05\n(7 rows)",
+   "code": 0
+  },
+  "eng_members": {
+   "cmd": "sql_as.sh claims-engineer \"SELECT member_id, first_name, last_name, birth_date, zip, phone, email, plan FROM claims_prod.silver.members ORDER BY member_id LIMIT 3\"",
+   "out": "member_id  first_name  last_name  birth_date  zip    phone         email            plan              \n---------  ----------  ---------  ----------  -----  ------------  ---------------  ------------------\nM00000     ***         ***        1973-01-01  643**  ***-***-0196  ***@example.com  MEDICARE_ADVANTAGE\nM00001     ***         ***        1971-01-01  568**  ***-***-0167  ***@example.com  COMMERCIAL        \nM00002     ***         ***        1982-01-01  144**  ***-***-0178  ***@example.com  COMMERCIAL        \n(3 rows)",
+   "code": 0
+  },
+  "eng_count": {
+   "cmd": "sql_as.sh claims-engineer \"SELECT count(*) AS members, count_if(restricted) AS restricted FROM claims_prod.silver.members\"",
+   "out": "members  restricted\n-------  ----------\n19801    0         \n(1 row)",
+   "code": 0
+  },
+  "eng_write_dev": {
+   "cmd": "sql_as.sh claims-engineer \"INSERT INTO claims_dev.silver.claims (claim_id, version, member_id, service_date, amount, status, updated_at, source_file) VALUES ('C-TEST', 1, 'M00001', DATE'2026-11-01', -5.00, 'PAID', current_timestamp(), 'manual')\"",
+   "out": "FAILED: [DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint amount_not_negative (amount >= 0) violated by row with values:\n - amount : -5.00.",
+   "code": 1
+  },
+  "eng_delete_prod": {
+   "cmd": "sql_as.sh claims-engineer \"DELETE FROM claims_prod.silver.claims WHERE claim_id = 'C00000001'\"",
+   "out": "FAILED: PERMISSION_DENIED: Principal 'claims-engineer' does not have MODIFY on Table 'claims_prod.silver.claims'.",
+   "code": 1
+  },
+  "an_deid": {
+   "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.share.member_month_deid\"",
+   "out": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have SELECT on Table 'claims_prod.share.member_month_deid'. SQLSTATE: 42501",
+   "code": 1
+  },
+  "an_cells": {
+   "cmd": "sql_as.sh claims-analyst \"SELECT month, paid_band, members, paid, suppressed FROM claims_prod.share.paid_by_month ORDER BY month, paid_band\"",
+   "out": "month    paid_band       members  paid          suppressed\n-------  --------------  -------  ------------  ----------\n2026-08  1k-5k           11561    35162397.39   false     \n2026-08  5k-20k          6193     43496096.43   false     \n2026-08  no paid claims  780      None          false     \n2026-08  under 1k        1443     756531.01     false     \n2026-09  1k-5k           2515     9099281.72    false     \n2026-09  20k+            168      3643414.66    false     \n2026-09  5k-20k          17228    173544293.65  false     \n2026-09  no paid claims  11       None          false     \n2026-09  under 1k        78       48155.11      false     \n2026-10  1k-5k           2353     8651745.77    false     \n2026-10  20k+            213      4642521.85    false     \n2026-10  5k-20k          17361    177931048.80  false     \n2026-10  no paid claims  12       None          false     \n2026-10  under 1k        61       36715.59      false     \n2026-11  1k-5k           3046     5844431.00    false     \n2026-11  5k-20k          13       77148.32      false     \n2026-11  no paid claims  3590     None          false     \n2026-11  under 1k        1744     866155.16     false     \n(18 rows)",
+   "code": 0
+  },
+  "an_gold": {
+   "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.gold.member_month\"",
+   "out": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have USE SCHEMA on Schema 'claims_prod.gold'. SQLSTATE: 42501",
+   "code": 1
+  },
+  "an_members": {
+   "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.silver.members\"",
+   "out": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have USE SCHEMA on Schema 'claims_prod.silver'. SQLSTATE: 42501",
+   "code": 1
+  },
+  "au_tables": {
+   "cmd": "sql_as.sh claims-auditor \"SHOW TABLES IN claims_prod.silver\"",
+   "out": "database  tableName          isTemporary\n--------  -----------------  -----------\nsilver    claims             false      \nsilver    claims_quarantine  false      \nsilver    members            false      \n(3 rows)",
+   "code": 0
+  },
+  "au_data": {
+   "cmd": "sql_as.sh claims-auditor \"SELECT count(*) FROM claims_prod.silver.claims\"",
+   "out": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-auditor' does not have USE SCHEMA on Schema 'claims_prod.silver'. SQLSTATE: 42501",
+   "code": 1
+  },
+  "au_scan": {
+   "cmd": "sql_as.sh claims-auditor \"SELECT run_id, verdict, count(*) AS columns FROM claims_prod.ops.classification_scan WHERE detected <> '' GROUP BY run_id, verdict ORDER BY run_id\"",
+   "out": "run_id           verdict      columns\n---------------  -----------  -------\n925861379625278  OK (tagged)  11     \n925861379625278  UNTAGGED     11     \n(2 rows)",
+   "code": 0
+  },
+  "an_secret": {
+   "cmd": "as.sh claims-analyst secrets list-scopes; as.sh claims-analyst secrets get-secret claims-kv pseudo-key",
+   "out": "Scope      Backend Type\nclaims     DATABRICKS\nclaims-kv  AZURE_KEYVAULT\nError: User claims-analyst does not have secret-scopes.secrets/get permission on scope claims-kv to perform this action.\n\nHost:      https://adb-7405605496451992.12.azuredatabricks.net\nAuth type: OAuth Machine-to-Machine (oauth-m2m)\n\nNext steps:\n  - Verify you have the required permissions for this operation\n  - Check your identity: databricks auth describe\n  - Consider setting up a profile: databricks auth login --profile <name>",
+   "code": 1
+  },
+  "lineage": {
+   "cmd": "python3 ops/lineage.py claims_prod.gold.member_month",
+   "out": "built from  claims_prod.silver.claims             by claims-pipeline-prod\nused by     (no table)                            by claims-governance-prod, claims-pipeline-prod, notebook 2430899399413357\nused by     claims_prod.share.paid_by_month       by claims-governance-prod\nused by     claims_prod.share.member_month_deid   by claims-governance-prod",
+   "code": 0
+  },
+  "lineage_col": {
+   "cmd": "python3 ops/lineage.py claims_prod.share.paid_by_month paid; \u2026 gold.member_month paid",
+   "out": "claims_prod.share.paid_by_month.paid  <-  claims_prod.gold.member_month.paid   (recorded 2026-12-05 05:58)\nclaims_prod.gold.member_month.paid  <-  claims_prod.silver.claims.amount   (recorded 2026-12-01 19:27)\nclaims_prod.gold.member_month.paid  <-  claims_prod.silver.claims.status   (recorded 2026-12-01 19:27)",
+   "code": 0
+  },
+  "audit": {
+   "cmd": "python3 ops/audit.py --who claims-analyst,claims-engineer,claims-auditor --denied",
+   "out": "time (UTC)            who              category      action                            object                 status  error\n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   DatabricksServiceException: PERMISSION_DENIED: Principal 'claims-analyst' \n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   DatabricksServiceException: PERMISSION_DENIED: Principal 'claims-analyst' \n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   DatabricksServiceException: PERMISSION_DENIED: Principal 'claims-analyst' \n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   DatabricksServiceException: PERMISSION_DENIED: Principal 'claims-analyst' \n2026-12-05T06:18:20Z  claims-engineer  unityCatalog  generateTemporaryTableCredential                         403   DatabricksServiceException: PERMISSION_DENIED: Principal 'claims-engineer'\n2026-12-05T06:18:21Z  claims-engineer  unityCatalog  generateTemporaryTableCredential                         403   DatabricksServiceException: PERMISSION_DENIED: Principal 'claims-engineer'\n2026-12-05T06:36:28Z  claims-analyst   secrets       getSecret                         claims-kv  pseudo-key  1004  PERMISSION_DENIED: User 810efe89-0978-4d06-8da7-3cc42a784a14 does not have\n2026-12-05T06:36:34Z  claims-engineer  secrets       getSecret                         claims-kv  pseudo-key  1004  PERMISSION_DENIED: User 91cd9113-7b5d-4a36-8660-80397deb0076 does not have\n(8 of 1976 events)",
+   "code": 0
+  }
+ }
+}

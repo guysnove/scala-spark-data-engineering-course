@@ -36,7 +36,7 @@ object ClaimsPolicy {
   val Owner = "claims-data-owner"   // the platform team; its identity also runs the pipeline
   val roles = Seq(
     Role("claims-engineer", "builds and fixes the pipeline: full access in dev, read-only in prod, sensitive columns masked"),
-    Role("claims-analyst", "reporting: de-identified share only, never member-level identifiers"),
+    Role("claims-analyst", "reporting: aggregate share only, never member-level data"),
     Role("claims-auditor", "oversight: metadata of everything, run logs and scan results, no claim or member data"))
 
   private val memberId = Col("member_id", "Health plan member identifier", pii = Some("direct"), phi = true)
@@ -61,9 +61,10 @@ object ClaimsPolicy {
       rowFilter = Some("hide_restricted_members" -> Seq("restricted"))),   // no CHECK constraints here: see Rules (masks)
     Table("gold.member_month", "Claims and paid amount per member per month", Level.Confidential, Owner, "finance analytics", "7 years",
       Seq(memberId, Col("paid", "Sum of PAID claim amounts, USD"))),
-    Table("share.member_month_deid", "De-identified member-month totals for reporting, keyed by HMAC pseudonyms",
-      Level.Internal, Owner, "finance analytics", "3 years",
-      Seq(Col("member_key", "HMAC-SHA256 pseudonym of member_id (key in the secret scope); not reversible without the key"),
+    // Reviewed in Chapter 27: pseudonymised, not de-identified (its codes are derived from member ids), so confidential.
+    Table("share.member_month_deid", "Pseudonymised member-month totals, keyed by HMAC pseudonyms of member_id",
+      Level.Confidential, Owner, "finance analytics", "3 years",
+      Seq(Col("member_key", "HMAC-SHA256 pseudonym of member_id (key in Key Vault); not reversible without the key", pii = Some("pseudonym")),
           Col("paid", "Sum of PAID claim amounts, USD"))),
     Table("share.paid_by_month", "Members per paid band per month; cells under 11 members suppressed", Level.Internal, Owner, "finance analytics", "3 years",
       Seq(Col("members", "Number of members, null when suppressed"), Col("suppressed", "True when the cell had fewer than 11 members"))),
@@ -74,7 +75,7 @@ object ClaimsPolicy {
     "dev" -> Seq(Access("claims-engineer", Seq("bronze.*", "silver.*", "gold.*", "share.*", "ops.*"), modify = Seq("bronze.*", "silver.*", "gold.*")),
                  Access("claims-auditor", Seq("ops.*"), browse = true)),
     "prod" -> Seq(Access("claims-engineer", Seq("silver.claims", "silver.claims_quarantine", "silver.members", "gold.*", "ops.*")),
-                  Access("claims-analyst", Seq("share.*")),
+                  Access("claims-analyst", Seq("share.paid_by_month")),   // the aggregate only (review: member-level share is confidential)
                   Access("claims-auditor", Seq("ops.*"), browse = true)))
 
   val policy = Policy(tables, roles, access)

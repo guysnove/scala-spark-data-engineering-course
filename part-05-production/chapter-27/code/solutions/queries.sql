@@ -1,0 +1,6 @@
+-- Exercise A (solution): a least-privilege review. Every grant on a claims_prod table or schema, with the table's
+-- classification; anything restricted that is readable by a role other than the engineers is flagged.
+SELECT p.grantee, p.table_schema, p.table_name, p.privilege_type, t.tag_value AS classification, CASE WHEN t.tag_value = 'restricted' AND p.grantee <> '91cd9113-7b5d-4a36-8660-80397deb0076' THEN 'REVIEW' ELSE 'ok' END AS verdict FROM claims_prod.information_schema.table_privileges p LEFT JOIN claims_prod.information_schema.table_tags t ON t.schema_name = p.table_schema AND t.table_name = p.table_name AND t.tag_name = 'classification' WHERE p.table_schema NOT IN ('information_schema') AND p.grantee <> '3e53c245-017b-45d5-9b1e-14738b967871' ORDER BY verdict DESC, p.grantee, p.table_schema, p.table_name;
+-- Exercise C (solution): retention driven by the tags. For each table whose 'retention' tag is in years, the cutoff
+-- date. A scheduled job would delete rows older than the cutoff from tables with an event date column.
+SELECT schema_name, table_name, tag_value AS retention, add_months(current_date(), -12 * cast(split(tag_value, ' ')[0] AS INT)) AS cutoff FROM claims_prod.information_schema.table_tags WHERE tag_name = 'retention' AND tag_value RLIKE '^[0-9]+ years$' ORDER BY schema_name, table_name;

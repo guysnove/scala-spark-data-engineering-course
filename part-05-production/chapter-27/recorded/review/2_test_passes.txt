@@ -1,0 +1,11 @@
+$ sbt "testOnly gov.PolicySpec"     # after narrowing the analyst to share.paid_by_month
+PolicySpec:
+- the claims policy keeps every rule
+- a direct identifier without a mask is a violation
+- giving analysts gold (member-level, confidential) is a violation
+- write access in prod is a violation: only the pipeline writes
+- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply)
+- analysts get the aggregate share in prod and nothing else
+- masks and the row filter are compiled for the members table only
+- quotes in comments are escaped
+Tests: succeeded 8, failed 0, canceled 0, ignored 0, pending 0

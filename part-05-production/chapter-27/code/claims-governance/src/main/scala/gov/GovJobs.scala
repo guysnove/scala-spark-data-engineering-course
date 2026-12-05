@@ -55,9 +55,10 @@ object Scanner {
   }
 }
 
-/** The analysts' share, built from gold only:
-  *  - member_month_deid: member-level totals keyed by HMAC pseudonyms (key from the secret scope, never logged);
-  *  - paid_by_month: how many members fall in each paid band per month, with cells of fewer than MinCell members suppressed. */
+/** The share schema, built from gold only:
+  *  - member_month_deid: member-level totals keyed by HMAC pseudonyms (key from Key Vault, never logged). Pseudonymised,
+  *    not de-identified (the codes derive from member ids): confidential, not for analysts (Chapter 27 review);
+  *  - paid_by_month (the analysts' table): how many members fall in each paid band per month, with cells of fewer than MinCell members suppressed. */
 object Deidentify {
   def bands(paid: Column): Column =
     when(paid.isNull, "no paid claims").when(paid < 1000, "under 1k").when(paid < 5000, "1k-5k").when(paid < 20000, "5k-20k").otherwise("20k+")

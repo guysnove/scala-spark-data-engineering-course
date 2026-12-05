@@ -1,0 +1,8 @@
+$ ops/drift.sh prod --fix
+claims_prod: 16 grants wanted, 17 held
+  EXTRA    claims-analyst|SELECT|claims_prod.share
+  revoked  claims-analyst|SELECT|claims_prod.share  OK
+
+$ ops/drift.sh prod
+claims_prod: 16 grants wanted, 16 held
+  no drift

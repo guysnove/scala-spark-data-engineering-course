@@ -20,4 +20,6 @@ while IFS= read -r stmt; do
   if [ "$r" = "OK" ]; then ok=$((ok+1)); printf '  ok      %s\n' "${stmt:0:150}"; else failed=$((failed+1)); printf '  FAILED  %s\n          %s\n' "${stmt:0:150}" "${r:0:300}"; fi
 done < "$SQLF"
 echo "$CAT: $ok statements applied, $skipped skipped (table or schema not in this catalog), $failed failed"; rm -f "$SQLF"
+echo "== drift: grants held but no longer in the policy (revoke with ops/drift.sh $ENV --fix)"
+bash "$HERE/ops/drift.sh" "$ENV"
 [ "$failed" = 0 ]

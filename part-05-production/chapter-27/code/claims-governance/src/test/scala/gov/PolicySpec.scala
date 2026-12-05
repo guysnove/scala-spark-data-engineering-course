@@ -26,10 +26,10 @@ class PolicySpec extends AnyFunSuite {
     val bad = p.copy(tables = p.tables.map(t => if (t.name == "silver.members") t.copy(checks = Seq("x" -> "birth_date >= '1900-01-01'")) else t))
     assert(Rules.check(bad) == Seq("silver.members: column masks and CHECK constraints can't be combined"))
   }
-  test("analysts get the share schema in prod and nothing else") {
+  test("analysts get the aggregate share in prod and nothing else") {
     val g = Sql.grants("claims_prod", "prod", p, ids).filter(_.endsWith("`a-id`"))
     assert(g == Seq("GRANT USE CATALOG ON CATALOG claims_prod TO `a-id`", "GRANT USE SCHEMA ON SCHEMA claims_prod.share TO `a-id`",
-                    "GRANT SELECT ON SCHEMA claims_prod.share TO `a-id`"))
+                    "GRANT SELECT ON TABLE claims_prod.share.paid_by_month TO `a-id`"))
   }
   test("masks and the row filter are compiled for the members table only") {
     val s = p.tables.flatMap(Sql.protections("claims_prod", _))
