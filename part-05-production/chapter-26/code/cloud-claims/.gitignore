@@ -15,3 +15,5 @@ local.env
 logs/
 checkpoints/
 lake/
+.azure/
+sql.env

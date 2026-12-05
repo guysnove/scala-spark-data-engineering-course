@@ -20,3 +20,6 @@ derby.log
 # Azure credentials: never commit
 local.env
 *.env
+
+# Azure CLI sign-in cache (contains credentials): never commit
+.azure/
