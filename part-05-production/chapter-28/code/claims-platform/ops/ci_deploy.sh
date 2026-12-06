@@ -3,6 +3,11 @@
 #   1. validate the bundle   2. show the plan   3. deploy   4. run the pipeline job   5. check the result
 set -euo pipefail
 T=$1; V=$2; HERE="$(cd "$(dirname "$0")/.." && pwd)"; cd "$HERE"; . ops/env.sh
+# Keep a copy of this deployment's log in the environment's log volume (an audit trail next to the cluster logs)
+LOG=$(mktemp); exec > >(tee "$LOG") 2>&1
+keep_log() { rc=$?; sleep 1; dst="/Volumes/claims_$T/ops/logs/deployments/$(date -u +%Y%m%dT%H%M%SZ)-v$V-github-${GITHUB_RUN_ID:-local}-exit$rc.log"
+  (cd /tmp && databricks fs cp "$LOG" "dbfs:$dst" >/dev/null 2>&1) && echo "deployment log kept: $dst"; }
+trap keep_log EXIT
 echo "::group::validate ($T, $V)"; databricks bundle validate -t "$T" --var version="$V"; echo "::endgroup::"
 echo "::group::plan";            databricks bundle plan -t "$T" --var version="$V";     echo "::endgroup::"
 echo "::group::deploy";          databricks bundle deploy -t "$T" --var version="$V";   echo "::endgroup::"

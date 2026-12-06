@@ -1,0 +1,124 @@
+# Chapter 28: CI/CD for the claims platform (part-05-production/chapter-28/code/claims-platform).
+#   every pull request:       build, all tests (including the governance policy rules), package, validate the bundle
+#   every push to main:       ... then deploy to dev, run, check; then QA, run, check
+#   every tag vX.Y.Z:         build that exact commit, then deploy to prod after a person approves (environment "prod")
+#   manual run (any ref):     deploy that ref to one environment: this is also how a rollback is done
+name: claims-platform
+
+on:
+  pull_request:
+    paths: ["part-05-production/chapter-28/code/claims-platform/**", ".github/workflows/claims-platform.yml"]
+  push:
+    branches: [main]
+    paths: ["part-05-production/chapter-28/code/claims-platform/**", ".github/workflows/claims-platform.yml"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Environment to deploy this ref to (use a release tag to roll back)"
+        type: choice
+        options: [dev, qa, prod]
+        default: qa
+
+permissions:
+  contents: read          # the workflow's GitHub token can read the code, nothing else
+
+concurrency:
+  group: claims-platform-deploy     # never two deployments at once
+  cancel-in-progress: false
+
+env:
+  DATABRICKS_HOST: https://adb-7405605496451992.12.azuredatabricks.net
+
+defaults:
+  run:
+    working-directory: part-05-production/chapter-28/code/claims-platform
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1          # v7.0.1 (pinned to a commit)
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880        # v6.3.0
+        with: {distribution: temurin, java-version: "21", cache: sbt}
+      - uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e            # v1.5.16
+      - name: Version (from build.sbt)
+        id: version
+        run: |
+          V=$(sbt -batch -error -Dsbt.color=false 'print version' | tail -n 1 | tr -d '[:space:]')
+          echo "version=$V" >> "$GITHUB_OUTPUT"; echo "version $V"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$V" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match build.sbt version $V"; exit 1; fi
+      - name: Test (unit, contract, property, governance policy)
+        run: sbt -batch -Dsbt.color=false test
+      - name: Package
+        run: sbt -batch -Dsbt.color=false package && ls -l target/*.jar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: claims-platform-jar
+          path: part-05-production/chapter-28/code/claims-platform/target/claims-platform-*.jar
+          if-no-files-found: error
+
+  validate:
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    environment: nonprod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad      # v1.30.0
+      - name: Validate the bundle for every target
+        env:
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: for t in dev qa; do databricks bundle validate -t $t --var version=${{ needs.build.outputs.version }}; done
+
+  deploy-dev:
+    needs: build
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+    runs-on: ubuntu-latest
+    environment: nonprod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: claims-platform-jar, path: part-05-production/chapter-28/code/claims-platform/target}
+      - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
+      - name: Deploy to dev, run, check
+        env:
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: bash ops/ci_deploy.sh dev ${{ needs.build.outputs.version }}
+
+  deploy-qa:
+    needs: [build, deploy-dev]
+    if: always() && needs.build.result == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.deploy-dev.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.target == 'qa'))
+    runs-on: ubuntu-latest
+    environment: nonprod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: claims-platform-jar, path: part-05-production/chapter-28/code/claims-platform/target}
+      - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
+      - name: Deploy to QA, run, check
+        env:
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: bash ops/ci_deploy.sh qa ${{ needs.build.outputs.version }}
+
+  deploy-prod:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'prod')
+    runs-on: ubuntu-latest
+    environment: prod        # required reviewer + only v* tags: a person approves every production deployment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: claims-platform-jar, path: part-05-production/chapter-28/code/claims-platform/target}
+      - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
+      - name: Deploy to prod, run, check
+        env:
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: bash ops/ci_deploy.sh prod ${{ needs.build.outputs.version }}
