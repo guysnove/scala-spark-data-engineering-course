@@ -14,7 +14,7 @@ Q="SELECT grantee AS g, privilege_type AS p, 'CATALOG' AS k, '$CAT' AS o FROM $C
  UNION ALL SELECT grantee, privilege_type, 'TABLE', '$CAT.' || table_schema || '.' || table_name FROM $CAT.information_schema.table_privileges WHERE grantee IN ($IDS) AND inherited_from = 'NONE'
  UNION ALL SELECT grantee, privilege_type, 'VOLUME', '$CAT.' || volume_schema || '.' || volume_name FROM $CAT.information_schema.volume_privileges WHERE grantee IN ($IDS) AND inherited_from = 'NONE'"
 HAVE=$(bash "$HERE/ops/sql.sh" "$Q" | tail -n +3 | head -n -1 |
-  python3 -c "import sys,re; [print('|'.join([f[0], f[1].replace('_', ' '), f[2], f[3]])) for f in (re.split(r'\s{2,}', l.strip()) for l in sys.stdin) if len(f) == 4]" | sort -u)
+  awk -F'  +' 'NF == 4 { p = $2; sub(/_/, " ", p); print $1 "|" p "|" $3 "|" $4 }' | sort -u)
 EXTRA=$(comm -13 <(echo "$WANT") <(echo "$HAVE") || true); MISSING=$(comm -23 <(echo "$WANT") <(echo "$HAVE") || true)
 name() { local l=$1; while IFS='=' read -r r id; do [ -n "$id" ] && l=${l//$id/${r%@*}}; done < <(grep -v '^#' "$HERE/ops/roles.txt"); echo "$l"; }
 echo "$CAT: $(echo "$WANT" | grep -c .) grants wanted, $(echo "$HAVE" | grep -c .) held"

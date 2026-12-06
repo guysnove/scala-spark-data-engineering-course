@@ -3,7 +3,7 @@
 // Spark is "provided": the cluster already has it, so it must NOT be packaged into the JAR.
 ThisBuild / scalaVersion := "2.13.16"
 ThisBuild / organization := "course"
-ThisBuild / version      := "1.2.0"
+ThisBuild / version      := "1.3.0"
 
 val sparkVersion = "4.1.0"   // = Databricks Runtime 18 LTS. Locally the course uses 4.2.1; the cluster decides.
 
@@ -12,7 +12,8 @@ lazy val root = (project in file("."))
     name := "claims-platform",
     libraryDependencies ++= Seq(
       "org.apache.spark" %% "spark-sql" % sparkVersion % Provided,
-      "org.scalatest"    %% "scalatest" % "3.2.19"     % Test
+      "com.lihaoyi" %% "ujson" % "4.4.3",           // JSON for the ops tools (tools package); not used on clusters
+  "org.scalatest"    %% "scalatest" % "3.2.19"     % Test
     ),
     javacOptions ++= Seq("--release", "21"),
     scalacOptions ++= Seq("-release:21", "-deprecation"),

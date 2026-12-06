@@ -15,14 +15,14 @@ az storage account management-policy create --account-name "$SA" -g "$RG" --poli
 echo "== diagnostic setting on the workspace: which event categories are kept"
 WS=$(az resource show -g "$RG" -n dbw-scala-course --resource-type Microsoft.Databricks/workspaces --query id -o tsv)
 SAID=$(az storage account show -n "$SA" -g "$RG" --query id -o tsv)
-LOGS=$(python3 -c "import json; print(json.dumps([{'category': c, 'enabled': True} for c in ['unityCatalog','databrickssql','secrets','accounts','jobs','clusters','notebook','workspace','sqlPermissions']]))")
+LOGS=$(printf '%s\n' unityCatalog databrickssql secrets accounts jobs clusters notebook workspace sqlPermissions | jq -R '{category: ., enabled: true}' | jq -s -c .)
 az monitor diagnostic-settings create -n audit-to-storage --resource "$WS" --storage-account "$SAID" --logs "$LOGS" -o none
 az monitor diagnostic-settings show -n audit-to-storage --resource "$WS" --query "{name:name, destination:storageAccountId, categories:join(', ', logs[?enabled].category)}" -o json |
   sed -E 's#/subscriptions/[^/]+/resourceGroups/#…/resourceGroups/#'
 echo "== who may read the audit logs: the platform team (here the deploy identity), read-only"
 READER=2a2b9908-6ea1-4ae2-8e65-a410df84e7d1          # built-in role "Storage Blob Data Reader"
 SP=${AZURE_CLIENT_OBJECT_ID:-3691030f-1498-4201-b6f4-7625a8d965d4}
-NAME=$(python3 -c "import uuid,sys; print(uuid.uuid5(uuid.NAMESPACE_URL, sys.argv[1]))" "$SAID/$SP/$READER")
+NAME=$(printf '%s' "$SAID/$SP/$READER" | sha1sum | sed -E 's/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/\1-\2-\3-\4-\5/')   # a fixed name: idempotent
 az rest --method put --url "https://management.azure.com$SAID/providers/Microsoft.Authorization/roleAssignments/$NAME?api-version=2022-04-01" \
   --body "{\"properties\": {\"roleDefinitionId\": \"/subscriptions/$AZURE_SUBSCRIPTION_ID/providers/Microsoft.Authorization/roleDefinitions/$READER\", \"principalId\": \"$SP\", \"principalType\": \"ServicePrincipal\"}}" -o none 2>/dev/null || true
 echo "Storage Blob Data Reader -> deploying service principal (no write, no delete: logs can't be altered by the reader)"

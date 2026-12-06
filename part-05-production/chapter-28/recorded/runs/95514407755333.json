@@ -1,0 +1,50 @@
+{
+ "run_id": 95514407755333,
+ "job": "claims-platform-prod",
+ "start": "2026-12-06 08:40:10",
+ "end": "2026-12-06 08:49:59",
+ "result": "SUCCESS",
+ "cluster": "1206-134012-26xxxosb",
+ "tasks": [
+  {
+   "task": "probe",
+   "start": "2026-12-06 08:40:10",
+   "end": "2026-12-06 08:47:32",
+   "setup_s": 384,
+   "run_s": 57,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "databricks_runtime   18.x-scala2.13\nspark                4.1.0\nscala                2.13.16\njava                 21.0.12.1 (Azul Systems, Inc.)\ndelta                bundled with the runtime (no delta-spark JAR in our build)\nmssql_jdbc_driver    12.8\nnode_type            Standard_D4ds_v5\ncores_available      4\ndriver_memory_max    7521 MB\nspark.master         local[*, 4]\ncurrent_user         9000130e-94a0-4fa9-af6d-779868d27cdd\ncurrent_catalog      dbw_scala_course_7405605496451992"
+  },
+  {
+   "task": "day_1",
+   "start": "2026-12-06 08:47:32",
+   "end": "2026-12-06 08:48:36",
+   "setup_s": 1,
+   "run_s": 63,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "{\"run\":\"95514407755333-day_1\",\"event\":\"start\",\"catalog\":\"claims_prod\",\"day\":\"2026-11-01\",\"input\":\"abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-01*.csv\"}\n{\"run\":\"95514407755333-day_1\",\"event\":\"done\",\"catalog\":\"claims_prod\",\"day\":\"2026-11-01\",\"read\":300000,\"valid\":297074,\"quarantined\":2926,\"silver_rows\":742290,\"gold_rows\":68370,\"total_ms\":52660,\"validate_ms\":4532,\"merge_ms\":12547,\"bronze_ms\":11089,\"quarantine_ms\":4477,\"gold_ms\":9008,\"count_ms\":5765}"
+  },
+  {
+   "task": "day_2",
+   "start": "2026-12-06 08:48:37",
+   "end": "2026-12-06 08:49:22",
+   "setup_s": 1,
+   "run_s": 44,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "{\"run\":\"95514407755333-day_2\",\"event\":\"start\",\"catalog\":\"claims_prod\",\"day\":\"2026-11-02\",\"input\":\"abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-02*.csv\"}\n{\"run\":\"95514407755333-day_2\",\"event\":\"done\",\"catalog\":\"claims_prod\",\"day\":\"2026-11-02\",\"read\":300000,\"valid\":297063,\"quarantined\":2937,\"silver_rows\":742290,\"gold_rows\":68370,\"total_ms\":30893,\"validate_ms\":2926,\"merge_ms\":8790,\"bronze_ms\":4565,\"quarantine_ms\":2138,\"gold_ms\":3546,\"count_ms\":2854}"
+  },
+  {
+   "task": "day_3",
+   "start": "2026-12-06 08:49:23",
+   "end": "2026-12-06 08:49:59",
+   "setup_s": 1,
+   "run_s": 35,
+   "result": "SUCCESS",
+   "error": null,
+   "logs": "{\"run\":\"95514407755333-day_3\",\"event\":\"start\",\"catalog\":\"claims_prod\",\"day\":\"2026-11-03\",\"input\":\"abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-03*.csv\"}\n{\"run\":\"95514407755333-day_3\",\"event\":\"done\",\"catalog\":\"claims_prod\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":296995,\"quarantined\":3005,\"silver_rows\":742290,\"gold_rows\":68370,\"total_ms\":25190,\"validate_ms\":1271,\"merge_ms\":6453,\"bronze_ms\":3674,\"quarantine_ms\":1966,\"gold_ms\":3447,\"count_ms\":2324}"
+  }
+ ]
+}

@@ -12,7 +12,7 @@ SERVER=sql-scala-course-$(echo "$AZURE_SUBSCRIPTION_ID" | cut -c1-6)-$SQL_LOCATI
 SECRETS=${SQL_ENV_FILE:-$(dirname "$0")/../ops/sql.env}
 
 if [ ! -f "$SECRETS" ]; then
-  PW="Cc1!$(python3 -c 'import secrets,string; print("".join(secrets.choice(string.ascii_letters+string.digits) for _ in range(28)))')"
+  PW="Cc1!$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 28)"     # 28 random letters and digits
   umask 077; printf 'SQL_PASSWORD=%s\n' "$PW" > "$SECRETS"
 fi
 set -a; . "$SECRETS"; set +a
@@ -33,4 +33,4 @@ az sql db show -g "$AZURE_RESOURCE_GROUP" -s "$SERVER" -n "$DB" --query "{db:nam
 echo "== the password, as a Databricks secret (scope 'claims', key 'sql-password')"
 databricks secrets create-scope claims >/dev/null 2>&1 || true
 printf '%s' "$SQL_PASSWORD" | databricks secrets put-secret claims sql-password
-databricks secrets list-secrets claims -o json | python3 -c "import sys,json; [print('secret', s['key'], '(value never shown)') for s in json.load(sys.stdin)]"
+databricks secrets list-secrets claims -o json | jq -r '.[] | "secret \(.key) (value never shown)"'

@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
 # sql.sh "<statement>" : runs one SQL statement on the course SQL warehouse (Statement Execution API) and prints a table.
-# COLS=a,b,c sql.sh "..." shows only those columns.
+# COLS=a,b,c sql.sh "..." shows only those columns. Uses the Databricks CLI and jq (JSON on the command line).
 if [ -z "${AS_ROLE:-}" ]; then . "$(dirname "$0")/env.sh"; fi      # sql_as.sh sets its own identity
-WH=${WAREHOUSE_ID:-$(databricks warehouses list -o json | python3 -c "import sys,json; print(json.load(sys.stdin)[0]['id'])")}
-python3 - "$1" "$WH" <<'P'
-import json, os, subprocess, sys, time
-stmt, wh = sys.argv[1], sys.argv[2]
-body = {"statement": stmt, "warehouse_id": wh, "wait_timeout": "50s", "on_wait_timeout": "CONTINUE", "format": "JSON_ARRAY", "disposition": "INLINE"}
-r = json.loads(subprocess.run(["databricks", "api", "post", "/api/2.0/sql/statements", "--json", json.dumps(body)], capture_output=True, text=True, cwd="/tmp").stdout)
-while r["status"]["state"] in ("PENDING", "RUNNING"):
-    time.sleep(3); r = json.loads(subprocess.run(["databricks", "api", "get", f"/api/2.0/sql/statements/{r['statement_id']}"], capture_output=True, text=True, cwd="/tmp").stdout)
-if r["status"]["state"] != "SUCCEEDED": print("FAILED:", r["status"].get("error", {}).get("message", "")[:600]); sys.exit(1)
-if "columns" not in r.get("manifest", {}).get("schema", {}): print("OK"); sys.exit(0)
-cols = [c["name"] for c in r["manifest"]["schema"]["columns"]]; rows = r.get("result", {}).get("data_array", []) or []
-keep = [c for c in os.environ.get("COLS", "").split(",") if c]
-if keep: idx = [cols.index(c) for c in keep]; cols = keep; rows = [[x[i] for i in idx] for x in rows]
-w = [max(len(str(c)), *(len(str(x[i])) for x in rows)) if rows else len(c) for i, c in enumerate(cols)]
-print("  ".join(c.ljust(w[i]) for i, c in enumerate(cols))); print("  ".join("-" * x for x in w))
-for x in rows: print("  ".join(str(v).ljust(w[i]) for i, v in enumerate(x)))
-print(f"({len(rows)} row{'s' if len(rows) != 1 else ''})")
-P
+cd /tmp      # not inside the bundle folder: the CLI would load databricks.yml
+WH=${WAREHOUSE_ID:-$(databricks warehouses list -o json | jq -r '.[0].id')}
+BODY=$(jq -n --arg s "$1" --arg w "$WH" '{statement: $s, warehouse_id: $w, wait_timeout: "50s", on_wait_timeout: "CONTINUE", format: "JSON_ARRAY", disposition: "INLINE"}')
+R=$(databricks api post /api/2.0/sql/statements --json "$BODY")
+while [[ "$(jq -r '.status.state' <<< "$R")" =~ ^(PENDING|RUNNING)$ ]]; do
+  sleep 3; R=$(databricks api get "/api/2.0/sql/statements/$(jq -r '.statement_id' <<< "$R")")
+done
+if [ "$(jq -r '.status.state' <<< "$R")" != SUCCEEDED ]; then echo "FAILED: $(jq -r '.status.error.message // ""' <<< "$R" | head -c 600)"; exit 1; fi
+if [ "$(jq -r '.manifest.schema.columns // empty | length' <<< "$R")" = "" ]; then echo OK; exit 0; fi
+jq -r --arg keep "${COLS:-}" '
+  [.manifest.schema.columns[].name] as $cols
+  | (if $keep == "" then $cols else ($keep | split(",")) end) as $show
+  | [$show[] as $c | ($cols | index($c))] as $idx
+  | ($show | @tsv), ([$show[] | "-"] | @tsv),
+    ((.result.data_array // [])[] | [ .[$idx[]] | if . == null then "null" else tostring end ] | @tsv)' <<< "$R" |
+  awk -F'\t' '{ for (i = 1; i <= NF; i++) { c[NR, i] = $i; if (length($i) > w[i]) w[i] = length($i) } n = NR; m = (NF > m ? NF : m) }
+    END { for (r = 1; r <= n; r++) { line = ""; for (i = 1; i <= m; i++) { v = (r == 2) ? sprintf("%*s", w[i], "") : c[r, i]
+          if (r == 2) gsub(/ /, "-", v); line = line (i > 1 ? "  " : "") sprintf("%-*s", w[i], v) } sub(/ +$/, "", line); print line }
+          rows = n - 2; printf "(%d row%s)\n", rows, (rows == 1 ? "" : "s") }'

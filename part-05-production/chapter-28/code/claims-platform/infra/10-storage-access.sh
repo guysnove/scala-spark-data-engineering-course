@@ -19,10 +19,10 @@ az resource show -g "$AZURE_RESOURCE_GROUP" -n ac-scala-course --resource-type M
 AC_PRINCIPAL=$(az resource show -g "$AZURE_RESOURCE_GROUP" -n ac-scala-course --resource-type Microsoft.Databricks/accessConnectors --query identity.principalId -o tsv)
 
 echo "== role assignments on $SA (data plane, least privilege: one storage account)"
-# Azure RBAC through the ARM REST API: idempotent (a fixed assignment name per principal), and no directory lookup.
+# Azure RBAC through the ARM REST API: idempotent (the assignment's name is a hash of scope, principal and role), and no directory lookup.
 BLOB_CONTRIBUTOR=ba92f5b4-2d11-453d-a403-e96b0029c9fe     # built-in role "Storage Blob Data Contributor"
 assign() {  # $1 principal object id, $2 label
-  local name; name=$(python3 -c "import uuid,sys; print(uuid.uuid5(uuid.NAMESPACE_URL, sys.argv[1]))" "$SA_ID/$1/$BLOB_CONTRIBUTOR")
+  local name; name=$(printf '%s' "$SA_ID/$1/$BLOB_CONTRIBUTOR" | sha1sum | sed -E 's/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/\1-\2-\3-\4-\5/')
   az rest --method put --url "https://management.azure.com$SA_ID/providers/Microsoft.Authorization/roleAssignments/$name?api-version=2022-04-01" \
     --body "{\"properties\": {\"roleDefinitionId\": \"/subscriptions/$AZURE_SUBSCRIPTION_ID/providers/Microsoft.Authorization/roleDefinitions/$BLOB_CONTRIBUTOR\", \"principalId\": \"$1\", \"principalType\": \"ServicePrincipal\"}}" \
     -o none 2>/dev/null || true
