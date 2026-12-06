@@ -12,16 +12,16 @@ ok() { "$@" >/dev/null 2>&1 || true; }
 
 echo "== storage credential"
 ok databricks storage-credentials create --json "{\"name\": \"adls_course\", \"azure_managed_identity\": {\"access_connector_id\": \"$AC_ID\"}, \"comment\": \"Access connector ac-scala-course (managed identity)\"}"
-databricks storage-credentials get adls_course -o json | jq -r '"\(.name) -> \(.azure_managed_identity.access_connector_id | split("/") | last)"'
+databricks storage-credentials get adls_course -o json | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['name'], '->', d['azure_managed_identity']['access_connector_id'].split('/')[-1])"
 
 echo "== external locations"
 for c in landing lake; do
   ok databricks external-locations create "$c" "abfss://$c@$SA.dfs.core.windows.net/" adls_course --comment "ADLS Gen2 container $c"
 done
-databricks external-locations list -o json | jq -r '.[] | select(.name == "landing" or .name == "lake") | "\(.name)\t\(.url)"' | expand -t 9
+databricks external-locations list -o json | python3 -c "import sys,json; [print(f\"{x['name']:8} {x['url']}\") for x in json.load(sys.stdin) if x['name'] in ('landing','lake')]"
 echo "== validate: Unity Catalog reads and writes the lake through the managed identity"
 databricks storage-credentials validate --json "{\"storage_credential_name\": \"adls_course\", \"external_location_name\": \"lake\"}" -o json \
-  | jq -r '.results[] | select(.operation) | "  \(.operation)\t\(.result)"' | expand -t 35
+  | python3 -c "import sys,json; [print(f\"  {r['operation']:32} {r['result']}\") for r in json.load(sys.stdin)['results'] if 'operation' in r]"
 # (the location-level check also tries to set up optional "file events" queues, which need extra Event Grid/queue roles
 #  we do not grant: not used in this course)
 
@@ -32,7 +32,7 @@ for env in dev prod; do
   ok databricks volumes create "claims_$env" ops artifacts MANAGED
 done
 for env in dev prod; do
-  echo "claims_$env: $(databricks schemas list claims_$env -o json | jq -r '[.[].name | select(. != "information_schema")] | sort | join(" ")')" \
-       " | storage $(databricks catalogs get claims_$env -o json | jq -r '.storage_root')"
+  echo "claims_$env: $(databricks schemas list claims_$env -o json | python3 -c "import sys,json; print(' '.join(sorted(s['name'] for s in json.load(sys.stdin) if s['name']!='information_schema')))")" \
+       " | storage $(databricks catalogs get claims_$env -o json | python3 -c "import sys,json; print(json.load(sys.stdin)['storage_root'])")"
 done
-databricks volumes list claims_dev ops -o json | jq -r '.[] | "volume \(.full_name) \(.volume_type)"'
+databricks volumes list claims_dev ops -o json | python3 -c "import sys,json; [print('volume', v['full_name'], v['volume_type']) for v in json.load(sys.stdin)]"

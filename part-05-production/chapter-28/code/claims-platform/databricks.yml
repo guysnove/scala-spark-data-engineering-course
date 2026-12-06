@@ -9,7 +9,7 @@ bundle:
 
 sync:                     # upload only what the jobs need, not sources and build output
   include: []
-  exclude: ["src/**", "project/**", "target/**", "infra/**", "notebooks/**", "ops/**"]
+  exclude: ["src/**", "project/**", "target/**", "infra/**", "notebooks/**"]
 
 variables:
   catalog:
@@ -18,7 +18,7 @@ variables:
     description: Application id of the environment's CI/CD identity (deploys, and runs the jobs)
   version:
     description: The JAR version to deploy (from build.sbt; CI passes it)
-    default: 1.3.0
+    default: 1.2.0
   cluster_policy_id:
     description: The only kind of cluster the CI/CD identities may create (infra/55-cluster-policy.sh)
     lookup:

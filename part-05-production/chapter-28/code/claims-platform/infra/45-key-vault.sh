@@ -19,7 +19,7 @@ az keyvault show -n "$KV" -g "$RG" --query "{name:name, sku:properties.sku.name,
 echo "== pseudonymisation key: 32 random bytes, generated here and written straight to the vault"
 umask 077; T=$(mktemp -p /dev/shm)
 if ! az keyvault secret show --vault-name "$KV" -n pseudo-key -o none 2>/dev/null; then
-  openssl rand -base64 32 | tr -d '\n' > "$T"          # 32 random bytes, base64
+  python3 -c "import secrets,base64; print(base64.b64encode(secrets.token_bytes(32)).decode(), end='')" > "$T"
   az keyvault secret set --vault-name "$KV" -n pseudo-key --file "$T" --tags purpose=pseudonymisation -o none
 fi
 rm -f "$T"
@@ -29,8 +29,10 @@ echo "== a Key Vault-backed secret scope (Databricks reads the vault directly)"
 ID=$(az keyvault show -n "$KV" -g "$RG" --query id -o tsv); URI=$(az keyvault show -n "$KV" -g "$RG" --query properties.vaultUri -o tsv)
 databricks secrets list-scopes -o json | grep -q '"claims-kv"' || databricks secrets create-scope \
   --json "{\"scope\":\"claims-kv\",\"scope_backend_type\":\"AZURE_KEYVAULT\",\"backend_azure_keyvault\":{\"resource_id\":\"$ID\",\"dns_name\":\"$URI\"}}" 2>&1 | head -3 || true
-databricks secrets list-scopes -o json | jq -r '.[] | "  scope \(.name) \(.backend_type // "")"'
+databricks secrets list-scopes -o json | python3 -c "import sys,json; [print('  scope', s['name'], s.get('backend_type','')) for s in json.load(sys.stdin)]"
 echo "== who may read secrets (scope ACLs; workspace admins can always manage scopes)"
-for sc in claims claims-kv; do databricks secrets list-acls "$sc" -o json | jq -r --arg sc "$sc" '.[] | "  \($sc)\t\(.principal)\t\(.permission)"' | "$HERE/ops/names.sh" | expand -t 13,35; done
+for sc in claims claims-kv; do databricks secrets list-acls "$sc" -o json | python3 -c "
+import sys,json; ids={l.split('=')[1].strip(): l.split('=')[0] for l in open('$HERE/ops/roles.txt')}
+[print(f\"  {'$sc':10} {ids.get(a['principal'], a['principal']):20} {a['permission']}\") for a in json.load(sys.stdin)]"; done
 echo "Secrets in 'claims-kv' are read from $KV; Databricks holds get/list on the vault (access policy added when the scope was created):"
 az keyvault show -n "$KV" --query "properties.accessPolicies[].{objectId:objectId, secrets:join(',', permissions.secrets)}" -o table

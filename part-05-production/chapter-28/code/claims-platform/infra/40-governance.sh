@@ -5,7 +5,7 @@
 # Usage: infra/40-governance.sh dev|prod
 set -euo pipefail
 ENV=${1:?dev or prod}; CAT=claims_$ENV; HERE="$(cd "$(dirname "$0")/.." && pwd)"; . "$HERE/ops/env.sh"
-export WAREHOUSE_ID=${WAREHOUSE_ID:-$(databricks warehouses list -o json | jq -r '.[0].id')}
+export WAREHOUSE_ID=${WAREHOUSE_ID:-$(databricks warehouses list -o json | python3 -c "import sys,json; print(json.load(sys.stdin)[0]['id'])")}
 SQLF=$(mktemp); (cd "$HERE" && sbt -Dsbt.color=false -error "runMain gov.Render $CAT $ENV ops/roles.txt" </dev/null 2>/dev/null) | grep -E '^(CREATE|ALTER|COMMENT|GRANT|REVOKE) ' > "$SQLF"
 echo "policy rules: passed; $(wc -l < "$SQLF") statements for $CAT"
 EXIST=$(COLS=t bash "$HERE/ops/sql.sh" "SELECT table_schema || '.' || table_name AS t FROM $CAT.information_schema.tables WHERE table_schema NOT IN ('information_schema')" | tail -n +3 | head -n -1 | sed 's/ *$//')
