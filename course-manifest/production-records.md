@@ -51,7 +51,7 @@ Updated as work happens. Nothing here is marked done unless it was actually done
 | 23 | | | | | | | |
 | 24 | | | | | | | |
 | 25 | | | | | | | |
-| 28 | | | | | | | |
+| 28 | CI/CD, Infrastructure as Code, and Production Deployment | done (66 scenes) | done (real GitHub Actions + Azure Databricks: claims-platform 1.2.0 built, tested (39 tests) and packaged by CI; Databricks Asset Bundle with dev/QA/prod targets; QA catalog created by OpenTofu 1.12 (plan, apply, clean re-plan) with state in Azure Storage; CI service principals with own folders, cluster policy (≤ 2 DBU/h) and least-privilege grants; deploy script with 7 deployment checks and logs kept in each environment's log volume; first CI run's false failure diagnosed and fixed; release v1.2.0 rejected by environment rule, fixed, approved and deployed to prod; 1.3.0 pushed then rolled back to 1.2.0 by git revert through CI; all GitHub results labelled as records from GitHub's API) | done (4 guided, 3 independent, 8 quiz) | done 2026-12-06 | stills + frames + A/V checked; 14 chapter markers | 31.0 min |
 | 29 | | | | | | | |
 | 30 | | | | | | | |
 
