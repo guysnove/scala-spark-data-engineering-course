@@ -5,8 +5,11 @@ set -euo pipefail
 T=$1; V=$2; HERE="$(cd "$(dirname "$0")/.." && pwd)"; cd "$HERE"; . ops/env.sh
 # Keep a copy of this deployment's log in the environment's log volume (an audit trail next to the cluster logs)
 LOG=$(mktemp); exec > >(tee "$LOG") 2>&1
-keep_log() { rc=$?; sleep 1; dst="/Volumes/claims_$T/ops/logs/deployments/$(date -u +%Y%m%dT%H%M%SZ)-v$V-github-${GITHUB_RUN_ID:-local}-exit$rc.log"
-  (cd /tmp && databricks fs cp "$LOG" "dbfs:$dst" >/dev/null 2>&1) && echo "deployment log kept: $dst"; }
+keep_log() {    # never changes the result: the deployment's own exit code is what CI sees (found in the first CI run)
+  rc=$?; set +e; sleep 1; dir="/Volumes/claims_$T/ops/logs/deployments"
+  dst="$dir/$(date -u +%Y%m%dT%H%M%SZ)-v$V-github-${GITHUB_RUN_ID:-local}-exit$rc.log"
+  (cd /tmp && databricks fs mkdir "dbfs:$dir" && databricks fs cp "$LOG" "dbfs:$dst") >/dev/null 2>&1 && echo "deployment log kept: $dst" || echo "(could not keep the log in $dir)"
+  exit $rc; }
 trap keep_log EXIT
 echo "::group::validate ($T, $V)"; databricks bundle validate -t "$T" --var version="$V"; echo "::endgroup::"
 echo "::group::plan";            databricks bundle plan -t "$T" --var version="$V";     echo "::endgroup::"
