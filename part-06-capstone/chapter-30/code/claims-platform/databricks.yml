@@ -3,7 +3,7 @@
 # identity. What differs per environment is only variables: the catalog and the identity.
 #   databricks bundle validate -t dev          (no changes; checks the configuration)
 #   databricks bundle plan     -t qa           (what would change)
-#   databricks bundle deploy   -t prod --var version=2.0.0
+#   databricks bundle deploy   -t prod --var version=2.0.1
 bundle:
   name: claims-platform
 
@@ -18,7 +18,7 @@ variables:
     description: Application id of the environment's CI/CD identity (deploys, and runs the jobs)
   version:
     description: The JAR version to deploy (from build.sbt; CI passes it)
-    default: 2.0.0
+    default: 2.0.1
   sql_server:
     description: Azure SQL logical server of the enrollment system (Chapter 26's free database)
     default: sql-scala-course-1a4668-centralus

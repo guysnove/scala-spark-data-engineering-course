@@ -18,9 +18,9 @@ object Ingest {
 
   def run(spark: SparkSession, cat: String, landing: String, day: String, runId: String): Seq[FileDecision] = {
     import spark.implicits._
-    val files = FileTracker.arrivals(spark, landing, day)
-    if (files.isEmpty) throw new IllegalArgumentException(s"no input files for $day in $landing/{${Sources.all.map(_.prefix).mkString(",")}}")
-    val checked = files.map(f => (f, FileTracker.sha256(spark, f.path), FileTracker.validate(spark, f, Schemas.raw.fieldNames.toSeq)))
+    spark.sparkContext.setJobDescription("files")
+    val checked = FileTracker.arrivals(spark, landing, day)
+    if (checked.isEmpty) throw new IllegalArgumentException(s"no input files for $day in $landing/{${Sources.all.map(_.prefix).mkString(",")}}")
     val loaded = spark.table(s"$cat.ops.file_log").filter($"status" === "LOADED").select("file_sha256", "file_name").as[(String, String)].collect().toMap
     val decisions = FileTracker.decide(checked, loaded)
     val toLoad = decisions.filter(_.status == "LOADED")

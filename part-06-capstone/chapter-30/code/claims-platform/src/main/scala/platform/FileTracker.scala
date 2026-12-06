@@ -1,8 +1,7 @@
 package platform
 
-import java.security.MessageDigest
-import org.apache.hadoop.fs.{FileSystem, Path}
 import org.apache.spark.sql.SparkSession
+import org.apache.spark.sql.functions._
 
 /** A file that arrived in landing, with what we know about it before reading a single row. */
 final case class Arrived(path: String, name: String, size: Long, modifiedMs: Long, source: Source, day: String)
@@ -12,42 +11,36 @@ final case class Arrived(path: String, name: String, size: Long, modifiedMs: Lon
 final case class FileDecision(file: Arrived, sha256: String, status: String, reason: String)
 
 object FileTracker {
-  /** Every file in landing that belongs to `day`, for every source. */
-  def arrivals(spark: SparkSession, landing: String, day: String, sources: Seq[Source] = Sources.all): Seq[Arrived] =
+  /** Every file in landing that belongs to `day`, for every source, with its SHA-256 and the validation result.
+    * Through Spark's binaryFile reader, NOT the Hadoop FileSystem API: on a Unity Catalog cluster only Spark's readers
+    * receive the external location's credentials (the first cloud run failed on exactly this). One Spark job per source;
+    * hashing and validation run on the executors, next to the bytes. */
+  def arrivals(spark: SparkSession, landing: String, day: String, sources: Seq[Source] = Sources.all, expected: Seq[String] = cloud.Schemas.raw.fieldNames.toSeq): Seq[(Arrived, String, Option[String])] =
     sources.flatMap { s =>
-      val dir = new Path(s"$landing/${s.prefix}")
-      val fs = dir.getFileSystem(spark.sparkContext.hadoopConfiguration)
-      if (!fs.exists(dir)) Nil
-      else fs.listStatus(dir).toSeq.filter(_.isFile).flatMap { st =>
-        val n = st.getPath.getName
-        s.dayOf(n).filter(_ == day).map(d => Arrived(st.getPath.toString, n, st.getLen, st.getModificationTime, s, d))
+      val files = try spark.read.format("binaryFile").load(s"$landing/${s.prefix}") catch { case e: org.apache.spark.sql.AnalysisException if e.getMessage.contains("PATH_NOT_FOUND") => null }
+      if (files == null) Nil else {
+        val check = udf((name: String, len: Long, bytes: Array[Byte]) => validateBytes(name, s.format, len, bytes, expected).orNull)
+        val dayOf = udf((name: String) => s.dayOf(name).orNull)
+        files.withColumn("name", element_at(split(col("path"), "/"), -1)).withColumn("day", dayOf(col("name"))).filter(col("day") === day)
+          .select(col("path"), col("name"), col("length"), col("modificationTime"), sha2(col("content"), 256).as("sha"), check(col("name"), col("length"), col("content")).as("invalid"))
+          .collect().toSeq.map(r => (Arrived(r.getString(0), r.getString(1), r.getLong(2), r.getTimestamp(3).getTime, s, day), r.getString(4), Option(r.getString(5))))
       }
-    }.sortBy(_.name)
+    }.sortBy(_._1.name)
 
-  /** SHA-256 of the file's bytes: the file's fingerprint, whatever its name. */
-  def sha256(spark: SparkSession, path: String): String = {
-    val p = new Path(path); val in = p.getFileSystem(spark.sparkContext.hadoopConfiguration).open(p)
-    try {
-      val md = MessageDigest.getInstance("SHA-256"); val buf = new Array[Byte](1 << 20); var n = in.read(buf)
-      while (n > 0) { md.update(buf, 0, n); n = in.read(buf) }
-      md.digest().map("%02x".format(_)).mkString
-    } finally in.close()
-  }
-
-  /** Checks a file before it is read: not empty; readable (a truncated .gz fails here); CSV header = the contract. */
-  def validate(spark: SparkSession, a: Arrived, expected: Seq[String]): Option[String] =
-    if (a.size == 0) Some("empty file")
+  /** Checks a file's bytes before rows are read: not empty; readable to the end (a cut-off .gz fails here); a CSV header
+    * equal to the contract; a first JSON record with the contract's fields. */
+  def validateBytes(name: String, format: String, len: Long, bytes: Array[Byte], expected: Seq[String]): Option[String] =
+    if (len == 0) Some("empty file")
     else try {
-      val p = new Path(a.path); val conf = spark.sparkContext.hadoopConfiguration
-      val raw = p.getFileSystem(conf).open(p)
-      val in = if (a.name.endsWith(".gz")) new java.util.zip.GZIPInputStream(raw) else raw
+      val raw = new java.io.ByteArrayInputStream(bytes)
+      val in = if (name.endsWith(".gz")) new java.util.zip.GZIPInputStream(raw) else raw
       val r = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"))
       try {
         val first = r.readLine()
-        var lines = 0L; while (r.readLine() != null) lines += 1          // reading to the end proves the whole file decompresses
+        while (r.readLine() != null) {}                               // reading to the end proves the whole file decompresses
         if (first == null) Some("no lines")
-        else if (a.source.format == "csv" && first.split(",").map(_.trim).toSeq != expected) Some(s"header is not the contract: $first")
-        else if (a.source.format == "json" && !expected.forall(c => first.contains("\"" + c + "\""))) Some("first record lacks contract fields")
+        else if (format == "csv" && first.split(",").map(_.trim).toSeq != expected) Some(s"header is not the contract: $first")
+        else if (format == "json" && !expected.forall(c => first.contains("\"" + c + "\""))) Some("first record lacks contract fields")
         else None
       } finally r.close()
     } catch { case e: java.io.IOException => Some(s"unreadable: ${e.getClass.getSimpleName}: ${e.getMessage}") }

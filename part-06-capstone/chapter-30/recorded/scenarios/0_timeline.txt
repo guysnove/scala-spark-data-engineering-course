@@ -1,0 +1,5 @@
+2026-12-06T21:11:32Z landed: claims/claims_2026-11-06.csv.gz (4789276 bytes, sha256 460ecc6d8c88ae2b…)
+2026-12-06T21:11:33Z landed: portal/portal_2026-11-06.jsonl (320205 bytes, sha256 53fd96acccce7d9f…)
+2026-12-06T21:19:48Z run A: claims-daily-dev day 2026-11-06 (run 185200339744241)
+2026-12-06T21:30:34Z run A failed: ingest's cluster refused (AZURE_QUOTA_EXCEEDED: regional cores limit 4, in use 4 by QA's deployment run); enrollment succeeded on its retry; monitor: freshness CRITICAL
+2026-12-06T21:30:35Z repair of run A (repair 1098952624653440): rerun_all_failed_tasks, job_parameters day=2026-11-06

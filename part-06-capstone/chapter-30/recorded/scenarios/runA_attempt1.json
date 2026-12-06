@@ -1,0 +1,393 @@
+{
+  "cleanup_duration": 0,
+  "creator_user_name": "30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e",
+  "end_time": 1796592557294,
+  "execution_duration": 0,
+  "job_clusters": [
+    {
+      "job_cluster_key": "single_node",
+      "new_cluster": {
+        "azure_attributes": {
+          "availability": "ON_DEMAND_AZURE"
+        },
+        "cluster_log_conf": {
+          "volumes": {
+            "destination": "/Volumes/claims_dev/ops/logs"
+          }
+        },
+        "custom_tags": {
+          "ResourceClass": "SingleNode",
+          "cost_center": "claims-platform",
+          "course": "scala-spark",
+          "environment": "dev"
+        },
+        "data_security_mode": "SINGLE_USER",
+        "enable_elastic_disk": true,
+        "node_type_id": "Standard_D4ds_v5",
+        "num_workers": 0,
+        "policy_id": "00119F831ADD386B",
+        "single_user_name": "30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e",
+        "spark_conf": {
+          "spark.claims.sql.password": "{{secrets/claims/sql-password}}",
+          "spark.databricks.cluster.profile": "singleNode",
+          "spark.master": "local[*, 4]",
+          "spark.sql.shuffle.partitions": "8"
+        },
+        "spark_version": "18.x-scala2.13"
+      }
+    }
+  ],
+  "job_id": 1022657617208331,
+  "job_parameters": [
+    {
+      "default": "",
+      "name": "day",
+      "value": "2026-11-06"
+    }
+  ],
+  "job_run_id": 185200339744241,
+  "number_in_job": 185200339744241,
+  "original_attempt_run_id": 185200339744241,
+  "repair_history": [
+    {
+      "end_time": 1796592557294,
+      "start_time": 1796591988068,
+      "state": {
+        "life_cycle_state": "INTERNAL_ERROR",
+        "result_state": "FAILED",
+        "state_message": "Task ingest failed with message: Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22 ...\n***WARNING: message truncated. Skipped 102 bytes of output**\n\n",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "RUN_EXECUTION_ERROR",
+          "message": "Task ingest failed with message: Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22 ...\n***WARNING: message truncated. Skipped 102 bytes of output**\n\n",
+          "type": "CLIENT_ERROR"
+        }
+      },
+      "task_run_ids": [
+        784768304442646,
+        237659926887449,
+        372559728727604,
+        909436146187426,
+        1024860766707600
+      ],
+      "type": "ORIGINAL"
+    }
+  ],
+  "run_duration": 569226,
+  "run_id": 185200339744241,
+  "run_name": "claims-daily-dev",
+  "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/185200339744241",
+  "run_type": "JOB_RUN",
+  "setup_duration": 0,
+  "start_time": 1796591988068,
+  "state": {
+    "life_cycle_state": "INTERNAL_ERROR",
+    "result_state": "FAILED",
+    "state_message": "Task ingest failed with message: Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22 ...\n***WARNING: message truncated. Skipped 102 bytes of output**\n\n",
+    "user_cancelled_or_timedout": false
+  },
+  "status": {
+    "state": "TERMINATED",
+    "termination_details": {
+      "code": "RUN_EXECUTION_ERROR",
+      "message": "Task ingest failed with message: Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22 ...\n***WARNING: message truncated. Skipped 102 bytes of output**\n\n",
+      "type": "CLIENT_ERROR"
+    }
+  },
+  "tasks": [
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-211949-wg1g7yyj"
+      },
+      "end_time": 1796592159907,
+      "execution_duration": 0,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.0.jar"
+        }
+      ],
+      "run_id": 784768304442646,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/784768304442646",
+      "setup_duration": 171000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Ingest",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--landing=abfss://landing@stscalacourse1a4668.dfs.core.windows.net",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796591988109,
+      "state": {
+        "life_cycle_state": "INTERNAL_ERROR",
+        "result_state": "FAILED",
+        "state_message": "Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22,%22providerId%22:%22Microsoft.Co ...\n***WARNING: message truncated. Skipped 1589 bytes of output**\n\n",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "RUN_EXECUTION_ERROR",
+          "message": "Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22,%22providerId%22:%22Microsoft.Co ...\n***WARNING: message truncated. Skipped 1589 bytes of output**\n\n",
+          "type": "CLIENT_ERROR"
+        }
+      },
+      "task_key": "ingest"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "depends_on": [
+        {
+          "task_key": "silver"
+        },
+        {
+          "task_key": "enrollment"
+        }
+      ],
+      "end_time": 1796592532805,
+      "execution_duration": 0,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.0.jar"
+        }
+      ],
+      "run_id": 237659926887449,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/237659926887449",
+      "setup_duration": 0,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Gold",
+        "parameters": [
+          "--catalog=claims_dev"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796592532805,
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed.",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SKIPPED",
+          "message": "An upstream task failed.",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "gold"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "depends_on": [
+        {
+          "task_key": "ingest"
+        }
+      ],
+      "end_time": 1796592160189,
+      "execution_duration": 0,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.0.jar"
+        }
+      ],
+      "run_id": 372559728727604,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/372559728727604",
+      "setup_duration": 0,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "cloud.CloudPipeline",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--ingested=true",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796592160189,
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed.",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SKIPPED",
+          "message": "An upstream task failed.",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "silver"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-211949-wg1g7yyj"
+      },
+      "end_time": 1796592159966,
+      "execution_duration": 0,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.0.jar"
+        }
+      ],
+      "run_id": 909436146187426,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/909436146187426",
+      "setup_duration": 171000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Enrollment",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--day={{job.parameters.day}}",
+          "--server=sql-scala-course-1a4668-centralus",
+          "--database=claims",
+          "--user=claimsadmin",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796591988106,
+      "state": {
+        "life_cycle_state": "INTERNAL_ERROR",
+        "result_state": "FAILED",
+        "state_message": "Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22,%22providerId%22:%22Microsoft.Co ...\n***WARNING: message truncated. Skipped 1589 bytes of output**\n\n",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "RUN_EXECUTION_ERROR",
+          "message": "Cluster '1206-211949-wg1g7yyj' was terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION (CLIENT_ERROR). Parameters: databricks_error_message:The VM size you are specifying is not available. [details] QuotaExceeded: Operation could not be completed as it results in exceeding approved Total Regional Cores quota. Additional details - Deployment Model: Resource Manager, Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4, (Minimum) New Limit Required: 8. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%221a4668b0-372e-4339-9973-c8407a141bb8%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22eastus2%22,%22providerId%22:%22Microsoft.Co ...\n***WARNING: message truncated. Skipped 1589 bytes of output**\n\n",
+          "type": "CLIENT_ERROR"
+        }
+      },
+      "task_key": "enrollment"
+    },
+    {
+      "attempt_number": 1,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-212243-ogr8alzf",
+        "spark_context_id": "124241804963352851"
+      },
+      "end_time": 1796592532547,
+      "execution_duration": 108000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.0.jar"
+        }
+      ],
+      "run_id": 1052430470573604,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/1052430470573604",
+      "setup_duration": 262000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Enrollment",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--day={{job.parameters.day}}",
+          "--server=sql-scala-course-1a4668-centralus",
+          "--database=claims",
+          "--user=claimsadmin",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796592162071,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": "",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SUCCESS",
+          "message": "",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "enrollment"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-212243-ogr8alzf",
+        "spark_context_id": "124241804963352851"
+      },
+      "depends_on": [
+        {
+          "task_key": "gold"
+        }
+      ],
+      "end_time": 1796592556899,
+      "execution_duration": 22000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.0.jar"
+        }
+      ],
+      "run_id": 1024860766707600,
+      "run_if": "ALL_DONE",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/1024860766707600",
+      "setup_duration": 1000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "obs.Monitor",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796592532902,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "FAILED",
+        "state_message": "Workload failed, see run output for details",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "RUN_EXECUTION_ERROR",
+          "message": "Workload failed, see run output for details",
+          "type": "CLIENT_ERROR"
+        }
+      },
+      "task_key": "monitor"
+    }
+  ],
+  "trigger": "ONE_TIME"
+}

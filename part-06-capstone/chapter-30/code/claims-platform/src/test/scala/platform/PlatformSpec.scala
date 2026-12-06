@@ -16,12 +16,20 @@ class FileTrackerSpec extends SparkTestSuite {
     assert(portal.dayOf("portal_2026-11-06.jsonl").contains("2026-11-06")); assert(claims.dayOf("notes.txt").isEmpty)
   }
   test("validation: a good gzip file passes; empty, wrong header and cut-off gzip are rejected, with the reason") {
-    val d = tempDir("landing"); val ok = gz(s"$header\nC1,1,M00001,2026-10-01,10.00,PAID,2026-11-06 10:00:00\n")
-    val v = (p: String) => FileTracker.validate(spark, arrived(p, claims), Schemas.raw.fieldNames.toSeq)
-    assert(v(file(d, "claims_2026-11-06.csv.gz", ok)).isEmpty)
-    assert(v(file(d, "claims_2026-11-07.csv", Array[Byte]())).contains("empty file"))
-    assert(v(file(d, "claims_2026-11-08.csv", "id,amount\n1,2\n".getBytes)).exists(_.startsWith("header is not the contract")))
-    assert(v(file(d, "claims_2026-11-09.csv.gz", ok.take(ok.length / 2))).exists(_.startsWith("unreadable: EOFException")))
+    val ok = gz(s"$header\nC1,1,M00001,2026-10-01,10.00,PAID,2026-11-06 10:00:00\n"); val exp = Schemas.raw.fieldNames.toSeq
+    val v = (n: String, b: Array[Byte]) => FileTracker.validateBytes(n, "csv", b.length, b, exp)
+    assert(v("claims_2026-11-06.csv.gz", ok).isEmpty)
+    assert(v("claims_2026-11-07.csv", Array[Byte]()).contains("empty file"))
+    assert(v("claims_2026-11-08.csv", "id,amount\n1,2\n".getBytes).exists(_.startsWith("header is not the contract")))
+    assert(v("claims_2026-11-09.csv.gz", ok.take(ok.length / 2)).exists(_.startsWith("unreadable: EOFException")))
+  }
+  test("arrivals: files of the day, through Spark's binaryFile reader, with SHA-256 and the validation result") {
+    val d = tempDir("landing"); java.nio.file.Files.createDirectories(Paths.get(d, "claims"))
+    file(s"$d/claims", "claims_2026-11-06.csv", s"$header\nC1,1,M00001,2026-10-01,10.00,PAID,2026-11-06 10:00:00\n".getBytes)
+    file(s"$d/claims", "claims_2026-11-07.csv", "abc".getBytes); file(s"$d/claims", "readme.txt", "x".getBytes)
+    val got = FileTracker.arrivals(spark, "file:" + d, "2026-11-06")
+    assert(got.map(_._1.name) == Seq("claims_2026-11-06.csv")); assert(got.head._3.isEmpty); assert(got.head._2.length == 64)
+    assert(FileTracker.arrivals(spark, "file:" + d, "2026-11-07").head._3.exists(_.startsWith("header is not the contract")))
   }
   test("the same bytes under another name are a duplicate; the same file again is a re-run; a rejected file stays rejected") {
     val a = Arrived("p/a", "claims_2026-11-06.csv.gz", 1, 0, claims, "2026-11-06"); val b = a.copy(name = "claims_2026-11-06_resend.csv.gz")
@@ -39,8 +47,8 @@ class FileTrackerSpec extends SparkTestSuite {
     assert(df.select("claim_id", "source_system").collect().map(r => r.getString(0) -> r.getString(1)).toSet == Set("C1" -> "clearinghouse", "C2" -> "provider-portal"))
   }
   test("the fingerprint is the SHA-256 of the bytes") {
-    val p = file(tempDir("landing"), "claims_2026-11-06.csv", "abc".getBytes)
-    assert(FileTracker.sha256(spark, "file:" + p) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")   // FIPS 180-2 test vector
+    val d = tempDir("landing"); java.nio.file.Files.createDirectories(Paths.get(d, "claims")); file(s"$d/claims", "claims_2026-11-06.csv", "abc".getBytes)
+    assert(FileTracker.arrivals(spark, "file:" + d, "2026-11-06").head._2 == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")   // FIPS 180-2 test vector
   }
   test("the day must be a real date: missing, empty and impossible days fail before Spark starts") {
     assert(Day(Args.parse(Array("--day=2026-11-06"))) == "2026-11-06")

@@ -3,7 +3,7 @@
 // Spark is "provided": the cluster already has it, so it must NOT be packaged into the JAR.
 ThisBuild / scalaVersion := "2.13.16"
 ThisBuild / organization := "course"
-ThisBuild / version      := "2.0.0"   // 1.3.0 was deployed once (Chapter 28) and rolled back: a version number is never reused
+ThisBuild / version      := "2.0.1"   // 1.3.0 was deployed once (Chapter 28) and rolled back: a version number is never reused
 
 val sparkVersion = "4.1.0"   // = Databricks Runtime 18 LTS. Locally the course uses 4.2.1; the cluster decides.
 
