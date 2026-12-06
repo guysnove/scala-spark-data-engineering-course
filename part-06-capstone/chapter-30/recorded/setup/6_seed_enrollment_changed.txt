@@ -1,0 +1,3 @@
+seed-enrollment-changed: run 47086419377557
+SUCCESS setup 81 s, run 54 s
+{"ts":"2026-12-06T22:15:13.360190593Z","level":"INFO","component":"pipeline","event":"seed_enrollment","state":"changed","rows":20000,"effective_2026_11_07":399}

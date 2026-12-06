@@ -1,0 +1,43 @@
+$ -- 1. new files: what the platform decided about each (ops.file_log)
+file_name                 system           size_bytes  status  rows    sha              
+------------------------  ---------------  ----------  ------  ------  -----------------
+claims_2026-11-06.csv.gz  clearinghouse    4789276     LOADED  300000  460ecc6d8c88ae2b…
+portal_2026-11-06.jsonl   provider-portal  320205      LOADED  2003    53fd96acccce7d9f…
+(2 rows)
+
+$ -- 1. bronze: rows per source system, with lineage
+source_system    source_file               rows  
+---------------  ------------------------  ------
+clearinghouse    claims_2026-11-06.csv.gz  300000
+provider-portal  portal_2026-11-06.jsonl   2003  
+(2 rows)
+
+$ -- 2. the invalid record C90000001: quarantined, with the reason
+claim_id   amount   issues          source_file            
+---------  -------  --------------  -----------------------
+C90000001  -150.00  ["bad amount"]  portal_2026-11-06.jsonl
+(1 row)
+
+$ -- 4. the updated claim C00000123: silver holds the latest version; history keeps both
+claim_id   version  amount  status  updated_at                source_file            
+---------  -------  ------  ------  ------------------------  -----------------------
+C00000123  9        777.77  PAID    2026-11-06T10:00:00.000Z  portal_2026-11-06.jsonl
+(1 row)
+claim_id   version  amount   status  load_day    source_file            
+---------  -------  -------  ------  ----------  -----------------------
+C00000123  1        1140.86  PAID    2026-11-01  claims_2026-11-01.csv  
+C00000123  9        777.77   PAID    2026-11-06  portal_2026-11-06.jsonl
+(2 rows)
+
+$ -- 5. the late-arriving claim C90000002 (care on 2026-08-15, sent 2026-11-06): in silver, and counted in August
+claim_id   service_date  amount   status  source_file            
+---------  ------------  -------  ------  -----------------------
+C90000002  2026-08-15    4321.00  PAID    portal_2026-11-06.jsonl
+(1 row)
+load_day    rows_read  late_arriving  median_lag_days  quarantined  files_loaded  duplicates  rejected  quarantine_pct
+----------  ---------  -------------  ---------------  -----------  ------------  ----------  --------  --------------
+2026-11-01  300000     60041          38               2926         0             0           0         0.98          
+2026-11-02  300000     59854          38               2937         0             0           0         0.98          
+2026-11-03  300000     59638          38               3005         0             0           0         1.0           
+2026-11-06  302003     59888          38               2923         2             0           0         0.97          
+(4 rows)

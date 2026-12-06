@@ -1,0 +1,41 @@
+$ -- 7. after the repair: day 7 files and checks
+logged_at                 file_name                 status    rows    reason                                                      
+------------------------  ------------------------  --------  ------  ------------------------------------------------------------
+2026-12-06T22:11:16.126Z  claims_2026-11-07.csv.gz  REJECTED  0       unreadable: EOFException: Unexpected end of ZLIB input strea
+2026-12-06T22:19:02.229Z  claims_2026-11-07.csv.gz  LOADED    300000                                                              
+(2 rows)
+<claude-code-hint v="1" type="plugin" value="databricks@claude-plugins-official" />
+check_name        status  observed                       
+----------------  ------  -------------------------------
+duration          OK      36.0 s                         
+freshness         OK      latest day loaded: 2026-11-07  
+mean_amount       OK      $1,250.32                      
+quarantine_rate   OK      1.0%                           
+reconciliation    OK      296962 valid + 3038 quarantined
+silver_vs_bronze  OK      $1,250.30 in silver            
+volume            OK      300,000 rows                   
+(7 rows)
+
+$ -- history: plan changes kept as SCD type 2 (silver.member_plans)
+is_current  open_ended  rows 
+----------  ----------  -----
+false       false       399  
+true        true        20000
+(2 rows)
+$ -- one member who moved plan: M00032
+member_id  plan                valid_from  valid_to    is_current
+---------  ------------------  ----------  ----------  ----------
+M00032     MEDICAID            2026-01-01  2026-11-06  false     
+M00032     MEDICARE_ADVANTAGE  2026-11-07  9999-12-31  true      
+(2 rows)
+
+$ -- point in time: paid by plan, by the plan valid on each service date (gold.paid_by_plan_month)
+month    plan                claims  paid       
+-------  ------------------  ------  -----------
+2026-08  COMMERCIAL          88642   55066384.14
+2026-08  MEDICAID            44852   27843053.64
+2026-08  MEDICARE_ADVANTAGE  45472   28437827.05
+2026-11  COMMERCIAL          25337   15813964.38
+2026-11  MEDICAID            12763   8193300.84 
+2026-11  MEDICARE_ADVANTAGE  12716   7870189.99 
+(6 rows)

@@ -3,3 +3,15 @@
 2026-12-06T21:19:48Z run A: claims-daily-dev day 2026-11-06 (run 185200339744241)
 2026-12-06T21:30:34Z run A failed: ingest's cluster refused (AZURE_QUOTA_EXCEEDED: regional cores limit 4, in use 4 by QA's deployment run); enrollment succeeded on its retry; monitor: freshness CRITICAL
 2026-12-06T21:30:35Z repair of run A (repair 1098952624653440): rerun_all_failed_tasks, job_parameters day=2026-11-06
+2026-12-06T21:57:32Z repair 1 of run A also failed: ingest could not open the storage account (the Hadoop FileSystem API gets no Unity Catalog credentials); fixed in 2.0.1 (binaryFile reader), deployed by CI to dev and QA
+2026-12-06T21:57:35Z repair 2 of run A (repair 960646172907046) on 2.0.1: rerun_all_failed_tasks, day=2026-11-06
+2026-12-06T22:03:18Z landed: claims/claims_2026-11-06_resend.csv.gz (the same bytes as claims_2026-11-06.csv.gz, re-sent by the clearinghouse)
+2026-12-06T22:03:19Z run B: day 2026-11-06 again, after the re-send (run 644904207597379)
+2026-12-06T22:08:31Z landed: claims/claims_2026-11-07.csv.gz (2394638 bytes: the transfer was cut off half-way)
+2026-12-06T22:08:33Z run C: day 2026-11-07 (run 997105891371250)
+2026-12-06T22:12:25Z run C FAILED: the cut-off file was rejected by validation; monitor: freshness CRITICAL
+2026-12-06T22:15:59Z enrollment system: 2% of members moved plan, effective 2026-11-07
+2026-12-06T22:16:06Z landed: claims/claims_2026-11-07.csv.gz re-sent complete (4789851 bytes)
+2026-12-06T22:16:08Z repair of run C (repair 154921832155264): rerun enrollment + ingest and every task after them, day=2026-11-07
+2026-12-06T22:21:35Z run D: full reprocessing request, claims-reprocess-dev (job 132782293880838, run 973762442170949)
+2026-12-06T22:27:44Z run D SUCCESS: silver and gold rebuilt from bronze; every total the same as before

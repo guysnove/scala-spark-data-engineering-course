@@ -1,0 +1,318 @@
+{
+  "cleanup_duration": 0,
+  "creator_user_name": "30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e",
+  "end_time": 1796595110518,
+  "execution_duration": 0,
+  "job_clusters": [
+    {
+      "job_cluster_key": "single_node",
+      "new_cluster": {
+        "azure_attributes": {
+          "availability": "ON_DEMAND_AZURE"
+        },
+        "cluster_log_conf": {
+          "volumes": {
+            "destination": "/Volumes/claims_dev/ops/logs"
+          }
+        },
+        "custom_tags": {
+          "ResourceClass": "SingleNode",
+          "cost_center": "claims-platform",
+          "course": "scala-spark",
+          "environment": "dev"
+        },
+        "data_security_mode": "SINGLE_USER",
+        "enable_elastic_disk": true,
+        "node_type_id": "Standard_D4ds_v5",
+        "num_workers": 0,
+        "policy_id": "00119F831ADD386B",
+        "single_user_name": "30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e",
+        "spark_conf": {
+          "spark.claims.sql.password": "{{secrets/claims/sql-password}}",
+          "spark.databricks.cluster.profile": "singleNode",
+          "spark.master": "local[*, 4]",
+          "spark.sql.shuffle.partitions": "8"
+        },
+        "spark_version": "18.x-scala2.13"
+      }
+    }
+  ],
+  "job_id": 1022657617208331,
+  "job_parameters": [
+    {
+      "default": "",
+      "name": "day",
+      "value": "2026-11-07"
+    }
+  ],
+  "job_run_id": 997105891371250,
+  "number_in_job": 997105891371250,
+  "original_attempt_run_id": 997105891371250,
+  "run_duration": 197347,
+  "run_id": 997105891371250,
+  "run_name": "claims-daily-dev",
+  "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/997105891371250",
+  "run_type": "JOB_RUN",
+  "setup_duration": 0,
+  "start_time": 1796594913171,
+  "state": {
+    "life_cycle_state": "INTERNAL_ERROR",
+    "result_state": "FAILED",
+    "state_message": "Task ingest failed with message: Workload failed, see run output for details.",
+    "user_cancelled_or_timedout": false
+  },
+  "status": {
+    "state": "TERMINATED",
+    "termination_details": {
+      "code": "RUN_EXECUTION_ERROR",
+      "message": "Task ingest failed with message: Workload failed, see run output for details.",
+      "type": "CLIENT_ERROR"
+    }
+  },
+  "tasks": [
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-220834-a37sakrv",
+        "spark_context_id": "9194784834526911126"
+      },
+      "end_time": 1796595078998,
+      "execution_duration": 54000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.1.jar"
+        }
+      ],
+      "run_id": 100363893598643,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/100363893598643",
+      "setup_duration": 111000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Ingest",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--landing=abfss://landing@stscalacourse1a4668.dfs.core.windows.net",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796594913224,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "FAILED",
+        "state_message": "Workload failed, see run output for details",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "RUN_EXECUTION_ERROR",
+          "message": "Workload failed, see run output for details",
+          "type": "CLIENT_ERROR"
+        }
+      },
+      "task_key": "ingest"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "depends_on": [
+        {
+          "task_key": "silver"
+        },
+        {
+          "task_key": "enrollment"
+        }
+      ],
+      "end_time": 1796595088473,
+      "execution_duration": 0,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.1.jar"
+        }
+      ],
+      "run_id": 524155577974970,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/524155577974970",
+      "setup_duration": 0,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Gold",
+        "parameters": [
+          "--catalog=claims_dev"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796595088473,
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed.",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SKIPPED",
+          "message": "An upstream task failed.",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "gold"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "depends_on": [
+        {
+          "task_key": "ingest"
+        }
+      ],
+      "end_time": 1796595079585,
+      "execution_duration": 0,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.1.jar"
+        }
+      ],
+      "run_id": 982415977002154,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/982415977002154",
+      "setup_duration": 0,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "cloud.CloudPipeline",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--ingested=true",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796595079585,
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed.",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SKIPPED",
+          "message": "An upstream task failed.",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "silver"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-220834-a37sakrv",
+        "spark_context_id": "9194784834526911126"
+      },
+      "end_time": 1796595088244,
+      "execution_duration": 63000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.1.jar"
+        }
+      ],
+      "run_id": 341814160850163,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/341814160850163",
+      "setup_duration": 111000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "platform.Enrollment",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--day={{job.parameters.day}}",
+          "--server=sql-scala-course-1a4668-centralus",
+          "--database=claims",
+          "--user=claimsadmin",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796594913218,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": "",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SUCCESS",
+          "message": "",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "enrollment"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-220834-a37sakrv",
+        "spark_context_id": "9194784834526911126"
+      },
+      "depends_on": [
+        {
+          "task_key": "gold"
+        }
+      ],
+      "end_time": 1796595110129,
+      "execution_duration": 20000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-2.0.1.jar"
+        }
+      ],
+      "run_id": 1082536259627166,
+      "run_if": "ALL_DONE",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/1082536259627166",
+      "setup_duration": 1000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "obs.Monitor",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796595088567,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "FAILED",
+        "state_message": "Workload failed, see run output for details",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "RUN_EXECUTION_ERROR",
+          "message": "Workload failed, see run output for details",
+          "type": "CLIENT_ERROR"
+        }
+      },
+      "task_key": "monitor"
+    }
+  ],
+  "trigger": "ONE_TIME"
+}

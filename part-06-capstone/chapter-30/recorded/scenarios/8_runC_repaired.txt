@@ -1,0 +1,11 @@
+run 997105891371250 claims-daily-dev SUCCESS
+  enrollment  attempt 0  22:08:33-22:11:28  setup 111s run 63s  SUCCESS
+  ingest      attempt 0  22:08:33-22:11:18  setup 111s run 54s  FAILED
+  silver      attempt 0  22:11:19-22:11:19  setup 0s run 0s  UPSTREAM_FAILED
+  gold        attempt 0  22:11:28-22:11:28  setup 0s run 0s  UPSTREAM_FAILED
+  monitor     attempt 0  22:11:28-22:11:50  setup 1s run 20s  FAILED
+  ingest      attempt 1  22:16:07-22:19:05  setup 111s run 66s  SUCCESS
+  enrollment  attempt 1  22:16:07-22:19:15  setup 111s run 76s  SUCCESS
+  silver      attempt 1  22:19:05-22:19:54  setup 1s run 47s  SUCCESS
+  gold        attempt 1  22:19:54-22:20:19  setup 1s run 23s  SUCCESS
+  monitor     attempt 1  22:20:19-22:20:34  setup 1s run 13s  SUCCESS

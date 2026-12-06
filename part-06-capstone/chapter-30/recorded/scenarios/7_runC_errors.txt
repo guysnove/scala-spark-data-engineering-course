@@ -1,0 +1,6 @@
+task: IllegalStateException: 1 file(s) rejected for 2026-11-07: claims_2026-11-07.csv.gz (unreadable: EOFException: Unexpected end of ZLIB input stream)
+task: IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-07: freshness (latest day loaded: 2026-11-06; expected day 2026-11-07 loaded)
+file_name                 status    rows  reason                                                       
+------------------------  --------  ----  -------------------------------------------------------------
+claims_2026-11-07.csv.gz  REJECTED  0     unreadable: EOFException: Unexpected end of ZLIB input stream
+(1 row)

@@ -1,0 +1,15 @@
+$ -- 3. the files of 2026-11-06, every decision (ops.file_log)
+logged_at                 file_name                        status     rows    reason                                                
+------------------------  -------------------------------  ---------  ------  ------------------------------------------------------
+2026-12-06T22:00:24.113Z  claims_2026-11-06.csv.gz         LOADED     300000                                                        
+2026-12-06T22:00:24.113Z  portal_2026-11-06.jsonl          LOADED     2003                                                          
+2026-12-06T22:06:14.483Z  claims_2026-11-06.csv.gz         LOADED     300000                                                        
+2026-12-06T22:06:14.483Z  claims_2026-11-06_resend.csv.gz  DUPLICATE  0       same bytes as claims_2026-11-06.csv.gz, already loaded
+2026-12-06T22:06:14.483Z  portal_2026-11-06.jsonl          LOADED     2003                                                          
+(5 rows)
+
+$ -- 3. after: silver unchanged, bronze still one copy of the day
+silver_claims  silver_amount  bronze_day6
+-------------  -------------  -----------
+991624         1240153486.33  302003     
+(1 row)
