@@ -1,0 +1,7 @@
+2026-12-06 12:56–13:07 UTC, first push of the workflow (commit e7f32ad): build success; deploy-dev reported FAILURE (exit code 1).
+On Databricks the job run it started, 1016764533767545, succeeded, and the deployment checks pass when run on it:
+  job run result SUCCESS · version 1.2.0 · claims-platform-1.2.0.jar · 3 days · 0 unreconciled · 742290 silver · 68370 gold
+Cause: ci_deploy.sh copies its log to the volume in an EXIT trap. The folder logs/deployments didn't exist and `databricks fs cp`
+doesn't create folders, so the copy failed; under `set -e` the trap's failing command became the script's exit code.
+Reproduced: bash -c 'set -euo pipefail; f(){ rc=$?; (false) && echo x; }; trap f EXIT; true'  -> exit code 1
+Fix (commit 37a9fba): the trap creates the folder, turns off -e, and always exits with the deployment's own code.

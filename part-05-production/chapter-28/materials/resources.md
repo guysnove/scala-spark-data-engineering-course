@@ -1,0 +1,14 @@
+# Chapter 28 References
+- Databricks bundles (Declarative Automation Bundles): https://learn.microsoft.com/azure/databricks/dev-tools/bundles/
+- Bundle deployment modes (development, production): https://learn.microsoft.com/azure/databricks/dev-tools/bundles/deployment-modes
+- CI/CD with GitHub Actions on Azure Databricks: https://learn.microsoft.com/azure/databricks/dev-tools/ci-cd/github
+- OAuth machine-to-machine for service principals: https://learn.microsoft.com/azure/databricks/dev-tools/auth/oauth-m2m
+- Service principal roles (manager, user): https://learn.microsoft.com/azure/databricks/admin/users-groups/service-principals
+- Cluster policies: https://learn.microsoft.com/azure/databricks/admin/clusters/policies
+- Databricks Terraform provider: https://registry.terraform.io/providers/databricks/databricks/latest/docs
+- OpenTofu: https://opentofu.org/docs/ · Terraform: https://developer.hashicorp.com/terraform/docs
+- Terraform azurerm backend (state in Azure Storage): https://developer.hashicorp.com/terraform/language/backend/azurerm
+- GitHub Actions: environments, required reviewers, deployment tag rules: https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment
+- GitHub Actions security hardening (pin actions to SHAs, least-privilege GITHUB_TOKEN): https://docs.github.com/actions/security-guides/security-hardening-for-github-actions
+- Semantic Versioning: https://semver.org/
+- Case study: SEC press release 2013-222 (Knight Capital): https://www.sec.gov/news/press-release/2013-222 · SEC order, Exchange Act Release No. 70694 (16 Oct 2013)

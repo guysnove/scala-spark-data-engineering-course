@@ -1,0 +1,34 @@
+::group::validate (prod, 1.2.0)
+Name: claims-platform
+Target: prod
+Workspace:
+  Host: https://adb-7405605496451992.12.azuredatabricks.net
+  User: 9000130e-94a0-4fa9-af6d-779868d27cdd
+  Path: /Workspace/Users/9000130e-94a0-4fa9-af6d-779868d27cdd/.bundle/claims-platform/prod
+
+Validation OK!
+::endgroup::
+::group::plan
+create jobs.claims_pipeline
+
+Plan: 1 to add, 0 to change, 0 to delete, 0 unchanged
+::endgroup::
+::group::deploy
+Uploading target/claims-platform-1.2.0.jar...
+Uploading bundle files to /Workspace/Users/9000130e-94a0-4fa9-af6d-779868d27cdd/.bundle/claims-platform/prod/files...
+Created jobs.claims_pipeline
+Files: 18 uploaded, 0 deleted
+Resources: 1 created, 0 changed, 0 deleted, 0 unchanged
+::endgroup::
+== running job 982400150142391 (claims-platform-prod)
+run 95514407755333
+run 95514407755333: TERMINATED SUCCESS
+== deployment check: claims_prod, version 1.2.0, job run 95514407755333
+  ok    job run result                               SUCCESS
+  ok    job version tag                              1.2.0
+  ok    JAR the job runs                             claims-platform-1.2.0.jar
+  ok    days loaded by this run                      3
+  ok    days that don't reconcile                    0
+  ok    silver claims after day 3                    742290
+  ok    gold rows after day 3                        68370
+deployment check passed

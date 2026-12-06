@@ -1,0 +1,159 @@
+{
+ "sh": {
+  "rehearse1": {
+   "cmd": "ops/ci_deploy.sh dev 1.2.0   # rehearsal as claims-cicd-nonprod (5 Dec): the job run's state",
+   "out": "run 980234721079400: INTERNAL_ERROR FAILED\nTask probe failed with message: Unexpected user error while preparing the cluster for the job. Cause: PERMISSION_DENIED: You are not authorized to create clusters. Please contact your administrator. This caused all downstream tasks to get skipped.",
+   "code": 0,
+   "recorded": true
+  },
+  "rehearse2": {
+   "cmd": "ops/ci_deploy.sh dev 1.2.0   # rehearsal again, with the cluster policy (5 Dec)",
+   "out": "Name: claims-platform\nTarget: dev\nWorkspace:\n  Host: https://adb-7405605496451992.12.azuredatabricks.net\n  User: 30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e\n  Path: /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev\nFound 1 warning\nupdate jobs.claims_pipeline\nPlan: 0 to add, 1 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.2.0.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_pipeline\nFiles: 18 uploaded, 33 deleted\nResources: 0 created, 1 changed, 0 deleted, 0 unchanged\n== running job 25302219937969 (claims-platform-dev)\nrun 967335138473517\nrun 967335138473517: TERMINATED SUCCESS\n== deployment check: claims_dev, version 1.2.0, job run 967335138473517\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed\nexit 0",
+   "code": 0,
+   "recorded": true
+  },
+  "tofu1": {
+   "cmd": "tofu plan -var env=qa -out qa.tfplan   (5 Dec)",
+   "out": "  # databricks_catalog.env will be created\n  + resource \"databricks_catalog\" \"env\" {\n      + catalog_type                   = (known after apply)\n      + comment                        = \"Claims platform, qa environment (managed by OpenTofu: infra/tofu)\"\n      + name                           = \"claims_qa\"\n      + storage_root                   = \"abfss://lake@stscalacourse1a4668.dfs.core.windows.net/claims_qa\"\n  # databricks_schema.layer[\"bronze\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Claim records exactly as received\"\n      + name                           = \"bronze\"\n  # databricks_schema.layer[\"gold\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Aggregates for reporting\"\n      + name                           = \"gold\"\n  # databricks_schema.layer[\"ops\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Run logs, environment facts, scan results, artifacts and cluster logs\"\n      + name                           = \"ops\"\n  # databricks_schema.layer[\"silver\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Validated, deduplicated claims and members\"\n      + name                           = \"silver\"\n  # databricks_volume.ops[\"artifacts\"] will be created\n      + catalog_name = \"claims_qa\"\n      + comment      = \"Versioned JARs deployed by CI/CD\"\n      + name         = \"artifacts\"\n  # databricks_volume.ops[\"logs\"] will be created\n      + catalog_name = \"claims_qa\"\n      + comment      = \"Cluster logs delivered by Databricks\"\n      + name         = \"logs\"\nPlan: 7 to add, 0 to change, 0 to destroy.\n  + catalog = \"claims_qa\"",
+   "code": 0,
+   "recorded": true
+  },
+  "tofu2": {
+   "cmd": "tofu apply qa.tfplan   (5 Dec)",
+   "out": "databricks_catalog.env: Creation complete after 4s [id=claims_qa]\ndatabricks_schema.layer[\"silver\"]: Creation complete after 0s [id=claims_qa.silver]\ndatabricks_schema.layer[\"ops\"]: Creation complete after 0s [id=claims_qa.ops]\ndatabricks_schema.layer[\"gold\"]: Creation complete after 0s [id=claims_qa.gold]\ndatabricks_schema.layer[\"bronze\"]: Creation complete after 0s [id=claims_qa.bronze]\ndatabricks_volume.ops[\"artifacts\"]: Creation complete after 1s [id=claims_qa.ops.artifacts]\ndatabricks_volume.ops[\"logs\"]: Creation complete after 1s [id=claims_qa.ops.logs]\nApply complete! Resources: 7 added, 0 changed, 0 destroyed.",
+   "code": 0,
+   "recorded": true
+  },
+  "ci1": {
+   "cmd": "GitHub check runs for commit e7f32ad (first push of the workflow)",
+   "out": "deploy-qa  completed  skipped  2026-12-06T13:07:29Z -> 2026-12-06T13:07:29Z\ndeploy-prod  completed  skipped  2026-12-06T12:56:34Z -> 2026-12-06T12:56:33Z\nvalidate  completed  skipped  2026-12-06T12:56:34Z -> 2026-12-06T12:56:33Z\ndeploy-dev  completed  failure  2026-12-06T12:56:36Z -> 2026-12-06T13:07:29Z\nbuild  completed  success  2026-12-06T12:55:15Z -> 2026-12-06T12:56:33Z",
+   "code": 0,
+   "recorded": true
+  },
+  "ci_event0": {
+   "cmd": "what happened",
+   "out": "2026-12-06 12:56\u201313:07 UTC, first push of the workflow (commit e7f32ad): build success; deploy-dev reported FAILURE (exit code 1).\nOn Databricks the job run it started, 1016764533767545, succeeded, and the deployment checks pass when run on it:\n  job run result SUCCESS \u00b7 version 1.2.0 \u00b7 claims-platform-1.2.0.jar \u00b7 3 days \u00b7 0 unreconciled \u00b7 742290 silver \u00b7 68370 gold\nCause: ci_deploy.sh copies its log to the volume in an EXIT trap. The folder logs/deployments didn't exist and `databricks fs cp`\ndoesn't create folders, so the copy failed; under `set -e` the trap's failing command became the script's exit code.\nReproduced: bash -c 'set -euo pipefail; f(){ rc=$?; (false) && echo x; }; trap f EXIT; true'  -> exit code 1\nFix (commit 37a9fba): the trap creates the folder, turns off -e, and always exits with the deployment's own code.",
+   "code": 0,
+   "recorded": true
+  },
+  "ci2": {
+   "cmd": "GitHub check runs for commit 37a9fba (the fix)",
+   "out": "deploy-qa  completed  success  2026-12-06T13:21:00Z -> 2026-12-06T13:26:30Z\nvalidate  completed  skipped  2026-12-06T13:10:22Z -> 2026-12-06T13:10:21Z\ndeploy-prod  completed  skipped  2026-12-06T13:10:22Z -> 2026-12-06T13:10:21Z\ndeploy-dev  completed  success  2026-12-06T13:10:23Z -> 2026-12-06T13:20:58Z\nbuild  completed  success  2026-12-06T13:09:25Z -> 2026-12-06T13:10:21Z",
+   "code": 0,
+   "recorded": true
+  },
+  "devlog": {
+   "cmd": "databricks fs cat /Volumes/claims_dev/ops/logs/deployments/20261206T132055Z-v1.2.0-github-47653303405-exit0.log",
+   "out": "Name: claims-platform\nTarget: dev\nWorkspace:\n  Host: https://adb-7405605496451992.12.azuredatabricks.net\n  User: 30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e\n  Path: /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev\nValidation OK!\nupdate jobs.claims_pipeline\nPlan: 0 to add, 1 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.2.0.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_pipeline\nFiles: 18 uploaded, 0 deleted\nResources: 0 created, 1 changed, 0 deleted, 0 unchanged\n== running job 25302219937969 (claims-platform-dev)\nrun 670072889844459\nrun 670072889844459: TERMINATED SUCCESS\n== deployment check: claims_dev, version 1.2.0, job run 670072889844459\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed",
+   "code": 0,
+   "recorded": true
+  },
+  "ev_secret": {
+   "cmd": "6 Dec, Databricks: generating the CI identities' secrets",
+   "out": "2026-12-06 ~12:40 UTC (07:40 local): the learner, a workspace admin, opened Settings > Identity and access > Service principals >\nclaims-cicd-nonprod > Secrets and was told they had no access to the service principal's secrets.\nCause: the service principals were created by the course's deploy identity, which Databricks made their only manager:\n\n$ databricks api get \"/api/2.0/preview/accounts/access-control/rule-sets?name=accounts/<account>/servicePrincipals/30b2a00f-\u2026/ruleSets/default&etag=\"\n  \"grant_rules\": [ { \"principals\": [\"servicePrincipals/3e53c245-017b-45d5-9b1e-14738b967871\"], \"role\": \"roles/servicePrincipal.manager\" } ]\n\nFix: the deploy identity (a manager) added the learner as manager of both CI/CD identities:\n$ databricks api put /api/2.0/preview/accounts/access-control/rule-sets   (claims-cicd-nonprod, claims-cicd-prod)\n  roles/servicePrincipal.manager: servicePrincipals/3e53c245-\u2026 (deploy identity), users/<the learner>\nAfter that, Generate secret worked (scope chosen: all-apis; lifetime: 30 days).",
+   "code": 0,
+   "recorded": true
+  },
+  "ev_reject": {
+   "cmd": "6 Dec, GitHub: the first release",
+   "out": "2026-12-06 13:36 UTC: release v1.2.0 published (tag on commit 37a9fba). Workflow run: build succeeded; deploy-prod failed in 1 second.\nGitHub check-run annotations for deploy-prod:\n  Tag \"v1.2.0\" is not allowed to deploy to prod due to environment protection rules.\n  The deployment was rejected or didn't satisfy other protection rules.\nCause: the prod environment's \"Deployment branches and tags\" rule v* had been added as a branch rule (the dialog's default ref type).\nFix (learner, in repo Settings > Environments > prod): rule re-added with Ref type: Tag, pattern v*; \"Re-run failed jobs\".\n13:39:51 deploy-prod started after the learner approved it (required reviewer); 13:50:47 completed: success.",
+   "code": 0,
+   "recorded": true
+  },
+  "prodlog": {
+   "cmd": "databricks fs cat /Volumes/claims_prod/ops/logs/deployments/20261206T135042Z-v1.2.0-github-47655877255-exit0.log",
+   "out": "Name: claims-platform\nTarget: prod\nWorkspace:\n  Host: https://adb-7405605496451992.12.azuredatabricks.net\n  User: 9000130e-94a0-4fa9-af6d-779868d27cdd\n  Path: /Workspace/Users/9000130e-94a0-4fa9-af6d-779868d27cdd/.bundle/claims-platform/prod\nValidation OK!\ncreate jobs.claims_pipeline\nPlan: 1 to add, 0 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.2.0.jar...\nUploading bundle files to /Workspace/Users/9000130e-94a0-4fa9-af6d-779868d27cdd/.bundle/claims-platform/prod/files...\nCreated jobs.claims_pipeline\nFiles: 18 uploaded, 0 deleted\nResources: 1 created, 0 changed, 0 deleted, 0 unchanged\n== running job 982400150142391 (claims-platform-prod)\nrun 95514407755333\nrun 95514407755333: TERMINATED SUCCESS\n== deployment check: claims_prod, version 1.2.0, job run 95514407755333\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed",
+   "code": 0,
+   "recorded": true
+  },
+  "prodrun": {
+   "cmd": "python3 ops/record_run.py 95514407755333 recorded/runs   # the production run, as the Jobs API recorded it",
+   "out": "run 95514407755333  claims-platform-prod  2026-12-06 08:40:10 -> 08:49:59  SUCCESS\ntask     setup    run  result\nprobe     384 s   57 s  SUCCESS\nday_1       1 s   63 s  SUCCESS\nday_2       1 s   44 s  SUCCESS\nday_3       1 s   35 s  SUCCESS",
+   "code": 0,
+   "recorded": true
+  },
+  "git_log": {
+   "cmd": "git log --oneline --decorate -9 -- part-05-production/chapter-28/code .github/workflows; git ls-remote --tags origin",
+   "out": "746a80a (HEAD -> main) Roll back to claims-platform 1.2.0 (revert 17bbd33): keep the Python ops helpers; dev and QA return to the released version\n17bbd33 claims-platform 1.3.0: no Python. Ops tools rewritten in Scala (tools.Lineage, tools.Audit, tools.RecordRun, unit-tested), shell JSON handling with jq, render.py/30-deploy.sh/runjob.sh replaced by the bundle; bundle uploads only what jobs need; 35-roles.sh keeps other roles.txt lines\n37a9fba (tag: v1.2.0) ci_deploy: the log copy can no longer change the deployment's result (first CI run: a successful deploy reported as failed)\ne7f32ad Chapter 28: GitHub Actions workflow (build, test, deploy dev -> QA, approved prod on tags); deployment logs kept in the log volume\na78f9c5 Chapter 28 (in progress): bundle, QA environment as code (OpenTofu), cluster policy, CI/CD identities, deploy checks\n\ntags on GitHub:\nv1.2.0",
+   "code": 0
+  },
+  "tests": {
+   "cmd": "sbt test     # every suite: transforms, contracts, governance policy, tools",
+   "out": "PipelineRoleSpec  PolicySpec  LatestSpec  MakeMembersSpec  DetectSpec  DeidentifySpec  ReplaceSpec  GoldSpec  \nValidateSpec  PseudonymSpec  ParseSpec  Tests:succeeded 39, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "package": {
+   "cmd": "sbt package; ls -l target/*.jar; jar tf target/claims-platform-1.2.0.jar",
+   "out": "[success] Total time: 1 s\n153451 target/claims-platform-1.2.0.jar\nclasses: 68   org/apache/spark: 0\ncloud/\ngov/",
+   "code": 0
+  },
+  "deps": {
+   "cmd": "sbt \"show libraryDependencies\"",
+   "out": "org.scala-lang:scala-library:2.13.16\norg.apache.spark:spark-sql:4.1.0:provided\norg.scalatest:scalatest:3.2.19:test",
+   "code": 0
+  },
+  "rollback": {
+   "cmd": "what happened next (6 Dec)",
+   "out": "2026-12-06: 1.3.0 (ops helpers rewritten in Scala, no Python) passed dev and QA through CI (commit 17bbd33).\nThe learner decided to keep 1.2.0 (Python ops helpers) in every environment: production stayed on the approved v1.2.0 release,\nand dev and QA were rolled back through CI:\n  git revert 17bbd33 (code only; course records kept)  ->  commit 746a80a, code identical to tag v1.2.0\n  push to main  ->  build (version 1.2.0)  ->  deploy-dev: success  ->  deploy-qa: success  (all 7 checks each)\nAfterwards: claims-platform-dev 1.2.0 \u00b7 claims-platform-qa 1.2.0 \u00b7 claims-platform-prod 1.2.0",
+   "code": 0,
+   "recorded": true
+  },
+  "ci5": {
+   "cmd": "GitHub check runs for commit 746a80a (the rollback)",
+   "out": "deploy-qa  completed  success  2026-12-06T14:38:42Z -> 2026-12-06T14:44:08Z\nvalidate  completed  skipped  2026-12-06T14:28:23Z -> 2026-12-06T14:28:22Z\ndeploy-prod  completed  skipped  2026-12-06T14:28:23Z -> 2026-12-06T14:28:22Z\ndeploy-dev  completed  success  2026-12-06T14:28:24Z -> 2026-12-06T14:38:40Z\nbuild  completed  success  2026-12-06T14:27:15Z -> 2026-12-06T14:28:22Z",
+   "code": 0,
+   "recorded": true
+  },
+  "validate": {
+   "cmd": "databricks bundle validate -t prod --var version=1.2.0",
+   "out": "  in databricks.yml:41:3\n\nAdd a top-level permission so this identity can access deployed files and resources:\n  permissions:\n    - service_principal_name: 9000130e-94a0-4fa9-af6d-779868d27cdd\n      level: CAN_VIEW\n\nName: claims-platform\nTarget: prod\nWorkspace:\n  Host: https://adb-7405605496451992.12.azuredatabricks.net\n  User: 3e53c245-017b-45d5-9b1e-14738b967871\n  Path: /Workspace/Users/9000130e-94a0-4fa9-af6d-779868d27cdd/.bundle/claims-platform/prod\n\nFound 1 warning",
+   "code": 0
+  },
+  "plan_prod": {
+   "cmd": "as.sh claims-pipeline@prod bundle plan -t prod --var version=1.2.0     # as the prod CI identity",
+   "out": "Databricks CLI v1.30.0\nupdate jobs.claims_pipeline\n\nPlan: 0 to add, 1 to change, 0 to delete, 0 unchanged\n\n# what exactly would change:\nupdate  tasks[task_key='day_1'].spark_jar_task.run_as_repl   (in Databricks: true)\nupdate  tasks[task_key='day_2'].spark_jar_task.run_as_repl   (in Databricks: true)\nupdate  tasks[task_key='day_3'].spark_jar_task.run_as_repl   (in Databricks: true)\nupdate  tasks[task_key='probe'].spark_jar_task.run_as_repl   (in Databricks: true)",
+   "code": 0
+  },
+  "versions": {
+   "cmd": "databricks jobs get \u2026 (claims-platform-dev, -qa, -prod)   # what each environment runs",
+   "out": "job                   version  runs as              JAR from\n--------------------  -------  -------------------  ----------------------------------\nclaims-platform-dev   1.2.0    claims-cicd-nonprod  /Volumes/claims_dev/ops/artifacts\nclaims-platform-qa    1.2.0    claims-cicd-nonprod  /Volumes/claims_qa/ops/artifacts\nclaims-platform-prod  1.2.0    claims-cicd-prod     /Volumes/claims_prod/ops/artifacts",
+   "code": 0
+  },
+  "tofu_plan": {
+   "cmd": "tofu plan -var env=qa     # infrastructure as code, run again today",
+   "out": "databricks_catalog.env: Refreshing state... [id=claims_qa]\ndatabricks_schema.layer[\"silver\"]: Refreshing state... [id=claims_qa.silver]\ndatabricks_schema.layer[\"gold\"]: Refreshing state... [id=claims_qa.gold]\ndatabricks_schema.layer[\"bronze\"]: Refreshing state... [id=claims_qa.bronze]\ndatabricks_schema.layer[\"ops\"]: Refreshing state... [id=claims_qa.ops]\ndatabricks_volume.ops[\"artifacts\"]: Refreshing state... [id=claims_qa.ops.artifacts]\ndatabricks_volume.ops[\"logs\"]: Refreshing state... [id=claims_qa.ops.logs]\nNo changes. Your infrastructure matches the configuration.",
+   "code": 0
+  },
+  "policy": {
+   "cmd": "infra/55-cluster-policy.sh",
+   "out": "updated policy claims-job-policy (00119F831ADD386B)\n  claims-cicd-prod     CAN_USE\n  claims-cicd-nonprod  CAN_USE\n  admins               CAN_USE\n  cluster_type                                   {'type': 'fixed', 'value': 'job'}\n  spark_version                                  {'type': 'fixed', 'value': '18.x-scala2.13'}\n  node_type_id                                   {'type': 'fixed', 'value': 'Standard_D4ds_v5'}\n  num_workers                                    {'type': 'fixed', 'value': 0}\n  spark_conf.spark.databricks.cluster.profile    {'type': 'fixed', 'value': 'singleNode'}\n  data_security_mode                             {'type': 'fixed', 'value': 'SINGLE_USER'}\n  azure_attributes.availability                  {'type': 'fixed', 'value': 'ON_DEMAND_AZURE'}\n  custom_tags.ResourceClass                      {'type': 'fixed', 'value': 'SingleNode'}\n  custom_tags.cost_center                        {'type': 'fixed', 'value': 'claims-platform'}\n  dbus_per_hour                                  {'type': 'range', 'maxValue': 2}",
+   "code": 0
+  },
+  "deploylogs": {
+   "cmd": "databricks fs ls /Volumes/claims_{dev,qa,prod}/ops/logs/deployments/",
+   "out": "claims_dev/ops/logs/deployments/20261206T132055Z-v1.2.0-github-47653303405-exit0.log\nclaims_dev/ops/logs/deployments/20261206T141252Z-v1.3.0-github-47658045345-exit0.log\nclaims_dev/ops/logs/deployments/20261206T143837Z-v1.2.0-github-47660925129-exit0.log\nclaims_qa/ops/logs/deployments/20261206T132627Z-v1.2.0-github-47653303405-exit0.log\nclaims_qa/ops/logs/deployments/20261206T141842Z-v1.3.0-github-47658045345-exit0.log\nclaims_qa/ops/logs/deployments/20261206T144405Z-v1.2.0-github-47660925129-exit0.log\nclaims_prod/ops/logs/deployments/20261206T135042Z-v1.2.0-github-47655877255-exit0.log",
+   "code": 0
+  },
+  "check_prod": {
+   "cmd": "ops/validate_deploy.sh prod 1.2.0 95514407755333     # the production run, checked again today",
+   "out": "== deployment check: claims_prod, version 1.2.0, job run 95514407755333\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed",
+   "code": 0
+  },
+  "sol_a": {
+   "cmd": "solutions/check_spark_version.sh prod 95514407755333",
+   "out": "  ok    Spark version used by run 95514407755333: 4.1.0 (build.sbt: 4.1.0)",
+   "code": 0
+  },
+  "sol_b": {
+   "cmd": "tofu plan -var env=qa     # with share added to the schemas map (a copy of main.tf; not applied)",
+   "out": "  # databricks_schema.layer[\"share\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"De-identified data products for reporting\"\n      + name                           = \"share\"\nPlan: 1 to add, 0 to change, 0 to destroy.",
+   "code": 0
+  },
+  "sol_c": {
+   "cmd": "git log --oneline v1.2.0..HEAD -- part-05-production/chapter-28/code .github/workflows",
+   "out": "746a80a Roll back to claims-platform 1.2.0 (revert 17bbd33): keep the Python ops helpers; dev and QA return to the released version\n17bbd33 claims-platform 1.3.0: no Python. Ops tools rewritten in Scala (tools.Lineage, tools.Audit, tools.RecordRun, unit-tested), shell JSON handling with jq, render.py/30-deploy.sh/runjob.sh replaced by the bundle; bundle uploads only what jobs need; 35-roles.sh keeps other roles.txt lines",
+   "code": 0
+  }
+ },
+ "metals": true
+}

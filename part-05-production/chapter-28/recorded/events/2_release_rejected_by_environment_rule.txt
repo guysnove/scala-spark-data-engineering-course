@@ -1,0 +1,7 @@
+2026-12-06 13:36 UTC: release v1.2.0 published (tag on commit 37a9fba). Workflow run: build succeeded; deploy-prod failed in 1 second.
+GitHub check-run annotations for deploy-prod:
+  Tag "v1.2.0" is not allowed to deploy to prod due to environment protection rules.
+  The deployment was rejected or didn't satisfy other protection rules.
+Cause: the prod environment's "Deployment branches and tags" rule v* had been added as a branch rule (the dialog's default ref type).
+Fix (learner, in repo Settings > Environments > prod): rule re-added with Ref type: Tag, pattern v*; "Re-run failed jobs".
+13:39:51 deploy-prod started after the learner approved it (required reviewer); 13:50:47 completed: success.
