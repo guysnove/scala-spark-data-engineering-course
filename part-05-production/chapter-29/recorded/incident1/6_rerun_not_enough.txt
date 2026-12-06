@@ -1,0 +1,19 @@
+$ -- the re-run: the monitor says every check is OK
+check_name       status   observed                       
+---------------  -------  -------------------------------
+duration         WARNING  52.4 s                         
+freshness        OK       latest day loaded: 2026-11-04  
+mean_amount      OK       $1,251.16                      
+quarantine_rate  OK       1.0%                           
+reconciliation   OK       297008 valid + 2992 quarantined
+volume           OK       300,000 rows                   
+(6 rows)
+
+$ -- but silver: mean amount of the claims whose latest version came from each day's file
+source_file            claims  mean_amount
+---------------------  ------  -----------
+claims_2026-11-01.csv  200982  1251.63    
+claims_2026-11-02.csv  225468  1250.07    
+claims_2026-11-03.csv  256879  1249.85    
+claims_2026-11-04.csv  281528  124885.57  
+(4 rows)

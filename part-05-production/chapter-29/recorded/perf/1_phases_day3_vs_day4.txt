@@ -1,0 +1,9 @@
+phase       day3_stage_s  day4_stage_s  day3_shuffle_mb  day4_shuffle_mb
+----------  ------------  ------------  ---------------  ---------------
+bronze      4.4           13.7          0.0              0.0            
+merge       4.0           7.7           32.2             24.6           
+count       1.9           4.5           0.0              0.0            
+quarantine  4.3           3.9           0.0              0.0            
+gold        2.5           3.6           1.4              3.8            
+validate    0.2           0.5           0.0              0.0            
+(6 rows)

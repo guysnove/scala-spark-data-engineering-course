@@ -1,0 +1,9 @@
+$ RESTORE TABLE claims_dev.silver.claims TO VERSION AS OF 55   # as claims-data-owner (the table owner): silver before the bad load
+table_size_after_restore  num_of_files_after_restore  num_removed_files  num_restored_files  removed_files_size  restored_files_size
+------------------------  --------------------------  -----------------  ------------------  ------------------  -------------------
+6792721                   1                           5                  1                   9813837             6792721            
+(1 row)
+claims  mean_amount
+------  -----------
+742290  1250.44    
+(1 row)

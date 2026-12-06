@@ -1,0 +1,3 @@
+$ databricks warehouses edit 5954614c51ef4a3e --json '{..., "auto_stop_mins": 1}'   # was 5: every query left ~5 idle minutes on the bill
+$ databricks warehouses get 5954614c51ef4a3e
+{"name":"Serverless Starter Warehouse","cluster_size":"2X-Small","auto_stop_mins":1}

@@ -1,0 +1,239 @@
+{
+ "sh": {
+  "deploy140": {
+   "cmd": "ops/ci_deploy.sh dev 1.4.0     # as claims-cicd-nonprod, from a clean copy of the project (6 Dec)",
+   "out": "Name: claims-platform\nTarget: dev\nWorkspace:\n  Host: https://adb-7405605496451992.12.azuredatabricks.net\n  User: 30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e\n  Path: /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev\nValidation OK!\ncreate jobs.claims_daily\nupdate jobs.claims_pipeline\nPlan: 1 to add, 1 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.4.0.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_pipeline\nCreated jobs.claims_daily\nFiles: 18 uploaded, 0 deleted\nResources: 1 created, 1 changed, 0 deleted, 0 unchanged\n== running job 25302219937969 (claims-platform-dev)\nrun 600154230024492\nrun 600154230024492: TERMINATED SUCCESS\n== deployment check: claims_dev, version 1.4.0, job run 600154230024492\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.4.0\n  ok    JAR the job runs                             claims-platform-1.4.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed\ndeployment log kept: /Volumes/claims_dev/ops/logs/deployments/20261206T155102Z-v1.4.0-github-local-ch29-exit0.log",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_timeline": {
+   "cmd": "incident 1: the timeline, as kept",
+   "out": "2026-12-06T15:52:55Z upstream file landed: claims/claims_2026-11-04.csv\n2026-12-06T15:53:01Z daily run started: job 1022657617208331 run 1107381370796967 (day 2026-11-04)\n2026-12-06T15:57:25Z run 1107381370796967 finished: load SUCCESS, monitor FAILED\n2026-12-06T15:58:16Z corrected file received from upstream (amounts in dollars), replaces claims/claims_2026-11-04.csv\n2026-12-06T15:58:17Z attempt 1 at recovery: re-run day 2026-11-04 with the corrected file (run 770312230114144)\n2026-12-06T16:03:30Z run 770312230114144: load SUCCESS, monitor SUCCESS (every check OK)\n2026-12-06T16:05:09Z 1.4.1 deployed to dev; monitor only, day 2026-11-04 (run 706068899741044)\n2026-12-06T16:13:36Z run 706068899741044 (1.4.1, monitor only): FAILED, silver_vs_bronze CRITICAL\n2026-12-06T16:14:13Z silver restored to version 55 (before the bad load) by the table owner\n2026-12-06T16:14:15Z day 2026-11-04 loaded again from the corrected file (run 352121466386566)\n2026-12-06T16:20:40Z run 352121466386566: load SUCCESS, monitor SUCCESS: every check OK, silver agrees with the file. Incident closed.",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_run": {
+   "cmd": "databricks jobs get-run 1107381370796967     # the daily run for 2026-11-04",
+   "out": "run 1107381370796967  claims-daily-dev  day=2026-11-04  FAILED\ntask     start     end       setup   run    result\nload     15:53:01  15:56:21   111 s   89 s  SUCCESS\nmonitor  15:56:21  15:56:42     1 s   20 s  FAILED",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_error": {
+   "cmd": "databricks jobs get-run-output <monitor task run>     # why the run failed",
+   "out": "IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-04: mean_amount ($124,871.10; expected $1,250.13 \u00b1 25.0%)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_health": {
+   "cmd": "sql.sh \"SELECT \u2026 FROM claims_dev.ops.health WHERE day = '2026-11-04'\"",
+   "out": "check_name       status    observed                         threshold                     detail                                        \n---------------  --------  -------------------------------  ----------------------------  ----------------------------------------------\nduration         WARNING   52.5 s                           \u2264 44.4 s                      recent median 29.6 s \u00d7 1.5                    \nfreshness        OK        latest day loaded: 2026-11-04    day 2026-11-04 loaded         data is current                               \nmean_amount      CRITICAL  $124,871.10                      $1,250.13 \u00b1 25.0%             +9888.7% vs the median of 3 earlier days      \nquarantine_rate  OK        1.0%                             \u2264 2.0% (critical above 5.0%)  2992 of 300000 rows broke a rule              \nreconciliation   OK        297008 valid + 2992 quarantined  = 300000 read                 every row read is either loaded or quarantined\nvolume           OK        300,000 rows                     300,000 rows \u00b1 30.0%          +0.0% vs the median of 3 earlier days         \n(6 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_diag1": {
+   "cmd": "sql.sh \"SELECT load_day, count(*), avg(try_cast(amount AS DOUBLE)), \u2026 FROM claims_dev.bronze.claims_raw GROUP BY load_day\"",
+   "out": "load_day    rows_read  mean_raw_amount  with_decimal_point\n----------  ---------  ---------------  ------------------\n2026-11-01  300000     1245.31          299523            \n2026-11-02  300000     1246.02          299493            \n2026-11-03  300000     1245.5           299518            \n2026-11-04  300000     124796.3         1139              \n(4 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_diag2": {
+   "cmd": "sql.sh \"SELECT \u2026 FROM claims_dev.bronze.claims_raw WHERE version = '1' \u2026\"     # the raw text, day 3 and day 4",
+   "out": "load_day    source_file            claim_id   amount   status\n----------  ---------------------  ---------  -------  ------\n2026-11-03  claims_2026-11-03.csv  C00523738  2102.78  PAID  \n2026-11-03  claims_2026-11-03.csv  C00523739  834.02   PAID  \n2026-11-03  claims_2026-11-03.csv  C00523740  797.49   PAID  \n(3 rows)\nload_day    source_file            claim_id   amount  status  \n----------  ---------------------  ---------  ------  --------\n2026-11-04  claims_2026-11-04.csv  C00748404  143830  APPROVED\n2026-11-04  claims_2026-11-04.csv  C00748405  219560  DENIED  \n2026-11-04  claims_2026-11-04.csv  C00748406  211996  DENIED  \n(3 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_impact": {
+   "cmd": "sql.sh \"SELECT month, sum(claims), sum(paid) FROM claims_dev.gold.member_month GROUP BY month\"     # during the incident",
+   "out": "month    claims  paid         \n-------  ------  -------------\n2026-11  21229   716941731.68 \n2026-10  398779  7482715974.23\n2026-09  386174  7157057945.60\n2026-08  158675  2630112944.26\n(4 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_history": {
+   "cmd": "sql.sh \"DESCRIBE HISTORY claims_dev.silver.claims LIMIT 3\"     # what changed silver, and when",
+   "out": "version  timestamp                 userName             operation\n-------  ------------------------  -------------------  ---------\n56       2026-12-06T15:56:05.779Z  claims-cicd-nonprod  MERGE\n55       2026-12-06T15:49:57.141Z  claims-cicd-nonprod  MERGE\n54       2026-12-06T15:49:17.403Z  claims-cicd-nonprod  MERGE\n(3 rows)\n\nversion 56 (the bad load), operationMetrics:\n  numSourceRows 284435 \u00b7 numTargetRowsInserted 222567 \u00b7 numTargetRowsUpdated 58961",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_rerun": {
+   "cmd": "after the corrected file: the re-run's checks, and silver",
+   "out": "-- the re-run: the monitor says every check is OK\ncheck_name       status   observed                       \n---------------  -------  -------------------------------\nduration         WARNING  52.4 s                         \nfreshness        OK       latest day loaded: 2026-11-04  \nmean_amount      OK       $1,251.16                      \nquarantine_rate  OK       1.0%                           \nreconciliation   OK       297008 valid + 2992 quarantined\nvolume           OK       300,000 rows                   \n(6 rows)\n\n-- but silver: mean amount of the claims whose latest version came from each day's file\nsource_file            claims  mean_amount\n---------------------  ------  -----------\nclaims_2026-11-01.csv  200982  1251.63    \nclaims_2026-11-02.csv  225468  1250.07    \nclaims_2026-11-03.csv  256879  1249.85    \nclaims_2026-11-04.csv  281528  124885.57  \n(4 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_deploy141": {
+   "cmd": "databricks bundle deploy -t dev --var version=1.4.1     # as claims-cicd-nonprod",
+   "out": "Uploading target/claims-platform-1.4.1.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_daily\nUpdated jobs.claims_pipeline\nFiles: 27 uploaded, 0 deleted\nResources: 0 created, 2 changed, 0 deleted, 0 unchanged",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_health141": {
+   "cmd": "sql.sh \"SELECT \u2026 FROM claims_dev.ops.health WHERE run_id LIKE '706068899741044%'\"     # monitor 1.4.1, on the unchanged data",
+   "out": "check_name        status    observed                         threshold                     detail                                                                 \n----------------  --------  -------------------------------  ----------------------------  -----------------------------------------------------------------------\nduration          WARNING   52.4 s                           \u2264 44.4 s                      recent median 29.6 s \u00d7 1.5                                             \nfreshness         OK        latest day loaded: 2026-11-04    day 2026-11-04 loaded         data is current                                                        \nmean_amount       OK        $1,251.16                        $1,250.13 \u00b1 25.0%             +0.1% vs the median of 3 earlier days                                  \nquarantine_rate   OK        1.0%                             \u2264 2.0% (critical above 5.0%)  2992 of 300000 rows broke a rule                                       \nreconciliation    OK        297008 valid + 2992 quarantined  = 300000 read                 every row read is either loaded or quarantined                         \nsilver_vs_bronze  CRITICAL  $124,885.57 in silver            $1,251.16 (the file) \u00b1 5.0%   +9881.6% : silver claims whose latest version came from this day's file\nvolume            OK        300,000 rows                     300,000 rows \u00b1 30.0%          +0.0% vs the median of 3 earlier days                                  \n(7 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_restore": {
+   "cmd": "RESTORE TABLE claims_dev.silver.claims TO VERSION AS OF 55     # as claims-data-owner, the table's owner",
+   "out": "table_size_after_restore  num_of_files_after_restore  num_removed_files  num_restored_files  removed_files_size  restored_files_size\n------------------------  --------------------------  -----------------  ------------------  ------------------  -------------------\n6792721                   1                           5                  1                   9813837             6792721            \n(1 row)\nclaims  mean_amount\n------  -----------\n742290  1250.44    \n(1 row)",
+   "code": 0,
+   "recorded": true
+  },
+  "i1_recovered": {
+   "cmd": "after restore + reload: every check, silver by file, gold",
+   "out": "-- after recovery: every check for 2026-11-04\ncheck_name        status   observed                         threshold                   \n----------------  -------  -------------------------------  ----------------------------\nduration          WARNING  56.3 s                           \u2264 44.4 s                    \nfreshness         OK       latest day loaded: 2026-11-04    day 2026-11-04 loaded       \nmean_amount       OK       $1,251.16                        $1,250.13 \u00b1 25.0%           \nquarantine_rate   OK       1.0%                             \u2264 2.0% (critical above 5.0%)\nreconciliation    OK       297008 valid + 2992 quarantined  = 300000 read               \nsilver_vs_bronze  OK       $1,251.33 in silver              $1,251.16 (the file) \u00b1 5.0% \nvolume            OK       300,000 rows                     300,000 rows \u00b1 30.0%        \n(7 rows)\n\n-- silver, by the file each claim's latest version came from\nsource_file            claims  mean_amount\n---------------------  ------  -----------\nclaims_2026-11-01.csv  200982  1251.63    \nclaims_2026-11-02.csv  225468  1250.07    \nclaims_2026-11-03.csv  256879  1249.85    \nclaims_2026-11-04.csv  281528  1251.33    \n(4 rows)\n\n-- gold, paid by month (compare with the incident)\nmonth    claims  paid        \n-------  ------  ------------\n2026-11  21229   13374290.51 \n2026-10  398779  249328623.92\n2026-09  386174  241576268.87\n2026-08  158675  98767287.31 \n(4 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "i2_timeline": {
+   "cmd": "incident 2: the timeline, as kept",
+   "out": "2026-12-06T16:21:29Z scheduled daily run for 2026-11-05 started (run 748253190604290); the file has not arrived\n2026-12-06T16:32:12Z run 748253190604290 FAILED: load failed twice (retry after 2 min), monitor: freshness CRITICAL\n2026-12-06T16:32:31Z the file arrives: claims/claims_2026-11-05.csv\n2026-12-06T16:32:33Z repair-run 748253190604290 --rerun-all-failed-tasks (load and monitor only)\n2026-12-06T16:36:59Z run 748253190604290 SUCCESS after repair: load attempt 2 and monitor attempt 1 succeeded\n2026-12-06T16:37:56Z found: the repair ran with the job parameter's default (day 2026-11-04): run_log, ops.health and the driver log all say 2026-11-04. Day 5 is still not loaded.\n2026-12-06T16:38:02Z repair-run again (latest_repair_id 112005098564787), with job_parameters {day: 2026-11-05}\n2026-12-06T16:42:15Z run 748253190604290 SUCCESS after the second repair: day 2026-11-05 loaded and every check OK",
+   "code": 0,
+   "recorded": true
+  },
+  "i2_attempts": {
+   "cmd": "databricks jobs get-run 748253190604290     # every task attempt",
+   "out": "load attempt 0 2026-12-06T16:21:29Z -> 2026-12-06T16:29:07Z setup 411s run 46s FAILED\nload attempt 1 2026-12-06T16:29:08Z -> 2026-12-06T16:29:20Z setup 1s run 10s FAILED\nmonitor attempt 0 2026-12-06T16:29:21Z -> 2026-12-06T16:29:48Z setup 1s run 25s FAILED\n\nload attempt 0: IllegalArgumentException: no input files for 2026-11-05: abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-05*.csv\nload attempt 1: IllegalArgumentException: no input files for 2026-11-05: abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-05*.csv\nmonitor attempt 0: IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-05: freshness (latest day loaded: 2026-11-04; expected day 2026-11-05 loaded)",
+   "code": 0,
+   "recorded": true
+  },
+  "i2_health": {
+   "cmd": "sql.sh \"SELECT \u2026 FROM claims_dev.ops.health WHERE day = '2026-11-05'\"",
+   "out": "check_name  status    observed                       threshold              detail                                          \n----------  --------  -----------------------------  ---------------------  ------------------------------------------------\nfreshness   CRITICAL  latest day loaded: 2026-11-04  day 2026-11-05 loaded  no successful load for 2026-11-05: data is stale\n(1 row)",
+   "code": 0,
+   "recorded": true
+  },
+  "i2_repair1": {
+   "cmd": "databricks jobs repair-run 748253190604290 --rerun-all-failed-tasks     # the file has arrived",
+   "out": "load attempt 0 2026-12-06T16:21:29Z -> 2026-12-06T16:29:07Z setup 411s run 46s FAILED\nload attempt 1 2026-12-06T16:29:08Z -> 2026-12-06T16:29:20Z setup 1s run 10s FAILED\nload attempt 2 2026-12-06T16:32:32Z -> 2026-12-06T16:35:55Z setup 111s run 91s SUCCESS\nmonitor attempt 0 2026-12-06T16:29:21Z -> 2026-12-06T16:29:48Z setup 1s run 25s FAILED\nmonitor attempt 1 2026-12-06T16:35:56Z -> 2026-12-06T16:36:17Z setup 1s run 20s SUCCESS\n\n-- the repaired load's driver log:\n{\"ts\":\"2026-12-06T16:34:58.527412441Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"748253190604290-load\",\"event\":\"start\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-04\",\"input\":\"abfss://REDACTED_CREDENTIALS(e1b478f0",
+   "code": 0,
+   "recorded": true
+  },
+  "i2_repair2": {
+   "cmd": "databricks jobs repair-run --json '{\"run_id\": 748253190604290, \"latest_repair_id\": 112005098564787, \"rerun_tasks\": [\"load\", \"monitor\"], \"job_parameters\": {\"day\": \"2026-11-05\"}}'",
+   "out": "load attempt 0 2026-12-06T16:21:29Z -> 2026-12-06T16:29:07Z setup 411s run 46s FAILED\nload attempt 1 2026-12-06T16:29:08Z -> 2026-12-06T16:29:20Z setup 1s run 10s FAILED\nload attempt 2 2026-12-06T16:32:32Z -> 2026-12-06T16:35:55Z setup 111s run 91s SUCCESS\nload attempt 3 2026-12-06T16:38:02Z -> 2026-12-06T16:41:40Z setup 111s run 106s SUCCESS\nmonitor attempt 0 2026-12-06T16:29:21Z -> 2026-12-06T16:29:48Z setup 1s run 25s FAILED\nmonitor attempt 1 2026-12-06T16:35:56Z -> 2026-12-06T16:36:17Z setup 1s run 20s SUCCESS\nmonitor attempt 2 2026-12-06T16:41:40Z -> 2026-12-06T16:42:01Z setup 1s run 20s SUCCESS\nORIGINAL - 2026-12-06T16:21:29Z FAILED\nREPAIR 112005098564787 2026-12-06T16:32:32Z SUCCESS\nREPAIR 210301946647116 2026-12-06T16:38:02Z SUCCESS\n\n-- the load's driver log:\n{\"ts\":\"2026-12-06T16:40:38.286323869Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"748253190604290-load\",\"event\":\"start\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-05\",\"input\":\"abfss://REDACTED_CREDENTIALS(e1b478f0",
+   "code": 0,
+   "recorded": true
+  },
+  "i2_final": {
+   "cmd": "sql.sh \"SELECT \u2026 FROM claims_dev.ops.health WHERE day = '2026-11-05'\"",
+   "out": "run_id                   day         check_name        status    observed                       \n-----------------------  ----------  ----------------  --------  -------------------------------\n748253190604290-monitor  2026-11-05  freshness         CRITICAL  latest day loaded: 2026-11-04  \n748253190604290-monitor  2026-11-05  duration          OK        55.0 s                         \n748253190604290-monitor  2026-11-05  freshness         OK        latest day loaded: 2026-11-05  \n748253190604290-monitor  2026-11-05  mean_amount       OK        $1,253.13                      \n748253190604290-monitor  2026-11-05  quarantine_rate   OK        1.0%                           \n748253190604290-monitor  2026-11-05  reconciliation    OK        296959 valid + 3041 quarantined\n748253190604290-monitor  2026-11-05  silver_vs_bronze  OK        $1,253.27 in silver            \n748253190604290-monitor  2026-11-05  volume            OK        300,000 rows                   \n(8 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "perf_phases": {
+   "cmd": "sql.sh \"\u2026 FROM claims_dev.ops.stage_metrics \u2026\"     # time per step: day 3 (3-day job) vs day 4 (daily job)",
+   "out": "phase       day3_stage_s  day4_stage_s  day3_shuffle_mb  day4_shuffle_mb\n----------  ------------  ------------  ---------------  ---------------\nbronze      4.4           13.7          0.0              0.0            \nmerge       4.0           7.7           32.2             24.6           \ncount       1.9           4.5           0.0              0.0            \nquarantine  4.3           3.9           0.0              0.0            \ngold        2.5           3.6           1.4              3.8            \nvalidate    0.2           0.5           0.0              0.0            \n(6 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "perf_runlog": {
+   "cmd": "sql.sh \"SELECT day, run_id, total_ms, phase_ms FROM claims_dev.ops.run_log \u2026\"     # today's loads",
+   "out": "day         run_id                 total_ms  phase_ms                                                                   \n----------  ---------------------  --------  ---------------------------------------------------------------------------\n2026-11-01  600154230024492-day_1  49648     validate=3130 merge=12587 bronze=11992 quarantine=4667 gold=7058 count=4544\n2026-11-02  600154230024492-day_2  29588     validate=2884 merge=8737 bronze=4755 quarantine=2136 gold=3825 count=2737  \n2026-11-03  600154230024492-day_3  25880     validate=1241 merge=6225 bronze=3879 quarantine=2272 gold=3409 count=2479  \n2026-11-04  1107381370796967-load  52459     validate=1623 merge=13539 bronze=15366 quarantine=3824 gold=7174 count=4993\n2026-11-04  770312230114144-load   52362     validate=3029 merge=10905 bronze=17063 quarantine=3504 gold=6760 count=5115\n2026-11-04  352121466386566-load   56276     validate=3410 merge=13242 bronze=17757 quarantine=4078 gold=6154 count=5477\n(6 rows)",
+   "code": 0,
+   "recorded": true
+  },
+  "perf_util": {
+   "cmd": "sql.sh \"SELECT count(*), sum(tasks), sum(executor_run_ms), \u2026 FROM claims_dev.ops.stage_metrics WHERE run_id = '352121466386566-load'\"",
+   "out": "stages  tasks  executor_s  cpu_s  gc_s  stage_wall_s  input_mb  shuffle_mb  spill_bytes  peak_task_mem_mb\n------  -----  ----------  -----  ----  ------------  --------  ----------  -----------  ----------------\n54      122    52.7        28.1   3.5   33.8          95.2      28.5        0            264.0           \n(1 row)",
+   "code": 0,
+   "recorded": true
+  },
+  "autostop": {
+   "cmd": "the SQL warehouse's auto-stop (6 Dec)",
+   "out": "$ databricks warehouses edit 5954614c51ef4a3e --json '{..., \"auto_stop_mins\": 1}'   # was 5: every query left ~5 idle minutes on the bill\n$ databricks warehouses get 5954614c51ef4a3e\n{\"name\":\"Serverless Starter Warehouse\",\"cluster_size\":\"2X-Small\",\"auto_stop_mins\":1}",
+   "code": 0,
+   "recorded": true
+  },
+  "tests": {
+   "cmd": "sbt test     # 54 tests: the pipeline, governance, and now the observability code",
+   "out": "StageMetricsSpec  PipelineRoleSpec  PolicySpec  LatestSpec  MonitorSpec  MakeMembersSpec  DetectSpec  \nDeidentifySpec  ReplaceSpec  ChecksSpec  GoldSpec  ValidateSpec  PseudonymSpec  ParseSpec  Tests:succeeded \n54, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "obs_tests": {
+   "cmd": "sbt \"testOnly obs.*\"     # the checks, the monitor's profile, the stage metrics listener",
+   "out": "StageMetricsSpec:\n- every stage is labelled with the step (job description) that caused it\n- performance budget: the aggregate stays within 2 shuffle stages and no spill\n- a regression the budget catches: an extra repartition adds a shuffle stage\nMonitorSpec:\n- latest run per day; mean of readable, non-negative amounts; cents show up as a 100x mean\nChecksSpec:\n- a normal day passes every check\n- a missing day fails freshness, and nothing else is judged\n- amounts sent in cents: the job would be green, the mean_amount check is not\n- quarantine rate: 1% OK, 3% warning, 8% critical\n- reconciliation fails when a row is lost\n- volume: \u00b130% of the median is fine; half the rows is a warning\n- duration: a run 2x slower than the recent median is a performance regression (warning)\n- the first day has no history: drift checks pass and say so\n- the day being judged is never part of its own baseline\n- incident 1: the file is corrected and re-run, but silver still holds cents: silver_vs_bronze is CRITICAL\n- silver_vs_bronze: no silver rows from a day with valid rows is CRITICAL\nTests: succeeded 15, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "solutions": {
+   "cmd": "code/solutions/run.sh     # the three exercise solutions, on a copy of the project",
+   "out": "- A: an amount in cents is quarantined as 'amount above maximum'; a normal amount is not\n- A: on the real incident file, the rule keeps most cents amounts out of silver\n  + rows 300,000 \u00b7 quarantined 181,065 (60.4%) \u00b7 of which 'amount above maximum' 179,259 \n- B: a cold daily run judged against daily runs passes; against warm multi-day runs it was a false WARNING\n  + recent median 56.3 s \u00d7 1.5 (baseline: 1 earlier daily runs) \n- C: a run without a day, or with an impossible one, fails before Spark starts\nTests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0",
+   "code": 0
+  },
+  "health3": {
+   "cmd": "sql.sh \"SELECT check_name, status, observed, threshold FROM claims_dev.ops.health WHERE run_id = '600154230024492-monitor' ORDER BY check_name\"",
+   "out": "check_name       status  observed                         threshold\n---------------  ------  -------------------------------  ----------------------------\nduration         OK      25.9 s                           \u2264 59.4 s\nfreshness        OK      latest day loaded: 2026-11-03    day 2026-11-03 loaded\nmean_amount      OK      $1,250.38                        $1,249.99 \u00b1 25.0%\nquarantine_rate  OK      1.0%                             \u2264 2.0% (critical above 5.0%)\nreconciliation   OK      296995 valid + 3005 quarantined  = 300000 read\nvolume           OK      300,000 rows                     300,000 rows \u00b1 30.0%\n(6 rows)",
+   "code": 0
+  },
+  "phases3": {
+   "cmd": "sql.sh \"SELECT split(phase, ' - ')[0] AS phase, count(*) AS stages, sum(tasks) AS tasks, round(sum(executor_run_ms)/1000,1) AS executor_s, round(sum(shuffle_write_bytes)/1048576,1) AS shuffle_mb, sum(spill_disk_bytes) AS spill_bytes, round(sum(input_bytes)/1048576,1) AS input_mb FROM claims_dev.ops.stage_metrics WHERE run_id = '600154230024492-day_3' AND phase <> 'metrics' GROUP BY 1 ORDER BY executor_s DESC\"",
+   "out": "phase       stages  tasks  executor_s  shuffle_mb  spill_bytes  input_mb\n----------  ------  -----  ----------  ----------  -----------  --------\nquarantine  9       20     7.0         0.0         0            14.6\nmerge       9       19     6.1         32.2        0            33.5\nbronze      5       12     5.9         0.0         0            19.0\ngold        13      25     2.7         1.4         0            0.0\ncount       3       5      2.5         0.0         0            18.2\nvalidate    2       5      0.3         0.0         0            0.0\n(6 rows)",
+   "code": 0
+  },
+  "stages_raw": {
+   "cmd": "sql.sh \"SELECT stage_id, split(phase, ' - ')[0] AS phase, tasks, duration_ms, executor_run_ms, executor_cpu_ms, gc_ms, shuffle_read_bytes, shuffle_write_bytes FROM claims_dev.ops.stage_metrics WHERE run_id = '600154230024492-day_3' AND phase LIKE 'merge%' ORDER BY stage_id LIMIT 6\"",
+   "out": "stage_id  phase  tasks  duration_ms  executor_run_ms  executor_cpu_ms  gc_ms  shuffle_read_bytes  shuffle_write_bytes\n--------  -----  -----  -----------  ---------------  ---------------  -----  ------------------  -------------------\n163       merge  2      603          830              710              0      0                   9851502\n165       merge  4      376          1267             938              0      9851502             0\n166       merge  4      269          841              413              0      0                   3293699\n167       merge  1      184          0                0                0      0                   0\n169       merge  1      788          752              715              24     3293699             4352\n172       merge  1      228          183              115              0      4352                0\n(6 rows)",
+   "code": 0
+  },
+  "driverlog": {
+   "cmd": "databricks fs cat /Volumes/claims_dev/ops/logs/<cluster>/driver/stdout | grep day_3     # the structured log, delivered by Databricks",
+   "out": "{\"ts\":\"2026-12-06T15:49:38.120066171Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"start\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"input\":\"abfss://REDACTED_CREDENTIA\n{\"ts\":\"2026-12-06T15:50:05.179718092Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"bronze\",\"stages\":3,\"executor_run_ms\":4575,\"shuffle_write_byt\n{\"ts\":\"2026-12-06T15:50:05.180581497Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"count\",\"stages\":3,\"executor_run_ms\":2467,\"shuffle_write_byte\n{\"ts\":\"2026-12-06T15:50:05.180683034Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"gold\",\"stages\":13,\"executor_run_ms\":2682,\"shuffle_write_byte\n{\"ts\":\"2026-12-06T15:50:05.180765030Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"metrics\",\"stages\":1,\"executor_run_ms\":190,\"shuffle_write_byt\n{\"ts\":\"2026-12-06T15:50:05.180784441Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"quarantine\",\"stages\":7,\"executor_run_ms\":5864,\"shuffle_write\n{\"ts\":\"2026-12-06T15:50:05.180816977Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"validate\",\"stages\":2,\"executor_run_ms\":341,\"shuffle_write_by\n{\"ts\":\"2026-12-06T15:50:05.180849309Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":296995,\"quaran",
+   "code": 0
+  },
+  "dailyjob": {
+   "cmd": "databricks jobs get 1022657617208331     # claims-daily-dev, as deployed by the bundle",
+   "out": "name:        claims-daily-dev   (version 1.4.1)\ntimeout:     3600 s\nhealth:      RUN_DURATION_SECONDS GREATER_THAN 1200\nparameters:  day, default 2026-11-04\ntasks:\n  load     cloud.CloudPipeline  after: -     run_if: ALL_SUCCESS max_retries: 1  min_retry_interval_millis: 120000\n  monitor  obs.Monitor          after: load  run_if: ALL_DONE    max_retries: 0  min_retry_interval_millis: -",
+   "code": 0
+  },
+  "dashboard": {
+   "cmd": "databricks lakeview list; databricks lakeview get \u2026     # the dashboard, created by ops/dashboard/publish.py",
+   "out": "Claims operations (dev)  01f1f18de4391d879ed506c772b0df36  ACTIVE  (Workspace \u203a Shared)\n  dataset runs: One row per day: the latest load of each day (the run log)\n  dataset health: The latest status of every check, per day\n  dataset alerts: Every alert raised (newest first)\n  dataset phases: Where the time goes: Spark executor time and shuffle per pipeline step, latest load of each day",
+   "code": 0
+  },
+  "dash_runs": {
+   "cmd": "sql.sh \"SELECT day, read AS rows_read, quarantined, round(100.0 * quarantined / read, 2) AS quarantine_pct, round(total_ms / 1000.0, 1) AS load_seconds, finished_at FROM (SELECT *, row_number() OVER (PARTITION BY day ORDER BY finished_at DESC) AS n FROM claims_dev.ops.run_log) WHERE n = 1 ORDER BY day\"",
+   "out": "day         rows_read  quarantined  quarantine_pct  load_seconds  finished_at\n----------  ---------  -----------  --------------  ------------  ------------------------\n2026-11-01  300000     2926         0.98            49.6          2026-12-06T15:48:41.856Z\n2026-11-02  300000     2937         0.98            29.6          2026-12-06T15:49:26.085Z\n2026-11-03  300000     3005         1.00            25.9          2026-12-06T15:50:05.545Z\n2026-11-04  300000     2992         1.00            53.7          2026-12-06T16:35:53.211Z\n2026-11-05  300000     3041         1.01            55.0          2026-12-06T16:41:34.048Z\n(5 rows)",
+   "code": 0
+  },
+  "dash_alerts": {
+   "cmd": "sql.sh \"SELECT checked_at, day, check_name, status, observed FROM claims_dev.ops.alerts ORDER BY checked_at\"",
+   "out": "checked_at                day         check_name        status    observed\n------------------------  ----------  ----------------  --------  -----------------------------\n2026-12-06T15:56:39.358Z  2026-11-04  mean_amount       CRITICAL  $124,871.10\n2026-12-06T15:56:39.358Z  2026-11-04  duration          WARNING   52.5 s\n2026-12-06T16:01:54.851Z  2026-11-04  duration          WARNING   52.4 s\n2026-12-06T16:12:37.701Z  2026-11-04  silver_vs_bronze  CRITICAL  $124,885.57 in silver\n2026-12-06T16:12:37.701Z  2026-11-04  duration          WARNING   52.4 s\n2026-12-06T16:17:58.044Z  2026-11-04  duration          WARNING   56.3 s\n2026-12-06T16:29:45.404Z  2026-11-05  freshness         CRITICAL  latest day loaded: 2026-11-04\n2026-12-06T16:36:14.763Z  2026-11-04  duration          WARNING   53.7 s\n(8 rows)",
+   "code": 0
+  },
+  "lineage": {
+   "cmd": "sql.sh \"SELECT source_file, count(*) AS claims, round(avg(amount), 2) AS mean_amount, min(updated_at) AS first_update, max(updated_at) AS last_update FROM claims_dev.silver.claims GROUP BY source_file ORDER BY source_file\"",
+   "out": "source_file            claims  mean_amount  first_update              last_update\n---------------------  ------  -----------  ------------------------  ------------------------\nclaims_2026-11-01.csv  187697  1251.85      2026-11-01T00:00:00.000Z  2026-11-01T23:59:00.000Z\nclaims_2026-11-02.csv  211684  1250.61      2026-11-02T00:00:00.000Z  2026-11-02T23:59:00.000Z\nclaims_2026-11-03.csv  241230  1249.94      2026-11-03T00:00:00.000Z  2026-11-03T23:59:00.000Z\nclaims_2026-11-04.csv  264138  1251.90      2026-11-04T00:00:00.000Z  2026-11-04T23:59:00.000Z\nclaims_2026-11-05.csv  283252  1253.27      2026-11-05T00:00:00.000Z  2026-11-05T23:59:00.000Z\n(5 rows)",
+   "code": 0
+  },
+  "cost_services": {
+   "cmd": "ops/cost.sh 2026-11-01 2026-12-07 rg services     # the course resource group, from Azure's bill",
+   "out": "Azure actual cost, 2026-11-01 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course, view: services\n  Azure Databricks              $8.42\n  Storage                       $0.05\n  Azure Monitor                 $0\n  total                         $8.47",
+   "code": 0
+  },
+  "cost_meters": {
+   "cmd": "ops/cost.sh 2026-11-01 2026-12-07 rg meters     # Azure Databricks, by kind of DBU",
+   "out": "Azure actual cost, 2026-11-01 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course, view: meters\n  Premium Serverless SQL DBU                10.73 DBU   $7.51\n  Premium Automated Serverless Compute DBU  1.19 DBU    $0.54\n  Premium Jobs Compute DBU                  1.17 DBU    $0.35\n  Premium All-purpose Compute DBU           0.04 DBU    $0.02\n  total Azure Databricks                     13.13 DBU   $8.42",
+   "code": 0
+  },
+  "cost_daily": {
+   "cmd": "ops/cost.sh 2026-11-25 2026-12-07 rg daily     # Azure Databricks, by day",
+   "out": "Azure actual cost, 2026-11-25 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course, view: daily\n  2026-12-01  $1.36\n  2026-12-04  $0.13\n  2026-12-05  $6.94",
+   "code": 0
+  },
+  "cost_managed": {
+   "cmd": "ops/cost.sh 2026-11-01 2026-12-07 managed     # the cluster VMs' resource group",
+   "out": "Azure actual cost, 2026-11-01 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course-dbx-managed, view: services\nERROR: Unauthorized({\"error\":{\"code\":\"RBACAccessDenied\",\"message\":\"The client does not have authorization to perform action. Request ID: NoHttpContext\"}})",
+   "code": 0
+  },
+  "idle": {
+   "cmd": "databricks clusters list; databricks warehouses list     # is anything running that shouldn't be?",
+   "out": "clusters:\n  TERMINATED: 25\nSQL warehouse:\n  Serverless Starter Warehouse  2X-Small  auto-stop 1 min  RUNNING",
+   "code": 0
+  },
+  "deploylogs": {
+   "cmd": "databricks fs ls /Volumes/claims_dev/ops/logs/deployments/",
+   "out": "claims_dev/ops/logs/deployments/20261206T132055Z-v1.2.0-github-47653303405-exit0.log\nclaims_dev/ops/logs/deployments/20261206T141252Z-v1.3.0-github-47658045345-exit0.log\nclaims_dev/ops/logs/deployments/20261206T143837Z-v1.2.0-github-47660925129-exit0.log\nclaims_dev/ops/logs/deployments/20261206T155102Z-v1.4.0-github-local-ch29-exit0.log",
+   "code": 0
+  }
+ },
+ "metals": true
+}

@@ -1,0 +1,13 @@
+# Chapter 29 References
+- Spark monitoring and the listener interface (`SparkListener`, task metrics): https://spark.apache.org/docs/latest/monitoring.html
+- Databricks jobs: task retries (`max_retries`, `min_retry_interval_millis`, counted from the start of the failed run): https://docs.databricks.com/api/workspace/jobs/create · https://learn.microsoft.com/training/modules/implement-lakeflow-jobs/6-configure-job-automatic-restarts
+- Repair a job run (re-runs use the current job settings; `job_parameters` optional): https://docs.databricks.com/api/jobs/v2/repair.md · https://learn.microsoft.com/azure/databricks/jobs/repair-job-failures
+- Job parameters (override on run and on repair): https://learn.microsoft.com/azure/databricks/jobs/job-parameters
+- Run-if dependencies (`ALL_DONE`): https://learn.microsoft.com/azure/databricks/jobs/run-if
+- Job health rules and timeouts: https://learn.microsoft.com/azure/databricks/jobs/notifications
+- Delta Lake `RESTORE` and table history: https://docs.delta.io/latest/delta-utility.html
+- Lakeview (AI/BI) dashboards API: https://docs.databricks.com/api/workspace/lakeview
+- SQL warehouse auto-stop and serverless billing: https://learn.microsoft.com/azure/databricks/compute/sql-warehouse/
+- Azure Cost Management Query API: https://learn.microsoft.com/rest/api/cost-management/query/usage · role Cost Management Reader: https://learn.microsoft.com/azure/cost-management-billing/costs/understand-work-scopes
+- Google SRE book: Service Level Objectives (SLI, SLO, SLA, error budgets): https://sre.google/sre-book/service-level-objectives/ · Blameless postmortems: https://sre.google/sre-book/postmortem-culture/
+- Case study: PHE statement on delayed reporting of COVID-19 cases (4 Oct 2020): https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases · reporting on the XLS cause: https://www.theregister.com/2020/10/05/excel_england_coronavirus_contact_error/

@@ -1,0 +1,4 @@
+check_name  status    observed                       threshold              detail                                          
+----------  --------  -----------------------------  ---------------------  ------------------------------------------------
+freshness   CRITICAL  latest day loaded: 2026-11-04  day 2026-11-05 loaded  no successful load for 2026-11-05: data is stale
+(1 row)

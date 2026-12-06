@@ -1,0 +1,5 @@
+IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-04: mean_amount ($124,871.10; expected $1,250.13 ± 25.0%)
+	at obs.Monitor$.main(Monitor.scala:42)
+	at $line5368ad06b3584a039ab83c13534f2c6125.$read$$iw$$iw$$iw$$iw$$iw$$iw.&lt;init&gt;(&lt;console&gt;:5)
+	at $line5368ad06b3584a039ab83c13534f2c6125.$read$$iw$$iw$$iw$$iw$$iw.&lt;init&gt;(&lt;console&gt;:23)
+	at $line5368ad06b3584a039ab83c13534f2c6125.$read$$iw$$iw$$iw$$iw.&lt;init&gt;(&lt;console&gt;:25)

@@ -1,0 +1,8 @@
+2026-12-06T16:21:29Z scheduled daily run for 2026-11-05 started (run 748253190604290); the file has not arrived
+2026-12-06T16:32:12Z run 748253190604290 FAILED: load failed twice (retry after 2 min), monitor: freshness CRITICAL
+2026-12-06T16:32:31Z the file arrives: claims/claims_2026-11-05.csv
+2026-12-06T16:32:33Z repair-run 748253190604290 --rerun-all-failed-tasks (load and monitor only)
+2026-12-06T16:36:59Z run 748253190604290 SUCCESS after repair: load attempt 2 and monitor attempt 1 succeeded
+2026-12-06T16:37:56Z found: the repair ran with the job parameter's default (day 2026-11-04): run_log, ops.health and the driver log all say 2026-11-04. Day 5 is still not loaded.
+2026-12-06T16:38:02Z repair-run again (latest_repair_id 112005098564787), with job_parameters {day: 2026-11-05}
+2026-12-06T16:42:15Z run 748253190604290 SUCCESS after the second repair: day 2026-11-05 loaded and every check OK

@@ -1,0 +1,31 @@
+$ -- 1. raw amounts per day (bronze)
+load_day    rows_read  mean_raw_amount  with_decimal_point
+----------  ---------  ---------------  ------------------
+2026-11-01  300000     1245.31          299523            
+2026-11-02  300000     1246.02          299493            
+2026-11-03  300000     1245.5           299518            
+2026-11-04  300000     124796.3         1139              
+(4 rows)
+
+$ -- 2. the same claim id range, day 3 vs day 4 (raw text as received)
+load_day    source_file            claim_id   amount   status
+----------  ---------------------  ---------  -------  ------
+2026-11-03  claims_2026-11-03.csv  C00523738  2102.78  PAID  
+2026-11-03  claims_2026-11-03.csv  C00523739  834.02   PAID  
+2026-11-03  claims_2026-11-03.csv  C00523740  797.49   PAID  
+(3 rows)
+load_day    source_file            claim_id   amount  status  
+----------  ---------------------  ---------  ------  --------
+2026-11-04  claims_2026-11-04.csv  C00748404  143830  APPROVED
+2026-11-04  claims_2026-11-04.csv  C00748405  219560  DENIED  
+2026-11-04  claims_2026-11-04.csv  C00748406  211996  DENIED  
+(3 rows)
+
+$ -- 3. impact: paid amount in gold, by month
+month    claims  paid         
+-------  ------  -------------
+2026-11  21229   716941731.68 
+2026-10  398779  7482715974.23
+2026-09  386174  7157057945.60
+2026-08  158675  2630112944.26
+(4 rows)

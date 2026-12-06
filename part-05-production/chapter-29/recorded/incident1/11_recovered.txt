@@ -1,0 +1,29 @@
+$ -- after recovery: every check for 2026-11-04
+check_name        status   observed                         threshold                   
+----------------  -------  -------------------------------  ----------------------------
+duration          WARNING  56.3 s                           ≤ 44.4 s                    
+freshness         OK       latest day loaded: 2026-11-04    day 2026-11-04 loaded       
+mean_amount       OK       $1,251.16                        $1,250.13 ± 25.0%           
+quarantine_rate   OK       1.0%                             ≤ 2.0% (critical above 5.0%)
+reconciliation    OK       297008 valid + 2992 quarantined  = 300000 read               
+silver_vs_bronze  OK       $1,251.33 in silver              $1,251.16 (the file) ± 5.0% 
+volume            OK       300,000 rows                     300,000 rows ± 30.0%        
+(7 rows)
+
+$ -- silver, by the file each claim's latest version came from
+source_file            claims  mean_amount
+---------------------  ------  -----------
+claims_2026-11-01.csv  200982  1251.63    
+claims_2026-11-02.csv  225468  1250.07    
+claims_2026-11-03.csv  256879  1249.85    
+claims_2026-11-04.csv  281528  1251.33    
+(4 rows)
+
+$ -- gold, paid by month (compare with the incident)
+month    claims  paid        
+-------  ------  ------------
+2026-11  21229   13374290.51 
+2026-10  398779  249328623.92
+2026-09  386174  241576268.87
+2026-08  158675  98767287.31 
+(4 rows)

@@ -1,0 +1,9 @@
+day         run_id                 total_ms  phase_ms                                                                   
+----------  ---------------------  --------  ---------------------------------------------------------------------------
+2026-11-01  600154230024492-day_1  49648     validate=3130 merge=12587 bronze=11992 quarantine=4667 gold=7058 count=4544
+2026-11-02  600154230024492-day_2  29588     validate=2884 merge=8737 bronze=4755 quarantine=2136 gold=3825 count=2737  
+2026-11-03  600154230024492-day_3  25880     validate=1241 merge=6225 bronze=3879 quarantine=2272 gold=3409 count=2479  
+2026-11-04  1107381370796967-load  52459     validate=1623 merge=13539 bronze=15366 quarantine=3824 gold=7174 count=4993
+2026-11-04  770312230114144-load   52362     validate=3029 merge=10905 bronze=17063 quarantine=3504 gold=6760 count=5115
+2026-11-04  352121466386566-load   56276     validate=3410 merge=13242 bronze=17757 quarantine=4078 gold=6154 count=5477
+(6 rows)

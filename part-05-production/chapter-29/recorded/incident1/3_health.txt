@@ -1,0 +1,9 @@
+day         check_name       status    observed                         threshold                     detail                                        
+----------  ---------------  --------  -------------------------------  ----------------------------  ----------------------------------------------
+2026-11-04  duration         WARNING   52.5 s                           ≤ 44.4 s                      recent median 29.6 s × 1.5                    
+2026-11-04  freshness        OK        latest day loaded: 2026-11-04    day 2026-11-04 loaded         data is current                               
+2026-11-04  mean_amount      CRITICAL  $124,871.10                      $1,250.13 ± 25.0%             +9888.7% vs the median of 3 earlier days      
+2026-11-04  quarantine_rate  OK        1.0%                             ≤ 2.0% (critical above 5.0%)  2992 of 300000 rows broke a rule              
+2026-11-04  reconciliation   OK        297008 valid + 2992 quarantined  = 300000 read                 every row read is either loaded or quarantined
+2026-11-04  volume           OK        300,000 rows                     300,000 rows ± 30.0%          +0.0% vs the median of 3 earlier days         
+(6 rows)

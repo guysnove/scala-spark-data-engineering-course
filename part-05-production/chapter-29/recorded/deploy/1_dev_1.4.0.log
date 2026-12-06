@@ -1,0 +1,40 @@
+::group::validate (dev, 1.4.0)
+Name: claims-platform
+Target: dev
+Workspace:
+  Host: https://adb-7405605496451992.12.azuredatabricks.net
+  User: 30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e
+  Path: /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev
+
+Validation OK!
+::endgroup::
+::group::plan
+create jobs.claims_daily
+update jobs.claims_pipeline
+
+Plan: 1 to add, 1 to change, 0 to delete, 0 unchanged
+::endgroup::
+::group::deploy
+Uploading target/claims-platform-1.4.0.jar...
+Uploading bundle files to /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev/files...
+Updated jobs.claims_pipeline
+Created jobs.claims_daily
+Files: 18 uploaded, 0 deleted
+Resources: 1 created, 1 changed, 0 deleted, 0 unchanged
+::endgroup::
+== running job 25302219937969 (claims-platform-dev)
+run 600154230024492
+<claude-code-hint v="1" type="plugin" value="databricks@claude-plugins-official" />
+run 600154230024492: TERMINATED SUCCESS
+== deployment check: claims_dev, version 1.4.0, job run 600154230024492
+  ok    job run result                               SUCCESS
+  ok    job version tag                              1.4.0
+  ok    JAR the job runs                             claims-platform-1.4.0.jar
+  ok    days loaded by this run                      3
+  ok    days that don't reconcile                    0
+  ok    silver claims after day 3                    742290
+<claude-code-hint v="1" type="plugin" value="databricks@claude-plugins-official" />
+  ok    gold rows after day 3                        68370
+deployment check passed
+deployment log kept: /Volumes/claims_dev/ops/logs/deployments/20261206T155102Z-v1.4.0-github-local-ch29-exit0.log
+exit 0

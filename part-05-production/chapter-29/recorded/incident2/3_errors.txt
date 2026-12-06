@@ -1,0 +1,3 @@
+load attempt 0: IllegalArgumentException: no input files for 2026-11-05: abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-05*.csv
+load attempt 1: IllegalArgumentException: no input files for 2026-11-05: abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims/claims_2026-11-05*.csv
+monitor attempt 0: IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-05: freshness (latest day loaded: 2026-11-04; expected day 2026-11-05 loaded)

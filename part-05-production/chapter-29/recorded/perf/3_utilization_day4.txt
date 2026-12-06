@@ -1,0 +1,4 @@
+stages  tasks  executor_s  cpu_s  gc_s  stage_wall_s  input_mb  shuffle_mb  spill_bytes  peak_task_mem_mb
+------  -----  ----------  -----  ----  ------------  --------  ----------  -----------  ----------------
+54      122    52.7        28.1   3.5   33.8          95.2      28.5        0            264.0           
+(1 row)

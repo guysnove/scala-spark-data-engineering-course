@@ -1,0 +1,173 @@
+{
+  "cleanup_duration": 0,
+  "creator_user_name": "30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e",
+  "end_time": 1796572917531,
+  "execution_duration": 0,
+  "job_clusters": [
+    {
+      "job_cluster_key": "single_node",
+      "new_cluster": {
+        "azure_attributes": {
+          "availability": "ON_DEMAND_AZURE"
+        },
+        "cluster_log_conf": {
+          "volumes": {
+            "destination": "/Volumes/claims_dev/ops/logs"
+          }
+        },
+        "custom_tags": {
+          "ResourceClass": "SingleNode",
+          "cost_center": "claims-platform",
+          "course": "scala-spark",
+          "environment": "dev"
+        },
+        "data_security_mode": "SINGLE_USER",
+        "enable_elastic_disk": true,
+        "node_type_id": "Standard_D4ds_v5",
+        "num_workers": 0,
+        "policy_id": "00119F831ADD386B",
+        "single_user_name": "30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e",
+        "spark_conf": {
+          "spark.databricks.cluster.profile": "singleNode",
+          "spark.master": "local[*, 4]",
+          "spark.sql.shuffle.partitions": "8"
+        },
+        "spark_version": "18.x-scala2.13"
+      }
+    }
+  ],
+  "job_id": 1022657617208331,
+  "job_parameters": [
+    {
+      "default": "2026-11-04",
+      "name": "day",
+      "value": "2026-11-04"
+    }
+  ],
+  "job_run_id": 770312230114144,
+  "number_in_job": 770312230114144,
+  "original_attempt_run_id": 770312230114144,
+  "run_duration": 219880,
+  "run_id": 770312230114144,
+  "run_name": "claims-daily-dev",
+  "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/770312230114144",
+  "run_type": "JOB_RUN",
+  "setup_duration": 0,
+  "start_time": 1796572697651,
+  "state": {
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS",
+    "state_message": "",
+    "user_cancelled_or_timedout": false
+  },
+  "status": {
+    "state": "TERMINATED",
+    "termination_details": {
+      "code": "SUCCESS",
+      "message": "",
+      "type": "SUCCESS"
+    }
+  },
+  "tasks": [
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-155818-rebp7u0r",
+        "spark_context_id": "2500988220420206901"
+      },
+      "end_time": 1796572898200,
+      "execution_duration": 89000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-1.4.0.jar"
+        }
+      ],
+      "run_id": 489617135699097,
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/489617135699097",
+      "setup_duration": 111000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "cloud.CloudPipeline",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--landing=abfss://landing@stscalacourse1a4668.dfs.core.windows.net/claims",
+          "--day={{job.parameters.day}}",
+          "--as_of={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796572697681,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": "",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SUCCESS",
+          "message": "",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "load"
+    },
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "cluster_instance": {
+        "cluster_id": "1206-155818-rebp7u0r",
+        "spark_context_id": "2500988220420206901"
+      },
+      "depends_on": [
+        {
+          "task_key": "load"
+        }
+      ],
+      "end_time": 1796572917078,
+      "execution_duration": 17000,
+      "job_cluster_key": "single_node",
+      "libraries": [
+        {
+          "jar": "/Volumes/claims_dev/ops/artifacts/bundle/.internal/claims-platform-1.4.0.jar"
+        }
+      ],
+      "run_id": 961085311553721,
+      "run_if": "ALL_DONE",
+      "run_page_url": "https://adb-7405605496451992.12.azuredatabricks.net/?o=7405605496451992#job/1022657617208331/run/961085311553721",
+      "setup_duration": 1000,
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "obs.Monitor",
+        "parameters": [
+          "--catalog=claims_dev",
+          "--day={{job.parameters.day}}",
+          "--run_id={{job.run_id}}-{{task.name}}"
+        ],
+        "run_as_repl": true
+      },
+      "start_time": 1796572898546,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": "",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SUCCESS",
+          "message": "",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "monitor"
+    }
+  ],
+  "trigger": "ONE_TIME"
+}

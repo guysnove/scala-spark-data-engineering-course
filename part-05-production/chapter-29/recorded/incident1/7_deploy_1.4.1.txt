@@ -1,0 +1,6 @@
+Uploading target/claims-platform-1.4.1.jar...
+Uploading bundle files to /Workspace/Users/30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e/.bundle/claims-platform/dev/files...
+Updated jobs.claims_daily
+Updated jobs.claims_pipeline
+Files: 27 uploaded, 0 deleted
+Resources: 0 created, 2 changed, 0 deleted, 0 unchanged
