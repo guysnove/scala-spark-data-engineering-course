@@ -1,0 +1,12 @@
+rows: 1,500,000 (local[4], Spark 4.1.0)
+
+1 parse amounts + dates          Scala UDFs (as first written)            2118 ms  slowest task  1478 ms     5 tasks  UDFs: opaque to the optimizer
+1 parse amounts + dates          built-in expressions                     1293 ms  slowest task  1003 ms     5 tasks  try_cast / try_to_date, code-generated
+2 claims x member plans          sort-merge join (broadcast off)          2533 ms  slowest task   548 ms   220 tasks  SortMergeJoin
+2 claims x member plans          broadcast hash join                      1922 ms  slowest task    70 ms   212 tasks  BroadcastHashJoin
+3 gold member_month              200 shuffle partitions                   9680 ms  slowest task   329 ms   400 tasks  200 tiny tasks per shuffle
+3 gold member_month              8 shuffle partitions                     2142 ms  slowest task   283 ms   208 tasks  8 tasks: one per core, x2
+4 skewed join (40% one member)   AQE off                                  1551 ms  slowest task   492 ms   236 tasks  SortMergeJoin
+4 skewed join (40% one member)   AQE skew join on                         1848 ms  slowest task   576 ms   209 tasks  plan: no skew split
+5 three actions, one input       no cache (re-reads the CSV each time)    5686 ms  slowest task     0 ms     0 tasks  
+5 three actions, one input       cached once                               930 ms  slowest task     0 ms     0 tasks  after one count() to fill the cache

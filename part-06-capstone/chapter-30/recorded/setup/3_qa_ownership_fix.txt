@@ -1,0 +1,12 @@
+$ ALTER TABLE claims_qa.bronze.claims_raw OWNER TO `claims-data-owner`   # as claims-pipeline@qa, the current owner
+OK
+$ ALTER TABLE claims_qa.gold.member_month OWNER TO `claims-data-owner`   # as claims-pipeline@qa, the current owner
+OK
+$ ALTER TABLE claims_qa.ops.environment OWNER TO `claims-data-owner`   # as claims-pipeline@qa, the current owner
+OK
+$ ALTER TABLE claims_qa.ops.run_log OWNER TO `claims-data-owner`   # as claims-pipeline@qa, the current owner
+OK
+$ ALTER TABLE claims_qa.silver.claims OWNER TO `claims-data-owner`   # as claims-pipeline@qa, the current owner
+OK
+$ ALTER TABLE claims_qa.silver.claims_quarantine OWNER TO `claims-data-owner`   # as claims-pipeline@qa, the current owner
+OK

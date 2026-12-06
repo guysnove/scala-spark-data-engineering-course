@@ -1,0 +1,4 @@
+seed-enrollment-initial: run 991966281073291
+<claude-code-hint v="1" type="plugin" value="databricks@claude-plugins-official" />
+SUCCESS setup 381 s, run 111 s
+{"ts":"2026-12-06T21:09:58.813678319Z","level":"INFO","component":"pipeline","event":"seed_enrollment","state":"initial","rows":20000,"effective_2026_11_07":0}

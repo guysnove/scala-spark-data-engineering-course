@@ -1,0 +1,56 @@
+=== dev
+<claude-code-hint v="1" type="plugin" value="databricks@claude-plugins-official" />
+Databricks skills are not installed. To work with Databricks reliably, first run: databricks aitools install
+OK
+OK
+OK
+-- ALTER TABLE claims_dev.bronze.claims_raw ADD COLUMNS (source_system STRING COMMENT 'The sy: OK
+-- CREATE TABLE IF NOT EXISTS claims_dev.ops.file_log (: OK
+-- CREATE TABLE IF NOT EXISTS claims_dev.silver.claims_history (: OK
+-- CREATE TABLE IF NOT EXISTS claims_dev.bronze.member_plans_raw (: OK
+-- CREATE TABLE IF NOT EXISTS claims_dev.silver.member_plans (: OK
+-- CREATE TABLE IF NOT EXISTS claims_dev.gold.paid_by_plan_month (month STRING, plan STRING, : OK
+-- CREATE TABLE IF NOT EXISTS claims_dev.gold.ops_daily (: OK
+-- secret scope claims: READ for claims-pipeline@dev (30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e)
+database  tableName          isTemporary
+silver    claims             false      
+silver    claims_history     false      
+silver    claims_quarantine  false      
+silver    member_plans       false      
+=== qa
+OK
+OK
+OK
+-- ALTER TABLE claims_qa.bronze.claims_raw ADD COLUMNS (source_system STRING COMMENT 'The sys:
+FAILED: PERMISSION_DENIED: Principal 'sp-scala-spark-course' does not have SELECT on Table 'claims_qa.bronze.claims_raw'.
+-- CREATE TABLE IF NOT EXISTS claims_qa.ops.file_log (: OK
+-- CREATE TABLE IF NOT EXISTS claims_qa.silver.claims_history (: OK
+-- CREATE TABLE IF NOT EXISTS claims_qa.bronze.member_plans_raw (: OK
+-- CREATE TABLE IF NOT EXISTS claims_qa.silver.member_plans (: OK
+-- CREATE TABLE IF NOT EXISTS claims_qa.gold.paid_by_plan_month (month STRING, plan STRING, c: OK
+-- CREATE TABLE IF NOT EXISTS claims_qa.gold.ops_daily (: OK
+-- secret scope claims: READ for claims-pipeline@qa (30b2a00f-aa85-49b9-97a0-5fcdfbf1ab5e)
+database  tableName          isTemporary
+silver    claims             false      
+silver    claims_history     false      
+silver    claims_quarantine  false      
+silver    member_plans       false      
+=== prod
+OK
+OK
+OK
+-- ALTER TABLE claims_prod.bronze.claims_raw ADD COLUMNS (source_system STRING COMMENT 'The s: OK
+-- CREATE TABLE IF NOT EXISTS claims_prod.ops.file_log (: OK
+-- CREATE TABLE IF NOT EXISTS claims_prod.silver.claims_history (: OK
+-- CREATE TABLE IF NOT EXISTS claims_prod.bronze.member_plans_raw (: OK
+-- CREATE TABLE IF NOT EXISTS claims_prod.silver.member_plans (: OK
+-- CREATE TABLE IF NOT EXISTS claims_prod.gold.paid_by_plan_month (month STRING, plan STRING,: OK
+-- CREATE TABLE IF NOT EXISTS claims_prod.gold.ops_daily (: OK
+-- secret scope claims: READ for claims-pipeline@prod (9000130e-94a0-4fa9-af6d-779868d27cdd)
+database  tableName          isTemporary
+silver    claims             false      
+silver    claims_history     false      
+silver    claims_quarantine  false      
+silver    member_plans       false      
+silver    members            false      
+-- ALTER TABLE claims_qa.bronze.claims_raw ADD COLUMNS (source_system STRING COMMENT 'The sys: OK

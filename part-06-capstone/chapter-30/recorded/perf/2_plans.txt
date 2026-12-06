@@ -1,0 +1,242 @@
+== before: Scala UDFs ==
+== Physical Plan ==
+* Project (2)
++- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [1]: [amount#4]
+Batched: false
+Location: InMemoryFileIndex [file:/home/claude/scala-spark-data-engineering-course/part-06-capstone/chapter-30/code/claims-platform/data/landing/claims_2026-11-01.csv, ... 4 entries]
+ReadSchema: struct<amount:string>
+
+(2) Project [codegen id : 1]
+Output [1]: [UDF(amount#4) AS UDF(amount)#5851]
+Input [1]: [amount#4]
+
+
+== after: built-in ==
+== Physical Plan ==
+* Project (2)
++- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [1]: [amount#4]
+Batched: false
+Location: InMemoryFileIndex [file:/home/claude/scala-spark-data-engineering-course/part-06-capstone/chapter-30/code/claims-platform/data/landing/claims_2026-11-01.csv, ... 4 entries]
+ReadSchema: struct<amount:string>
+
+(2) Project [codegen id : 1]
+Output [1]: [try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) AS TRY_CAST(regexp_replace(trim(amount), [,$], , 1) AS DECIMAL(12,2))#5855]
+Input [1]: [amount#4]
+
+
+== gold.paid_by_plan_month ==
+== Physical Plan ==
+AdaptiveSparkPlan (38)
++- HashAggregate (37)
+   +- Exchange (36)
+      +- HashAggregate (35)
+         +- Project (34)
+            +- BroadcastHashJoin LeftOuter BuildRight (33)
+               :- InMemoryTableScan (1)
+               :     +- InMemoryRelation (2)
+               :           +- AdaptiveSparkPlan (30)
+                              +- == Final Plan ==
+                                 ResultQueryStage (19)
+                                 +- * Project (18)
+                                    +- * Filter (17)
+                                       +- Window (16)
+                                          +- WindowGroupLimit (15)
+                                             +- * Sort (14)
+                                                +- ShuffleQueryStage (13), Statistics(sizeInBytes=153.6 MiB, rowCount=1.42E+6)
+                                                   +- Exchange (12)
+                                                      +- WindowGroupLimit (11)
+                                                         +- * Sort (10)
+                                                            +- * Project (9)
+                                                               +- Filter (8)
+                                                                  +- TableCacheQueryStage (7), Statistics(sizeInBytes=104.5 MiB)
+                                                                     +- InMemoryTableScan (3)
+                                                                           +- InMemoryRelation (4)
+                                                                                 +- * Project (6)
+                                                                                    +- Scan csv  (5)
+                              +- == Initial Plan ==
+                                 Project (29)
+                                 +- Filter (28)
+                                    +- Window (27)
+                                       +- WindowGroupLimit (26)
+                                          +- Sort (25)
+                                             +- Exchange (24)
+                                                +- WindowGroupLimit (23)
+                                                   +- Sort (22)
+                                                      +- Project (21)
+                                                         +- Filter (20)
+                                                            +- InMemoryTableScan (3)
+                                                                  +- InMemoryRelation (4)
+                                                                        +- * Project (6)
+                                                                           +- Scan csv  (5)
+               +- BroadcastExchange (32)
+                  +- LocalTableScan (31)
+
+
+(1) InMemoryTableScan
+Output [4]: [member_id#283, service_date#284, amount#285, status#286]
+Arguments: [member_id#283, service_date#284, amount#285, status#286]
+
+(2) InMemoryRelation
+Arguments: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) InMemoryTableScan
+Output [8]: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1]
+Arguments: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1], [(size(knownnotcontainsnull(filter(array(CASE WHEN (isnull(upper(trim(claim_id#0, None))) OR (upper(trim(claim_id#0, None)) = )) THEN missing claim_id END, CASE WHEN (isnull(try_cast(trim(version#1, None) as int)) OR (try_cast(trim(version#1, None) as int) < 1)) THEN bad version END, CASE WHEN (isnull(upper(trim(member_id#2, None))) OR (upper(trim(member_id#2, None)) = )) THEN missing member END, CASE WHEN isnull(cast(gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) as date)) THEN bad service_date END, CASE WHEN (gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) >= 2026-11-06 00:00:00) THEN future service_date END, CASE WHEN (isnull(try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2))) OR (try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) < 0.00)) THEN bad amount END, CASE WHEN NOT coalesce(upper(trim(status#5, None)) IN (SUBMITTED,APPROVED,PAID,DENIED), false) THEN unknown status END, CASE WHEN isnull(cast(trim(updated_at#6, None) as timestamp)) THEN bad updated_at END), lambdafunction(isnotnull(lambda arg#290), lambda arg#290, false))), false) = 0)]
+
+(4) InMemoryRelation
+Arguments: [claim_id#0, version#1, member_id#2, service_date#3, amount#4, status#5, updated_at#6, source_file#8], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(5) Scan csv 
+Output [7]: [claim_id#0, version#1, member_id#2, service_date#3, amount#4, status#5, updated_at#6]
+Batched: false
+Location: InMemoryFileIndex [file:/home/claude/scala-spark-data-engineering-course/part-06-capstone/chapter-30/code/claims-platform/data/landing/claims_2026-11-01.csv, ... 4 entries]
+ReadSchema: struct<claim_id:string,version:string,member_id:string,service_date:string,amount:string,status:string,updated_at:string>
+
+(6) Project [codegen id : 1]
+Output [8]: [claim_id#0, version#1, member_id#2, service_date#3, amount#4, status#5, updated_at#6, f AS source_file#8]
+Input [7]: [claim_id#0, version#1, member_id#2, service_date#3, amount#4, status#5, updated_at#6]
+
+(7) TableCacheQueryStage
+Output [8]: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1]
+Arguments: 0
+
+(8) Filter
+Input [8]: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1]
+Condition : (size(knownnotcontainsnull(filter(array(CASE WHEN (isnull(upper(trim(claim_id#0, None))) OR (upper(trim(claim_id#0, None)) = )) THEN missing claim_id END, CASE WHEN (isnull(try_cast(trim(version#1, None) as int)) OR (try_cast(trim(version#1, None) as int) < 1)) THEN bad version END, CASE WHEN (isnull(upper(trim(member_id#2, None))) OR (upper(trim(member_id#2, None)) = )) THEN missing member END, CASE WHEN isnull(cast(gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) as date)) THEN bad service_date END, CASE WHEN (gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) >= 2026-11-06 00:00:00) THEN future service_date END, CASE WHEN (isnull(try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2))) OR (try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) < 0.00)) THEN bad amount END, CASE WHEN NOT coalesce(upper(trim(status#5, None)) IN (SUBMITTED,APPROVED,PAID,DENIED), false) THEN unknown status END, CASE WHEN isnull(cast(trim(updated_at#6, None) as timestamp)) THEN bad updated_at END), lambdafunction(isnotnull(lambda arg#290), lambda arg#290, false))), false) = 0)
+
+(9) Project [codegen id : 1]
+Output [8]: [upper(trim(claim_id#0, None)) AS claim_id#281, try_cast(trim(version#1, None) as int) AS version#282, upper(trim(member_id#2, None)) AS member_id#283, cast(gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) as date) AS service_date#284, try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) AS amount#285, upper(trim(status#5, None)) AS status#286, cast(trim(updated_at#6, None) as timestamp) AS updated_at#287, source_file#8]
+Input [8]: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1]
+
+(10) Sort [codegen id : 1]
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281 ASC NULLS FIRST, version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], false, 0
+
+(11) WindowGroupLimit
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281], [version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], row_number(), 1, Partial
+
+(12) Exchange
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: hashpartitioning(claim_id#281, 200), ENSURE_REQUIREMENTS, [plan_id=173]
+
+(13) ShuffleQueryStage
+Output [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: 1
+
+(14) Sort [codegen id : 2]
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281 ASC NULLS FIRST, version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], false, 0
+
+(15) WindowGroupLimit
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281], [version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], row_number(), 1, Final
+
+(16) Window
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [row_number() windowspecdefinition(claim_id#281, version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS _rn#291], [claim_id#281], [version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST]
+
+(17) Filter [codegen id : 3]
+Input [9]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8, _rn#291]
+Condition : (_rn#291 = 1)
+
+(18) Project [codegen id : 3]
+Output [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Input [9]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8, _rn#291]
+
+(19) ResultQueryStage
+Output [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: 2
+
+(20) Filter
+Input [8]: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1]
+Condition : (size(knownnotcontainsnull(filter(array(CASE WHEN (isnull(upper(trim(claim_id#0, None))) OR (upper(trim(claim_id#0, None)) = )) THEN missing claim_id END, CASE WHEN (isnull(try_cast(trim(version#1, None) as int)) OR (try_cast(trim(version#1, None) as int) < 1)) THEN bad version END, CASE WHEN (isnull(upper(trim(member_id#2, None))) OR (upper(trim(member_id#2, None)) = )) THEN missing member END, CASE WHEN isnull(cast(gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) as date)) THEN bad service_date END, CASE WHEN (gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) >= 2026-11-06 00:00:00) THEN future service_date END, CASE WHEN (isnull(try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2))) OR (try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) < 0.00)) THEN bad amount END, CASE WHEN NOT coalesce(upper(trim(status#5, None)) IN (SUBMITTED,APPROVED,PAID,DENIED), false) THEN unknown status END, CASE WHEN isnull(cast(trim(updated_at#6, None) as timestamp)) THEN bad updated_at END), lambdafunction(isnotnull(lambda arg#290), lambda arg#290, false))), false) = 0)
+
+(21) Project
+Output [8]: [upper(trim(claim_id#0, None)) AS claim_id#281, try_cast(trim(version#1, None) as int) AS version#282, upper(trim(member_id#2, None)) AS member_id#283, cast(gettimestamp(trim(service_date#3, None), yyyy-MM-dd, TimestampType, try_to_date, Some(America/New_York), false) as date) AS service_date#284, try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) AS amount#285, upper(trim(status#5, None)) AS status#286, cast(trim(updated_at#6, None) as timestamp) AS updated_at#287, source_file#8]
+Input [8]: [amount#4, claim_id#0, member_id#2, service_date#3, source_file#8, status#5, updated_at#6, version#1]
+
+(22) Sort
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281 ASC NULLS FIRST, version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], false, 0
+
+(23) WindowGroupLimit
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281], [version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], row_number(), 1, Partial
+
+(24) Exchange
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: hashpartitioning(claim_id#281, 200), ENSURE_REQUIREMENTS, [plan_id=85]
+
+(25) Sort
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281 ASC NULLS FIRST, version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], false, 0
+
+(26) WindowGroupLimit
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [claim_id#281], [version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST], row_number(), 1, Final
+
+(27) Window
+Input [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: [row_number() windowspecdefinition(claim_id#281, version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS _rn#291], [claim_id#281], [version#282 DESC NULLS LAST, updated_at#287 DESC NULLS LAST, source_file#8 DESC NULLS LAST]
+
+(28) Filter
+Input [9]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8, _rn#291]
+Condition : (_rn#291 = 1)
+
+(29) Project
+Output [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Input [9]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8, _rn#291]
+
+(30) AdaptiveSparkPlan
+Output [8]: [claim_id#281, version#282, member_id#283, service_date#284, amount#285, status#286, updated_at#287, source_file#8]
+Arguments: isFinalPlan=true
+
+(31) LocalTableScan
+Output [4]: [member_id#277, plan#278, valid_from#279, valid_to#280]
+Arguments: [member_id#277, plan#278, valid_from#279, valid_to#280]
+
+(32) BroadcastExchange
+Input [4]: [member_id#277, plan#278, valid_from#279, valid_to#280]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2233]
+
+(33) BroadcastHashJoin
+Left keys [1]: [member_id#283]
+Right keys [1]: [member_id#277]
+Join type: LeftOuter
+Join condition: ((service_date#284 >= valid_from#279) AND (service_date#284 <= valid_to#280))
+
+(34) Project
+Output [4]: [amount#285, status#286, date_format(cast(service_date#284 as timestamp), yyyy-MM, Some(America/New_York)) AS _groupingexpression#5955, coalesce(plan#278, NO PLAN ON FILE) AS _groupingexpression#5956]
+Input [8]: [member_id#283, service_date#284, amount#285, status#286, member_id#277, plan#278, valid_from#279, valid_to#280]
+
+(35) HashAggregate
+Input [4]: [amount#285, status#286, _groupingexpression#5955, _groupingexpression#5956]
+Keys [2]: [_groupingexpression#5955, _groupingexpression#5956]
+Functions [2]: [partial_count(1), partial_sum(CASE WHEN (status#286 = PAID) THEN amount#285 END)]
+Aggregate Attributes [3]: [count#5997L, sum#5998, isEmpty#5999]
+Results [5]: [_groupingexpression#5955, _groupingexpression#5956, count#6000L, sum#6001, isEmpty#6002]
+
+(36) Exchange
+Input [5]: [_groupingexpression#5955, _groupingexpression#5956, count#6000L, sum#6001, isEmpty#6002]
+Arguments: hashpartitioning(_groupingexpression#5955, _groupingexpression#5956, 8), ENSURE_REQUIREMENTS, [plan_id=2238]
+
+(37) HashAggregate
+Input [5]: [_groupingexpression#5955, _groupingexpression#5956, count#6000L, sum#6001, isEmpty#6002]
+Keys [2]: [_groupingexpression#5955, _groupingexpression#5956]
+Functions [2]: [count(1), sum(CASE WHEN (status#286 = PAID) THEN amount#285 END)]
+Aggregate Attributes [2]: [count(1)#5872L, sum(CASE WHEN (status#286 = PAID) THEN amount#285 END)#5873]
+Results [4]: [_groupingexpression#5955 AS month#5856, _groupingexpression#5956 AS plan#5857, count(1)#5872L AS claims#5858L, sum(CASE WHEN (status#286 = PAID) THEN amount#285 END)#5873 AS paid#5859]
+
+(38) AdaptiveSparkPlan
+Output [4]: [month#5856, plan#5857, claims#5858L, paid#5859]
+Arguments: isFinalPlan=false
+

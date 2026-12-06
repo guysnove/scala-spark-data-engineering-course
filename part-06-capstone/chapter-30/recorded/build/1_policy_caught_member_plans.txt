@@ -1,0 +1,2 @@
+- the claims policy keeps every rule *** FAILED ***
+  List("bronze.member_plans_raw.member_id: sensitive column in a internal table", "silver.member_plans.member_id: sensitive column in a internal table") did not equal List() (PolicySpec.scala:10)

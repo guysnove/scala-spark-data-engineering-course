@@ -1,4 +1,4 @@
-# Chapter 28: CI/CD for the claims platform (part-05-production/chapter-28/code/claims-platform).
+# Chapter 28: CI/CD for the claims platform. Since Chapter 30 it builds the capstone (part-06-capstone/chapter-30/code/claims-platform).
 #   every pull request:       build, all tests (including the governance policy rules), package, validate the bundle
 #   every push to main:       ... then deploy to dev, run, check; then QA, run, check
 #   every tag vX.Y.Z:         build that exact commit, then deploy to prod after a person approves (environment "prod")
@@ -7,10 +7,10 @@ name: claims-platform
 
 on:
   pull_request:
-    paths: ["part-05-production/chapter-28/code/claims-platform/**", ".github/workflows/claims-platform.yml"]
+    paths: ["part-06-capstone/chapter-30/code/claims-platform/**", ".github/workflows/claims-platform.yml"]
   push:
     branches: [main]
-    paths: ["part-05-production/chapter-28/code/claims-platform/**", ".github/workflows/claims-platform.yml"]
+    paths: ["part-06-capstone/chapter-30/code/claims-platform/**", ".github/workflows/claims-platform.yml"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -32,7 +32,7 @@ env:
 
 defaults:
   run:
-    working-directory: part-05-production/chapter-28/code/claims-platform
+    working-directory: part-06-capstone/chapter-30/code/claims-platform
 
 jobs:
   build:
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: claims-platform-jar
-          path: part-05-production/chapter-28/code/claims-platform/target/claims-platform-*.jar
+          path: part-06-capstone/chapter-30/code/claims-platform/target/claims-platform-*.jar
           if-no-files-found: error
 
   validate:
@@ -83,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: {name: claims-platform-jar, path: part-05-production/chapter-28/code/claims-platform/target}
+        with: {name: claims-platform-jar, path: part-06-capstone/chapter-30/code/claims-platform/target}
       - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
       - name: Deploy to dev, run, check
         env:
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: {name: claims-platform-jar, path: part-05-production/chapter-28/code/claims-platform/target}
+        with: {name: claims-platform-jar, path: part-06-capstone/chapter-30/code/claims-platform/target}
       - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
       - name: Deploy to QA, run, check
         env:
@@ -115,7 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: {name: claims-platform-jar, path: part-05-production/chapter-28/code/claims-platform/target}
+        with: {name: claims-platform-jar, path: part-06-capstone/chapter-30/code/claims-platform/target}
       - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
       - name: Deploy to prod, run, check
         env:
