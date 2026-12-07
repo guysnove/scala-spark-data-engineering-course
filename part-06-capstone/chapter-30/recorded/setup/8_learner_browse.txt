@@ -1,0 +1,6 @@
+$ GRANT BROWSE ON CATALOG claims_dev TO `guysnovelutumba@gmail.com`     # metadata only, no data
+OK
+$ GRANT BROWSE ON CATALOG claims_qa TO `guysnovelutumba@gmail.com`     # metadata only, no data
+OK
+$ GRANT BROWSE ON CATALOG claims_prod TO `guysnovelutumba@gmail.com`     # metadata only, no data
+OK

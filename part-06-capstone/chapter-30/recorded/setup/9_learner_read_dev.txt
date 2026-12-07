@@ -1,0 +1,2 @@
+$ GRANT USE CATALOG, USE SCHEMA, SELECT, READ VOLUME ON CATALOG claims_dev TO `guysnovelutumba@gmail.com`     # read-only, dev only
+OK

@@ -1,0 +1,12 @@
+$ RESTORE TABLE claims_dev.silver.claims TO VERSION AS OF 69     # its state after 2.0.1's deployment check, before the scenarios
+OK
+$ RESTORE TABLE claims_dev.silver.claims_history TO VERSION AS OF 6     # its state after 2.0.1's deployment check, before the scenarios
+OK
+$ DELETE FROM claims_dev.bronze.claims_raw WHERE load_day > '2026-11-03'
+602003           
+$ DELETE FROM claims_dev.silver.claims_quarantine WHERE load_day > '2026-11-03'
+5961             
+silver_claims  bronze_days  history_last_day
+-------------  -----------  ----------------
+742290         3            2026-11-03      
+(1 row)

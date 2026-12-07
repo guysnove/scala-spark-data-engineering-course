@@ -103,6 +103,9 @@ def recorded():
     rec("seed2", "ops/seed_enrollment.sh changed     # 2% of members move plan, effective 2026-11-07", f("setup/6_seed_enrollment_changed.txt"))
     rec("ci1", "GitHub check runs for commit c4de5cb (2.0.0)", f("ci/1_push_2.0.0_c4de5cb.txt"))
     rec("ci2", "GitHub check runs for commit 855382f (2.0.1)", f("ci/2_push_2.0.1_855382f.txt"))
+    rec("ci3", "GitHub check runs for tag v2.0.1 (the release, approved by the learner)", f("ci/3_release_v2.0.1.txt"))
+    rec("prodlog", "databricks fs cat /Volumes/claims_prod/ops/logs/deployments/20261206T235559Z-v2.0.1-github-47717923540-exit0.log",
+        "\n".join(l for l in f("ci/4_prod_deployment_log.txt").split("\n") if not l.startswith("  Path") and "Uploading" not in l)[-1800:])
     rec("timeline", "the scenario runs, as kept", f("scenarios/0_timeline.txt"))
     rec("runA", "databricks jobs get-run 185200339744241     # run A: day 2026-11-06, with its two repairs", f("scenarios/1_runA_attempts.txt"))
     rec("runA_err", "databricks jobs get-run-output …     # why the first attempts failed",

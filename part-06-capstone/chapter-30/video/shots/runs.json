@@ -193,7 +193,7 @@
   },
   "versions": {
    "cmd": "databricks jobs get \u2026 (claims-platform-dev, -qa, -prod)     # what each environment runs",
-   "out": "job                     version   JAR\n---                     -------   ---\nclaims-platform-dev     2.0.1     claims-platform-2.0.1.jar\nclaims-platform-qa      2.0.1     claims-platform-2.0.1.jar\nclaims-platform-prod    1.2.0     claims-platform-1.2.0.jar",
+   "out": "job                     version   JAR\n---                     -------   ---\nclaims-platform-dev     2.0.1     claims-platform-2.0.1.jar\nclaims-platform-qa      2.0.1     claims-platform-2.0.1.jar\nclaims-platform-prod    2.0.1     claims-platform-2.0.1.jar",
    "code": 0
   },
   "quota": {
@@ -203,18 +203,30 @@
   },
   "cost_sub": {
    "cmd": "ops/cost.sh 2026-11-01 2026-12-08 sub     # the whole subscription, from Azure's bill",
-   "out": "Azure actual cost, 2026-11-01 to 2026-12-08, scope: , view: services\n  Azure Databricks              $12.03\n  Virtual Machines              $0.81\n  Storage                       $0.41\n  NAT Gateway                   $0.08\n  Virtual Network               $0.05\n  Bandwidth                     $0.01\n  Azure Monitor                 $0\n  total                         $13.39",
+   "out": "Azure actual cost, 2026-11-01 to 2026-12-08, scope: , view: services\n  Azure Databricks              $13.42\n  Virtual Machines              $0.88\n  Storage                       $0.42\n  NAT Gateway                   $0.08\n  Virtual Network               $0.06\n  Bandwidth                     $0.01\n  Azure Monitor                 $0\n  total                         $14.88",
    "code": 0
   },
   "cost_daily": {
    "cmd": "ops/cost.sh 2026-12-01 2026-12-08 sub daily     # Azure Databricks, by day",
-   "out": "Azure actual cost, 2026-12-01 to 2026-12-08, scope: , view: daily\n  2026-12-01  $1.36\n  2026-12-04  $0.13\n  2026-12-05  $6.94\n  2026-12-06  $3.61",
+   "out": "Azure actual cost, 2026-12-01 to 2026-12-08, scope: , view: daily\n  2026-12-01  $1.36\n  2026-12-04  $0.13\n  2026-12-05  $6.94\n  2026-12-06  $5",
    "code": 0
   },
   "idle": {
    "cmd": "databricks clusters list; databricks warehouses list",
-   "out": "clusters:\n  TERMINATED: 39\nSQL warehouse:\n  Serverless Starter Warehouse  auto-stop 1 min  RUNNING",
+   "out": "clusters:\n  TERMINATED: 40\nSQL warehouse:\n  Serverless Starter Warehouse  auto-stop 1 min  STOPPING",
    "code": 0
+  },
+  "ci3": {
+   "cmd": "GitHub check runs for tag v2.0.1 (the release, approved by the learner)",
+   "out": "deploy-qa completed skipped 2026-12-06T23:44:36Z -> 2026-12-06T23:44:36Z\nvalidate completed skipped 2026-12-06T23:44:36Z -> 2026-12-06T23:44:36Z\ndeploy-dev completed skipped 2026-12-06T23:44:36Z -> 2026-12-06T23:44:36Z\ndeploy-prod completed success 2026-12-06T23:44:59Z -> 2026-12-06T23:56:04Z\nbuild completed success 2026-12-06T23:43:43Z -> 2026-12-06T23:44:36Z",
+   "code": 0,
+   "recorded": true
+  },
+  "prodlog": {
+   "cmd": "databricks fs cat /Volumes/claims_prod/ops/logs/deployments/20261206T235559Z-v2.0.1-github-47717923540-exit0.log",
+   "out": "Name: claims-platform\nTarget: prod\nWorkspace:\n  Host: https://adb-7405605496451992.12.azuredatabricks.net\n  User: 9000130e-94a0-4fa9-af6d-779868d27cdd\nValidation OK!\ncreate jobs.claims_daily\nupdate jobs.claims_pipeline\ncreate jobs.claims_reprocess\nPlan: 2 to add, 1 to change, 0 to delete, 0 unchanged\nCreated jobs.claims_daily\nUpdated jobs.claims_pipeline\nCreated jobs.claims_reprocess\nFiles: 29 uploaded, 0 deleted\nResources: 2 created, 1 changed, 0 deleted, 0 unchanged\n== running job 982400150142391 (claims-platform-prod)\nrun 559552064164998\nrun 559552064164998: TERMINATED SUCCESS\n== deployment check: claims_prod, version 2.0.1, job run 559552064164998\n  ok    job run result                               SUCCESS\n  ok    job version tag                              2.0.1\n  ok    JAR the job runs                             claims-platform-2.0.1.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed",
+   "code": 0,
+   "recorded": true
   }
  },
  "metals": true
