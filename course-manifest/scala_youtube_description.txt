@@ -1,0 +1,899 @@
+==============================================================================
+PLAYLIST
+==============================================================================
+
+Title: Complete Scala, Apache Spark & Enterprise Data Engineering (Full Course, 30 Chapters)
+
+Description:
+Learn data engineering from absolute zero to production, in 30 chapters and about 27 hours of video. No experience needed: Chapter 1 starts with how a computer works. By Chapter 30 you build, test, deploy and operate an enterprise healthcare claims platform on Azure Databricks.
+
+What makes this course different: everything you see runs for real. Code is compiled and tested, Spark jobs run on real clusters, cloud steps run on a real Azure subscription, and costs come from the real Azure bill. When something goes wrong, you see it diagnosed and fixed. Anything only explained, not run, is clearly labelled. All data is synthetic: no real patients or claims.
+
+The course:
+Part I (Ch 1–7): Scala programming, from your first program to a tested application
+Part II (Ch 8–13): Apache Spark: distributed computing, DataFrames, Spark SQL, Delta Lake
+Part III (Ch 14–20): data modelling, ingestion, data quality, pipelines, orchestration, frameworks
+Part IV (Ch 21–24): Spark performance, query plans, Kafka and Structured Streaming
+Part V (Ch 25–29): testing, Azure Databricks, governance, CI/CD, observability and cost
+Part VI (Ch 30): capstone: an enterprise healthcare claims platform
+
+Four major projects: a Scala transaction processor (Ch 7), a batch data engineering framework (Ch 20), a real-time event processing platform (Ch 24), and the enterprise claims platform (Ch 30).
+
+Versions: Scala 2.13, JDK 21, sbt, Apache Spark 4, Delta Lake, Kafka 4, Airflow 3, Azure Databricks Runtime 18 LTS.
+Code, exercises, solutions and verification notes: https://github.com/guysnove/scala-spark-data-engineering-course
+
+Narration is computer-generated (text-to-speech). Every chapter has English subtitles, exercises with solutions, and a quiz.
+
+#Scala #ApacheSpark #DataEngineering #Databricks #Azure #DeltaLake #BigData
+
+
+==============================================================================
+CHAPTER 1  (Part I: Scala programming, 2 h 18 min)
+==============================================================================
+
+Title: Ch 1: Introduction to Programming, Data Engineering, and Big Data
+
+Description:
+Start from zero: how computers run programs, what data engineering is, and how Scala, Spark and Databricks fit together.
+
+In this chapter:
+• How computers, hardware and software work, and what programming really means
+• Source code, compilation and the Java Virtual Machine, and why Scala runs on it
+• What data is: structured and unstructured data, databases, data lakes and warehouses
+• What data engineers do: ETL and ELT, batch vs streaming, and data pipelines
+• Why big data needs distributed computing, and what Apache Spark and Databricks add
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+This is the first chapter. Start here!
+Next: Chapter 2: Development Environment and Scala Fundamentals
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 2  (Part I: Scala programming, 1 h 53 min)
+==============================================================================
+
+Title: Ch 2: Development Environment and Scala Fundamentals | Scala & Spark Data Engineering Course
+
+Description:
+Set up a professional Scala environment and write your first real programs.
+
+In this chapter:
+• Install VS Code, a JDK, Scala, sbt and the Metals extension
+• Use the terminal, create a project and understand build.sbt
+• Write Hello World, then values, variables, types and strings
+• Use operators, Boolean logic, type inference and console input/output
+• Compile, run, and read error messages without fear
+• Project: an employee payroll and expense calculator
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 1: Introduction to Programming, Data Engineering, and Big Data
+Next: Chapter 3: Control Flow, Functions and Problem Solving
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 3  (Part I: Scala programming, 1 h 14 min)
+==============================================================================
+
+Title: Ch 3: Control Flow, Functions and Problem Solving | Scala & Spark Data Engineering Course
+
+Description:
+Think like a programmer: break problems down and turn them into clear, reusable Scala functions.
+
+In this chapter:
+• Computational thinking, algorithms and pseudocode
+• if/else expressions, pattern matching basics and loops
+• Functions and methods: parameters, return types, default and named arguments, overloading
+• Scope, recursion and basic debugging
+• Project: a banking transaction calculator with configurable validation rules
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 2: Development Environment and Scala Fundamentals
+Next: Chapter 4: Object-Oriented Programming with Scala
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 4  (Part I: Scala programming, 1 h 10 min)
+==============================================================================
+
+Title: Ch 4: Object-Oriented Programming with Scala | Scala & Spark Data Engineering Course
+
+Description:
+Model real business entities with classes, traits and case classes.
+
+In this chapter:
+• Classes, objects, constructors, fields and encapsulation
+• Inheritance, polymorphism, traits and abstract classes
+• Companion objects, case classes, sealed traits and algebraic data types
+• Composition vs inheritance and object-oriented design principles
+• Debugging object-oriented code in VS Code
+• Project: an extensible customer and financial transaction management system
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 3: Control Flow, Functions and Problem Solving
+Next: Chapter 5: Scala Collections and Functional Programming
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 5  (Part I: Scala programming, 1 h 05 min)
+==============================================================================
+
+Title: Ch 5: Scala Collections and Functional Programming | Scala & Spark Data Engineering Course
+
+Description:
+Process data the functional way: immutable collections and higher-order functions.
+
+In this chapter:
+• Arrays, Lists, Seqs, Sets, Maps and Tuples, mutable vs immutable
+• Lambdas and higher-order functions: map, filter, flatMap, fold, reduce, groupBy
+• Pure functions, referential transparency and function composition
+• Lazy evaluation basics and functional vs imperative style
+• Real measurements of collection performance
+• Project: summarizing financial transaction records functionally
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 4: Object-Oriented Programming with Scala
+Next: Chapter 6: Advanced Scala Programming and Type-Safe Applications
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 6  (Part I: Scala programming, 57 min)
+==============================================================================
+
+Title: Ch 6: Advanced Scala Programming and Type-Safe Applications | Scala & Spark Data Engineering Course
+
+Description:
+Write Scala that fails safely: types for errors, safe parsing, and concurrency done right.
+
+In this chapter:
+• Advanced pattern matching, generics and variance
+• Option, Try and Either for safe parsing and error modelling
+• For-comprehensions, currying, partial application and type classes
+• Futures, execution contexts, thread safety, and a real race condition
+• Java interoperability, and Scala 2 vs Scala 3
+• Project: an asynchronous data ingestion app with validation and error reporting
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 5: Scala Collections and Functional Programming
+Next: Chapter 7: Professional Scala Engineering (Major Project 1)
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 7  (Part I: Scala programming, 56 min)
+==============================================================================
+
+Title: Ch 7: Professional Scala Engineering (Major Project 1) | Scala & Spark Data Engineering Course
+
+Description:
+Build Scala like a professional team: structure, tests, tooling, packaging and Git.
+
+In this chapter:
+• Project organization, sbt in depth, dependencies and multi-module builds
+• Configuration, logging and an error-handling architecture
+• ScalaTest unit tests, test doubles, Scalafmt and Scalafix
+• Debugging and profiling in VS Code; packaging JAR files
+• Git, GitHub, code reviews and CI fundamentals
+• Major Project 1: a complete Scala transaction processing application
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 6: Advanced Scala Programming and Type-Safe Applications
+Next: Chapter 8: Distributed Computing and Apache Spark Fundamentals
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 8  (Part II: Apache Spark foundations, 46 min)
+==============================================================================
+
+Title: Ch 8: Distributed Computing and Apache Spark Fundamentals | Scala & Spark Data Engineering Course
+
+Description:
+Why one computer isn't enough, and how Spark spreads work across many.
+
+In this chapter:
+• Distributed computing concepts and why Spark exists
+• SparkSession, drivers, executors, jobs, stages and tasks
+• Running Spark 4 locally and reading the Spark UI
+• Lazy evaluation, transformations and actions
+• How clusters work (local mode run for real; clusters explained)
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 7: Professional Scala Engineering (Major Project 1)
+Next: Chapter 9: Apache Spark Architecture and Internals
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 9  (Part II: Apache Spark foundations, 1 h 12 min)
+==============================================================================
+
+Title: Ch 9: Apache Spark Architecture and Internals | Scala & Spark Data Engineering Course
+
+Description:
+See Spark's architecture working on a real standalone cluster.
+
+In this chapter:
+• A real Spark standalone cluster: a master, two workers and the History Server
+• The DAG scheduler, stages, shuffles and task scheduling
+• Memory management, executors and resource allocation
+• Reading the Spark UI and event logs
+• YARN, Kubernetes and multi-machine clusters explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 8: Distributed Computing and Apache Spark Fundamentals
+Next: Chapter 10: RDDs, DataFrames and Datasets
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 10  (Part II: Apache Spark foundations, 55 min)
+==============================================================================
+
+Title: Ch 10: RDDs, DataFrames and Datasets | Scala & Spark Data Engineering Course
+
+Description:
+Spark's three APIs: when to use each, and what Spark does underneath.
+
+In this chapter:
+• RDDs: the foundation, and why you rarely use them now
+• DataFrames, schemas and columns
+• Typed Datasets with case classes, and compile-time safety
+• Caching and the Storage tab
+• Choosing the right API for the job
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 9: Apache Spark Architecture and Internals
+Next: Chapter 11: Reading, Writing and Managing Data
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 11  (Part II: Apache Spark foundations, 48 min)
+==============================================================================
+
+Title: Ch 11: Reading, Writing and Managing Data | Scala & Spark Data Engineering Course
+
+Description:
+Get data in and out of Spark correctly: formats, schemas, partitions and databases.
+
+In this chapter:
+• CSV, JSON, Parquet and ORC: reading options and pitfalls
+• Explicit schemas vs inference; handling corrupt records
+• Save modes, partitioned output and file layout
+• Databases over JDBC (with H2, run for real)
+• Cloud storage concepts (explained)
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 10: RDDs, DataFrames and Datasets
+Next: Chapter 12: Advanced Spark Transformations, Joins and Window Functions
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 12  (Part II: Apache Spark foundations, 40 min)
+==============================================================================
+
+Title: Ch 12: Advanced Spark Transformations, Joins and Window Functions
+
+Description:
+The transformations real pipelines use every day, on synthetic claims data.
+
+In this chapter:
+• Complex transformations, conditional logic and null handling
+• Join types and how to choose them
+• Window functions: ranking, running totals, latest record per key
+• ANSI mode and safe casting
+• Unit-tested transformations on synthetic healthcare claims
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 11: Reading, Writing and Managing Data
+Next: Chapter 13: Spark SQL, Delta Lake and Lakehouse Foundations
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Programming
+
+==============================================================================
+CHAPTER 13  (Part II: Apache Spark foundations, 1 h 01 min)
+==============================================================================
+
+Title: Ch 13: Spark SQL, Delta Lake and Lakehouse Foundations | Scala & Spark Data Engineering Course
+
+Description:
+Tables you can trust: Spark SQL, Delta Lake transactions and the lakehouse.
+
+In this chapter:
+• Spark SQL, temporary views and the metastore
+• Delta Lake: ACID transactions, the transaction log and schema enforcement
+• MERGE, UPDATE, DELETE and time travel
+• OPTIMIZE, VACUUM and table maintenance
+• The lakehouse architecture, and other table formats explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 12: Advanced Spark Transformations, Joins and Window Functions
+Next: Chapter 14: Advanced SQL, Data Modeling and Data Warehousing
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 14  (Part III: Enterprise data engineering, 50 min)
+==============================================================================
+
+Title: Ch 14: Advanced SQL, Data Modeling and Data Warehousing | Scala & Spark Data Engineering Course
+
+Description:
+Design data models that answer business questions.
+
+In this chapter:
+• Advanced SQL: CTEs, window functions, grouping sets
+• Dimensional modelling: facts, dimensions and star schemas
+• Slowly changing dimensions types 1 and 2
+• Three kinds of fact tables and data marts
+• Inmon and Data Vault approaches explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 13: Spark SQL, Delta Lake and Lakehouse Foundations
+Next: Chapter 15: Advanced Data Ingestion and Integration
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 15  (Part III: Enterprise data engineering, 41 min)
+==============================================================================
+
+Title: Ch 15: Advanced Data Ingestion and Integration | Scala & Spark Data Engineering Course
+
+Description:
+Ingest data from files, APIs and databases, reliably and incrementally.
+
+In this chapter:
+• Compressed files: gzip, bzip2 and zip
+• A REST API with authentication, rate limits (429) and retries (503)
+• Full and incremental database extracts over JDBC
+• Delta Change Data Feed and streaming file arrival
+• Log-based change data capture explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 14: Advanced SQL, Data Modeling and Data Warehousing
+Next: Chapter 16: Data Quality, Validation and Data Contracts
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 16  (Part III: Enterprise data engineering, 47 min)
+==============================================================================
+
+Title: Ch 16: Data Quality, Validation and Data Contracts | Scala & Spark Data Engineering Course
+
+Description:
+Stop bad data before it reaches reports.
+
+In this chapter:
+• Data contracts and a contract-driven validator
+• Quarantine, reconciliation and quality thresholds
+• Quality gates and alerts
+• Schema compatibility, repair and re-release
+• Delta CHECK constraints; external data quality tools explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 15: Advanced Data Ingestion and Integration
+Next: Chapter 17: Enterprise ETL/ELT and Data Pipeline Architecture
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 17  (Part III: Enterprise data engineering, 45 min)
+==============================================================================
+
+Title: Ch 17: Enterprise ETL/ELT and Data Pipeline Architecture | Scala & Spark Data Engineering Course
+
+Description:
+Architect a configuration-driven medallion pipeline.
+
+In this chapter:
+• Bronze, silver and gold layers
+• Mapping-driven transformations and dependency ordering
+• Idempotent writes, failure handling and resume
+• Backfill, late data, reprocessing, audit and lineage
+• Streaming, Lambda and Kappa architectures explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 16: Data Quality, Validation and Data Contracts
+Next: Chapter 18: Incremental Processing, CDC, Delta Lake, and Historical Data
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 18  (Part III: Enterprise data engineering, 42 min)
+==============================================================================
+
+Title: Ch 18: Incremental Processing, CDC, Delta Lake, and Historical Data
+
+Description:
+Process only what changed, and never lose history.
+
+In this chapter:
+• A CDC feed with duplicates, reordering, late records and schema changes
+• Guarded MERGE and tombstones for deletes
+• SCD types 1 and 2, including history correction
+• Crash recovery and full-recompute verification
+• OPTIMIZE, VACUUM and time travel
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 17: Enterprise ETL/ELT and Data Pipeline Architecture
+Next: Chapter 19: Workflow Orchestration and Scheduling
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 19  (Part III: Enterprise data engineering, 40 min)
+==============================================================================
+
+Title: Ch 19: Workflow Orchestration and Scheduling | Scala & Spark Data Engineering Course
+
+Description:
+Run pipelines on schedule, with dependencies, retries and recovery.
+
+In this chapter:
+• Apache Airflow 3 orchestrating five Scala/Spark jobs
+• Sensors, branching, retries, timeouts and pools
+• Backfills, clearing and recovering failed runs
+• Alerts and the Airflow UI
+• Databricks Jobs explained
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 18: Incremental Processing, CDC, Delta Lake, and Historical Data
+Next: Chapter 20: Building Reusable Enterprise Data Engineering Frameworks (Major Project 2)
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 20  (Part III: Enterprise data engineering, 41 min)
+==============================================================================
+
+Title: Ch 20: Building Reusable Enterprise Data Engineering Frameworks (Major Project 2)
+
+Description:
+Build a reusable, configuration-driven data engineering framework.
+
+In this chapter:
+• Pipeline specs with validation, environments and secrets
+• Incremental readers: file manifests and JDBC watermarks
+• Pluggable modules, rules and quarantine, idempotent writers
+• Reconciliation, commit-last, failure isolation and reprocessing
+• Status, JSON logs, a catalog and architecture decision records
+• Major Project 2: an enterprise batch data engineering framework
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 19: Workflow Orchestration and Scheduling
+Next: Chapter 21: Partitions, Shuffling, and Distributed Execution
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 21  (Part IV: Spark internals, Kafka and streaming, 57 min)
+==============================================================================
+
+Title: Ch 21: Partitions, Shuffling, and Distributed Execution | Scala & Spark Data Engineering Course
+
+Description:
+Understand where Spark's time goes, and make slow jobs fast.
+
+In this chapter:
+• Partitions, the scheduling timeline, narrow vs wide transformations
+• Shuffles, partial aggregation, repartition vs coalesce
+• Data skew, four ways: sort-merge join, salting, AQE skew join, broadcast
+• Spill, partition pruning and the small-files problem
+• A slow pipeline made fast, with identical output
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 20: Building Reusable Enterprise Data Engineering Frameworks (Major Project 2)
+Next: Chapter 22: Catalyst, Spark Query Plans, and Performance Engineering
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 22  (Part IV: Spark internals, Kafka and streaming, 51 min)
+==============================================================================
+
+Title: Ch 22: Catalyst, Spark Query Plans, and Performance Engineering
+
+Description:
+Read query plans like an engineer and tune with evidence.
+
+In this chapter:
+• Logical and physical plans; constant folding, pushdown and pruning
+• Table statistics and the cost-based optimizer
+• Join strategies, hints and adaptive query execution
+• Serialization, caching, GC, checkpoints and out-of-memory errors
+• A real project made 6.3x faster, with verified identical results
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 21: Partitions, Shuffling, and Distributed Execution
+Next: Chapter 23: Kafka and Spark Structured Streaming
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 23  (Part IV: Spark internals, Kafka and streaming, 41 min)
+==============================================================================
+
+Title: Ch 23: Kafka and Spark Structured Streaming | Scala & Spark Data Engineering Course
+
+Description:
+Process events in real time with Kafka and Spark.
+
+In this chapter:
+• A real Kafka 4 broker (KRaft): topics, partitions, producers and consumer groups
+• Structured Streaming from Kafka and output modes
+• A validation pipeline with valid, quarantine and windowed outputs
+• Checkpoints, crash recovery and exactly-once processing
+• Monitoring a live stream
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 22: Catalyst, Spark Query Plans, and Performance Engineering
+Next: Chapter 24: Advanced Streaming, Stateful Processing, and Reliability (Major Project 3)
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 24  (Part IV: Spark internals, Kafka and streaming, 34 min)
+==============================================================================
+
+Title: Ch 24: Advanced Streaming, Stateful Processing, and Reliability (Major Project 3)
+
+Description:
+Build a reliable real-time transaction monitoring platform.
+
+In this chapter:
+• Deduplication with watermarks; stream-static and stream-stream joins
+• Stateful rules with timeouts
+• Idempotent Delta MERGE and a notifier with retries
+• Crash replay and supervised restarts, reconciled
+• State stores, throughput limits, metrics and health
+• Major Project 3: a real-time event processing platform
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 23: Kafka and Spark Structured Streaming
+Next: Chapter 25: Testing and Maintaining Production Scala/Spark Pipelines
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 25  (Part V: Production, 37 min)
+==============================================================================
+
+Title: Ch 25: Testing and Maintaining Production Scala/Spark Pipelines
+
+Description:
+Test data pipelines so you can change them without fear.
+
+In this chapter:
+• A claims pipeline: bronze, silver, quarantine and gold on Delta
+• Unit, contract, property-based, streaming and data quality tests
+• Integration, incremental and idempotent re-run tests; golden regression tests
+• Three deliberate bugs, and which tests caught them
+• Structured logs, code review checklists and a technical debt register
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 24: Advanced Streaming, Stateful Processing, and Reliability (Major Project 3)
+Next: Chapter 26: Azure Databricks, ADLS Gen2, and Enterprise Cloud Data Platforms
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #DeltaLake
+
+==============================================================================
+CHAPTER 26  (Part V: Production, 48 min)
+==============================================================================
+
+Title: Ch 26: Azure Databricks, ADLS Gen2, and Enterprise Cloud Data Platforms
+
+Description:
+Deploy the claims pipeline to the real cloud: Azure and Databricks.
+
+In this chapter:
+• An Azure subscription, a data lake on ADLS Gen2 and managed identities
+• Azure Databricks with Unity Catalog: catalogs, external locations, volumes
+• A compiled Scala JAR run as a job in dev and prod
+• Delta tables, a serverless SQL warehouse and Azure SQL over JDBC
+• Costs explained before anything is created
+
+Chapters:
+0:00 Welcome
+1:38 Cloud fundamentals
+3:17 Costs first
+5:21 Storage and secure access
+11:02 Unity Catalog and environments
+13:40 Compute, runtimes and the build
+19:33 Deploying the Scala JAR
+26:15 Delta tables, SQL warehouse and notebooks
+31:21 Azure SQL over JDBC
+36:33 Cloud performance and cost
+40:07 Case study: a cloud misconfiguration
+42:13 Exercises
+44:32 Knowledge check
+46:46 Summary
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 25: Testing and Maintaining Production Scala/Spark Pipelines
+Next: Chapter 27: Data Governance, Security, and Enterprise Data Management
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Databricks #Azure
+
+==============================================================================
+CHAPTER 27  (Part V: Production, 50 min)
+==============================================================================
+
+Title: Ch 27: Data Governance, Security, and Enterprise Data Management
+
+Description:
+Govern sensitive healthcare data as code, and prove it works.
+
+In this chapter:
+• Ownership, classification and tags
+• Role-based access, tested as each role
+• Column masks, row filters and de-identification (HMAC pseudonyms)
+• Lineage, audit logs, encryption, secrets in Key Vault and retention
+• Governance policy as tested Scala code, with drift detection
+
+Chapters:
+0:00 Welcome
+1:46 Governance fundamentals
+4:03 Classification and privacy
+7:57 Governance as code
+13:11 Access control
+17:47 Masking and de-identification
+25:09 Metadata, scanning and lineage
+29:51 Auditing
+32:59 Encryption and secrets
+36:13 Retention and data quality
+39:08 Compliance and enterprise scale
+42:30 Case study: Anthem, 2015
+44:19 Exercises
+46:44 Knowledge check
+49:05 Summary
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 26: Azure Databricks, ADLS Gen2, and Enterprise Cloud Data Platforms
+Next: Chapter 28: CI/CD, Infrastructure as Code, and Production Deployment
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Databricks #Azure
+
+==============================================================================
+CHAPTER 28  (Part V: Production, 31 min)
+==============================================================================
+
+Title: Ch 28: CI/CD, Infrastructure as Code, and Production Deployment
+
+Description:
+Nobody deploys by hand: GitHub Actions, bundles, OpenTofu and an approved release.
+
+In this chapter:
+• CI/CD concepts, environments and a Git workflow with versions and tags
+• A versioned Scala JAR, built and tested by GitHub Actions
+• Databricks Asset Bundles for dev, QA and prod
+• Infrastructure as code with OpenTofu (Terraform)
+• Least-privilege CI identities, deployment checks, approval and a real rollback
+
+Chapters:
+0:00 Welcome
+1:34 From development to deployment
+3:42 Git, versions and releases
+4:58 Build, test and publish
+6:42 Bundles: the job as code
+10:16 Infrastructure as code
+12:26 Least privilege for CI/CD
+15:47 GitHub Actions
+19:40 Release, approval and rollback
+23:01 Cost and operations
+23:43 Case study: Knight Capital, 2012
+25:35 Exercises
+27:36 Knowledge check
+29:42 Summary
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 27: Data Governance, Security, and Enterprise Data Management
+Next: Chapter 29: Data Observability, Reliability, Cost, and Production Operations
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Databricks #Azure
+
+==============================================================================
+CHAPTER 29  (Part V: Production, 46 min)
+==============================================================================
+
+Title: Ch 29: Data Observability, Reliability, Cost, and Production Operations
+
+Description:
+A green job can still deliver wrong data. Monitor the data itself.
+
+In this chapter:
+• Structured logs and Spark execution metrics kept as tables
+• SLOs as code: tested checks that fail the run when data is wrong
+• Two real incidents: detected, diagnosed with queries, recovered
+• Retries, repairs, runbooks and blame-free incident reports
+• Real costs from Azure's bill, and how to cut them
+
+Chapters:
+0:00 Welcome
+1:28 Observability
+3:26 Logs and metrics
+7:05 SLOs and checks
+10:11 Monitoring the pipeline
+14:07 Incident 1: detect and diagnose
+18:15 Incident 1: recover
+22:52 Incident 2: retries and repair
+27:32 Performance and capacity
+32:35 Cost
+35:56 Reliability engineering
+38:25 Case study: missing COVID-19 cases, 2020
+40:08 Exercises
+42:01 Knowledge check
+44:10 Summary
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 28: CI/CD, Infrastructure as Code, and Production Deployment
+Next: Chapter 30: Build an Enterprise Healthcare Claims Processing and Analytics Platform
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Databricks #Azure
+
+==============================================================================
+CHAPTER 30  (Part VI: Capstone, 35 min)
+==============================================================================
+
+Title: Ch 30: Build an Enterprise Healthcare Claims Processing and Analytics Platform
+
+Description:
+The capstone: one platform, four kinds of input, ten tests, a production release.
+
+In this chapter:
+• Configurable ingestion: CSV, gzip, JSON and an Azure SQL extract
+• File fingerprints, duplicate detection and validation
+• Claim history and plan history (SCD type 2) with point-in-time reports
+• Failures, retries, repairs and a full reprocessing with proof
+• Performance experiments, and a release to production with approval
+• Major Project 4: the enterprise healthcare claims platform
+
+Chapters:
+0:00 Welcome
+1:31 The platform
+3:02 Sources and ingestion
+6:06 Bronze, silver and gold
+8:56 Production engineering
+11:26 Tests 1, 2, 4, 5: a new day
+15:53 Tests 3, 6, 7: duplicates, failures, retries
+19:04 Test 8: full reprocessing
+20:30 Test 9: a slow Spark operation
+23:17 Test 10: deployment to production
+25:06 Cost and capacity
+27:12 Case study: Change Healthcare, 2024
+29:00 Exercises
+30:42 Knowledge check
+32:46 Summary
+
+Includes exercises (guided and independent) with solutions, and a knowledge-check quiz. All data is synthetic.
+
+Code and materials: https://github.com/guysnove/scala-spark-data-engineering-course
+Previous: Chapter 29: Data Observability, Reliability, Cost, and Production Operations
+This is the final chapter. Congratulations on finishing the course!
+
+Narration is computer-generated (text-to-speech).
+
+#Scala #ApacheSpark #DataEngineering #Databricks #Azure
